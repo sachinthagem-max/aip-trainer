@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>/* practice-site bridge: reports saves and activity to the dashboard */(function(){try{var H=window.parent!==window&&window.parent.__aipHub;if(!H)return;var P=Storage.prototype,si=P.setItem,ri=P.removeItem;P.setItem=function(k,v){si.call(this,k,v);try{if(this===window.localStorage)H.saved(String(k),String(v))}catch(e){}};P.removeItem=function(k){ri.call(this,k);try{if(this===window.localStorage)H.saved(String(k),null)}catch(e){}};["pointerdown","keydown","wheel","touchstart","scroll","input"].forEach(function(t){addEventListener(t,function(){try{H.ping()}catch(e){}},{passive:true,capture:true})});addEventListener("keydown",function(e){if(e.key==="Escape"&&e.altKey){try{H.home()}catch(x){}}});}catch(e){}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIP-C01 Domain 5 – Testing, Validation &amp; Troubleshooting: Complete Study Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --paper:light-dark(#ffffff,#12141f);--paper2:light-dark(#f5f5f8,#1b1e2c);--line:light-dark(#e3e3ea,#2c3042);
+ --ink:light-dark(#0d0f1a,#eceef6);--mut:light-dark(#5b5f72,#a3a8bd);
+ --ind:light-dark(#3a1fd1,#a99bff);--indbg:light-dark(#eeeaff,#25204a);
+ --red:light-dark(#e0261b,#ff7b72);--redbg:light-dark(#fff0ef,#3a1715);
+ --grn:light-dark(#0b5d1e,#9be3a8);--grnbg:light-dark(#dcf5df,#123a1c);
+ --hl:light-dark(#ffe14d,#6b5a00);--warn:light-dark(#8a4b00,#ffc777);--warnbg:light-dark(#fff6e0,#3a2a07);
+ --teal:light-dark(#05607a,#7fd6ee);--tealbg:light-dark(#e2f5fa,#0f2f3a)}
+:root.light{color-scheme:light}:root.dark{color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+h1,h2,h3,h4{font-family:"Space Grotesk",Inter,system-ui,sans-serif;line-height:1.2;margin:0}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.86em;background:var(--paper2);border:1px solid var(--line);border-radius:5px;padding:0 4px;overflow-wrap:anywhere}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+header h1{font-size:clamp(26px,4vw,40px);letter-spacing:-.01em}
+header p{margin:6px 0 0;color:var(--mut)}
+.banner{margin-top:12px;border:1px solid var(--line);border-left:6px solid var(--warn);background:var(--warnbg);border-radius:10px;padding:10px 12px;font-size:14.5px}
+.banner b{color:var(--warn)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;font-size:14px;color:var(--mut)}
+/* sticky table of contents */
+.bar{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding:10px 0;margin-top:16px}
+.bar .in{display:flex;gap:8px;align-items:center}
+.toc{display:flex;gap:6px;overflow-x:auto;flex:1 1 auto;min-width:0;padding-bottom:4px;scrollbar-width:thin}
+.toc a{flex:0 0 auto;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:500;min-height:38px;display:inline-flex;align-items:center;gap:6px;background:var(--paper)}
+.toc a b{color:var(--ind);font-weight:700}
+.toc a.on{background:var(--ind);border-color:var(--ind);color:light-dark(#fff,#12141f)}
+.toc a.on b{color:inherit}
+button{font:inherit;color:inherit}
+.btn{min-height:40px;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:7px 12px;cursor:pointer;font-size:14.5px;font-weight:500;white-space:nowrap}
+.btn.pri{background:var(--ind);border-color:var(--ind);color:light-dark(#fff,#12141f)}
+.btn[aria-pressed="true"]{background:var(--ind);border-color:var(--ind);color:light-dark(#fff,#12141f)}
+a:focus-visible,button:focus-visible,input:focus-visible,.fc:focus-visible{outline:3px solid var(--ind);outline-offset:2px}
+/* sections */
+section.sec{margin-top:44px;scroll-margin-top:84px}
+section.sec>h2{font-size:clamp(22px,3vw,28px);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+section.sec>h2 .n{font:700 14px Inter,sans-serif;background:var(--indbg);color:var(--ind);border-radius:8px;padding:3px 9px}
+section.sec>p.lead{color:var(--mut);margin:6px 0 0;max-width:80ch}
+h3.sub{font-size:19px;margin:26px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px;margin-top:12px}
+.grid.two{grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr))}
+.box{min-width:0;overflow-wrap:anywhere;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.box h3{font-size:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.box h3 .tag{font:700 11.5px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:2px 8px;background:var(--paper2);color:var(--mut)}
+.box ul{margin:8px 0 0;padding-left:20px}.box li{margin:4px 0}
+.box p{margin:8px 0 0}
+.box.hi{border-color:var(--ind);box-shadow:inset 4px 0 0 var(--ind)}
+.mini{font-size:13.5px;color:var(--mut)}
+.ref{font-size:12.5px;color:var(--mut);margin-top:8px}
+/* callouts */
+.co{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14.5px;border-left-width:6px}
+.co>b:first-child{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
+.co.kw{background:var(--grnbg);border-left-color:var(--grn)}.co.kw>b:first-child{color:var(--grn)}
+.co.trap{background:var(--redbg);border-left-color:var(--red)}.co.trap>b:first-child{color:var(--red)}
+.co.num{background:var(--indbg);border-left-color:var(--ind)}.co.num>b:first-child{color:var(--ind)}
+.co.conf{background:var(--warnbg);border-left-color:var(--warn)}.co.conf>b:first-child{color:var(--warn)}
+.co.conf .rule{display:block;margin-top:6px;padding:6px 8px;border-radius:6px;background:var(--paper);font-weight:600}
+.co ul{margin:4px 0 0;padding-left:18px}
+/* axis cards */
+.axis{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch;margin-top:10px}
+.axis .side{background:var(--paper2);border-radius:10px;padding:10px;font-size:14.5px}
+.axis .side h4{font-size:15px;margin-bottom:4px}
+.axis .vs{align-self:center;font-weight:700;color:var(--mut)}
+/* tables */
+.tw{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:12px}
+.tbl2{width:100%;border-collapse:collapse;font-size:14.5px;min-width:640px}
+.tbl2 th,.tbl2 td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.tbl2 thead th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);background:var(--paper2);position:sticky;top:0}
+.tbl2 tbody th{font-weight:700;color:var(--ind);background:var(--paper2);width:16%}
+.tbl2 tr:last-child td,.tbl2 tr:last-child th{border-bottom:0}
+.y{color:var(--grn);font-weight:700}.x{color:var(--red);font-weight:700}
+/* flowchart */
+.flow{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:0;max-width:900px}
+.flow li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:10px;align-items:center;position:relative;padding-bottom:26px}
+.flow li:last-child{padding-bottom:0}
+.flow li:not(:last-child)::after{content:"No ↓";position:absolute;left:calc(25% - 22px);bottom:4px;font-size:12px;font-weight:700;color:var(--mut)}
+.flow .fq{background:var(--paper2);border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-weight:600;font-size:14.5px;position:relative}
+.flow .fq::before{content:"?";position:absolute;top:-10px;left:-8px;width:22px;height:22px;border-radius:50%;background:var(--ind);color:light-dark(#fff,#12141f);font-size:13px;display:grid;place-items:center}
+.flow .fa{border-left:3px solid var(--grn);padding:6px 10px;background:var(--grnbg);border-radius:0 10px 10px 0;font-size:14.5px}
+.flow .fa .yes{font-weight:700;color:var(--grn);margin-right:4px}
+.flow .fa b{color:var(--ink)}
+.flow .fa small{display:block;color:var(--mut);font-size:12.5px}
+.flow .end{grid-column:1/-1;text-align:center;color:var(--mut);font-size:14px;border:1px dashed var(--line);border-radius:10px;padding:8px}
+/* trajectory */
+.traj{display:grid;gap:10px;margin-top:10px}
+.trow{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--paper2)}
+.trow .lbl{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tool{font:600 13px "JetBrains Mono",monospace;border-radius:8px;padding:4px 8px;background:var(--paper);border:1px solid var(--line)}
+.tool.req{border-color:var(--ind);background:var(--indbg);color:var(--ind)}
+.tool.opt{border-style:dashed;color:var(--mut)}
+.arr{color:var(--mut)}
+.verd{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.verd span{font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px}
+.verd .p{background:var(--grnbg);color:var(--grn)}.verd .f{background:var(--redbg);color:var(--red)}.verd .w{background:var(--warnbg);color:var(--warn)}
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px;margin-top:12px}
+.numc{min-width:0;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--paper2)}
+.numc .big{font:700 26px "Space Grotesk",sans-serif;color:var(--ind);line-height:1.1}
+.numc .what{font-size:14px;margin-top:3px}
+.numc .src{font-size:12px;color:var(--mut);margin-top:3px}
+/* search inputs */
+.tools-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.search{flex:1 1 260px;min-width:0}
+.search input{width:100%;min-height:42px;font:inherit;font-size:16px;color:var(--ink);background:var(--paper2);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.count{font-size:13.5px;color:var(--mut)}
+/* keyword table */
+#kwT td:first-child{font-weight:600;color:var(--grn);width:38%}
+#kwT td:first-child::before{content:"🎯 "}
+#kwT td:nth-child(2){font-weight:600;color:var(--ind)}
+#kwT td:nth-child(3){width:13%;font-size:12.5px;color:var(--mut)}
+/* traps */
+.traps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px;margin-top:12px}
+.trapc{min-width:0;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--paper)}
+.trapc .p{display:inline;background:var(--redbg);color:var(--red);border-radius:6px;padding:2px 6px;font-weight:600;font-size:14.5px;text-decoration:line-through;text-decoration-thickness:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.trapc .w{font-size:14px;margin-top:6px}
+.trapc .r{font-size:12px;color:var(--mut);margin-top:4px}
+/* quiz */
+.qbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;position:sticky;top:62px;z-index:10;background:var(--paper);padding:8px 0;border-bottom:1px solid var(--line)}
+.score{font-weight:700;font-size:15px;margin-left:auto}
+.score .pct{color:var(--ind)}
+.meter{height:6px;border-radius:999px;background:var(--paper2);overflow:hidden;width:100%;margin-top:2px}
+.meter i{display:block;height:100%;background:var(--grn);width:0;transition:width .25s ease-out}
+.qs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:14px}
+.q{min-width:0;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--paper)}
+.q.done-r{border-color:var(--grn);box-shadow:inset 4px 0 0 var(--grn)}
+.q.done-w{border-color:var(--red);box-shadow:inset 4px 0 0 var(--red)}
+.qh{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:12.5px;color:var(--mut);font-weight:600}
+.qh .id{background:var(--indbg);color:var(--ind);border-radius:999px;padding:2px 9px}
+.qh .multi{background:var(--warnbg);color:var(--warn);border-radius:999px;padding:2px 9px}
+.q .s{margin:8px 0 10px;font-size:15.5px}
+.q mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 2px}
+.opts{display:grid;gap:7px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1px solid var(--line);background:var(--paper2);border-radius:10px;padding:9px 12px;cursor:pointer;font-size:14.5px;min-height:44px}
+.opt>span:last-child{min-width:0}
+.opt .l{flex:0 0 24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--paper);border:1px solid var(--line)}
+.opt.sel{border-color:var(--ind);background:var(--indbg)}
+.opt.sel .l{background:var(--ind);color:light-dark(#fff,#12141f);border-color:var(--ind)}
+.opt.right{border-color:var(--grn);background:var(--grnbg)}
+.opt.right .l{background:var(--grn);color:light-dark(#fff,#12141f);border-color:var(--grn)}
+.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.opt.wrong .l{background:var(--red);color:light-dark(#fff,#12141f);border-color:var(--red)}
+.opt[disabled]{cursor:default}
+.qact{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.fb{margin-top:10px;border-radius:10px;padding:10px 12px;font-size:14.5px;background:var(--paper2);border:1px solid var(--line)}
+.fb .v{font-weight:700}.fb .v.r{color:var(--grn)}.fb .v.w{color:var(--red)}
+.fb .k{display:inline-block;margin:6px 0 2px;background:var(--hl);color:#0d0f1a;border-radius:6px;padding:2px 8px;font-weight:600;font-size:13.5px}
+.fb.hid,.hid{display:none!important}
+/* flashcards */
+.fcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;margin-top:12px}
+.fc{position:relative;min-height:170px;perspective:1000px;cursor:pointer;border:0;background:none;padding:0;text-align:left}
+.fc .in{position:absolute;inset:0;transition:transform .35s ease-out;transform-style:preserve-3d}
+.fc.flip .in{transform:rotateY(180deg)}
+.fc .f,.fc .b{overflow-wrap:anywhere;position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px;overflow:auto}
+.fc .f{background:var(--paper2)}
+.fc .b{background:var(--indbg);transform:rotateY(180deg);border-color:var(--ind);font-size:14.5px}
+.fc .t{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.fc .f .qq{font:600 16.5px "Space Grotesk",sans-serif}
+.fc .hint{margin-top:auto;font-size:12px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){.fc .in{transition:none}.meter i{transition:none}}
+footer{margin-top:48px;font-size:13.5px;color:var(--mut);border-top:1px solid var(--line);padding-top:14px}
+footer p{margin:4px 0}
+@media (max-width:640px){
+ .axis{grid-template-columns:1fr}.axis .vs{justify-self:center}
+ .flow li{grid-template-columns:1fr}.flow li:not(:last-child)::after{left:14px}
+ .qbar{top:58px}
+}
+@media print{
+ :root{color-scheme:light}
+ .bar,.noprint,.qbar,.tools-row,.qact{display:none!important}
+ .wrap{max-width:none;padding:0}
+ body{font-size:9.5pt}
+ section.sec{break-before:page;margin-top:0}
+ section.sec:first-of-type{break-before:auto}
+ .box,.q,.trapc,.numc,.trow,.co,.fc{break-inside:avoid}
+ .tw{overflow:visible;border:0}.tbl2{min-width:0;font-size:8.5pt}.tbl2 thead th{position:static}
+ .fb.hid{display:block!important}
+ .opt.ans-key{border-color:#0b5d1e!important;background:#dcf5df!important}
+ .opt.ans-key::after{content:" ✓";font-weight:700;color:#0b5d1e}
+ .fc{min-height:0}.fc .in{position:static;transform:none!important}
+ .fc .f,.fc .b{position:static;transform:none;backface-visibility:visible;border-radius:6pt;padding:5pt}
+ .fc .b{margin-top:2pt}.fc .hint{display:none}
+ .co,.fb,.opt,.numc,.tool,.verd span,.trapc .p,mark,.fb .k{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ @page{size:A4;margin:10mm}
+ a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <h1>Domain 5 – Testing, Validation &amp; Troubleshooting</h1>
+ <p>AIP-C01 · AWS Certified Generative AI Developer – Professional · Complete study guide</p>
+ <div class="banner" role="note"><b>Source: your 6 practice-exam result files, 8 Domain 5 questions each = 48 questions.</b> The original prompt asked for 30, but the files hold 48, so the drill in §12 includes all of them. Every fact here comes from the questions, options and explanations in those files. Refs like <b>E3·Q42</b> mean Practice Exam 3, Question 42.</div>
+ <div class="legend" aria-label="Callout legend">
+  <span><b style="color:var(--grn)">🎯 Exam keyword → answer</b></span>
+  <span><b style="color:var(--red)">🪤 Trap</b></span>
+  <span><b style="color:var(--ind)">🔢 Number to memorize</b></span>
+  <span><b style="color:var(--warn)">⚠ Conflict between files, plus the rule for picking</b></span>
+ </div>
+</header>
+
+<nav class="bar" aria-label="Table of contents">
+ <div class="in">
+  <div class="toc" id="toc">
+   <a href="#s1"><b>1</b> Mental model</a>
+   <a href="#s2"><b>2</b> Bedrock Evaluations</a>
+   <a href="#s3"><b>3</b> AgentCore Evals</a>
+   <a href="#s4"><b>4</b> KB retrieval</a>
+   <a href="#s5"><b>5</b> Observability</a>
+   <a href="#s6"><b>6</b> Tokens</a>
+   <a href="#s7"><b>7</b> Prompts</a>
+   <a href="#s8"><b>8</b> Other</a>
+   <a href="#s9"><b>9</b> Numbers</a>
+   <a href="#s10"><b>10</b> Keywords</a>
+   <a href="#s11"><b>11</b> Traps</a>
+   <a href="#s12"><b>12</b> Drill</a>
+   <a href="#s13"><b>13</b> Flashcards</a>
+  </div>
+  <button class="btn" id="theme" aria-label="Switch light or dark theme">Light / dark</button>
+  <button class="btn noprint" id="print">Print</button>
+ </div>
+</nav>
+
+<main>
+<!-- ============ 1 ============ -->
+<section class="sec" id="s1">
+ <h2><span class="n">§1</span> The mental model</h2>
+ <p class="lead">Almost every Domain 5 question tests one of four distinctions. Work out which one the stem is testing, and most wrong options drop out.</p>
+ <div class="grid two">
+  <div class="box"><h3>⏱ Offline vs runtime</h3>
+   <div class="axis"><div class="side"><h4>Offline (before release)</h4>Fixed dataset → Bedrock Evaluations jobs, AgentCore batch / on-demand, Advanced Prompt Optimization.</div><div class="vs">vs</div><div class="side"><h4>Runtime (every live response)</h4>Guardrails contextual grounding, structured outputs, AgentCore <b>online</b> evaluation of sampled live traces.</div></div>
+   <div class="co trap"><b>🪤 Trap</b>"Validate each summary before users see it" is a runtime need, so an evaluation job is the wrong answer (E3·Q24).</div></div>
+  <div class="box"><h3>🔎 Retrieval vs generation</h3>
+   <div class="axis"><div class="side"><h4>Retrieval</h4><code>Retrieve</code> API, retrieve-only RAG evaluation (ContextRelevance, ContextCoverage).</div><div class="vs">vs</div><div class="side"><h4>Generation</h4><code>RetrieveAndGenerate</code>, retrieve-and-generate RAG evaluation, LLM-as-a-judge.</div></div>
+   <div class="co kw"><b>🎯 Keyword → answer</b>"isolate retrieval", "before changing prompts or models" → Retrieve and retrieve-only evaluation.</div></div>
+  <div class="box"><h3>📊 Metrics vs payloads vs audit</h3>
+   <div class="axis" style="grid-template-columns:1fr 1fr 1fr"><div class="side"><h4>Metrics</h4>CloudWatch <code>AWS/Bedrock</code>: counts, latency, tokens, throttles, errors.</div><div class="side"><h4>Payloads</h4>Model invocation logging: prompt and response bodies, plus <code>requestMetadata</code>.</div><div class="side"><h4>Audit</h4>CloudTrail: who called which API, and when. No payloads.</div></div></div>
+  <div class="box"><h3>🤖 Automated vs 👩‍⚖️ human</h3>
+   <div class="axis"><div class="side"><h4>Automated</h4>Automatic metrics, LLM-as-a-judge, RAG evaluation. Unattended CI/CD gates.</div><div class="vs">vs</div><div class="side"><h4>Human</h4>Human-worker job with a work team: SME ratings, preference, tone, empathy, brand fit. Needs <b>CORS</b> on the output bucket.</div></div></div>
+ </div>
+
+ <h3 class="sub">"Which tool?" flowchart</h3>
+ <p class="mini">Start at the top. Stop at the first "yes".</p>
+ <ol class="flow" aria-label="Decision flowchart">
+  <li><div class="fq">Must every live response be checked against a source <i>before the user sees it</i>?</div><div class="fa"><span class="yes">Yes →</span><b>Guardrails contextual grounding check</b><small>grounding_source + query + content to guard · E3·Q24</small></div></li>
+  <li><div class="fq">Is it about an agent's tool use, task completion or trajectory?</div><div class="fa"><span class="yes">Yes →</span><b>AgentCore Evaluations</b><small>live sampling = online · selected traces = on-demand · recorded sessions = batch (§3)</small></div></li>
+  <li><div class="fq">Is it "did the KB retrieve the right chunk / which fact is missing" for specific queries?</div><div class="fa"><span class="yes">Yes →</span><b>Retrieve API</b> → inspect <code>retrievalResults</code><small>add a retrieve-only RAG evaluation for dataset-level relevance and coverage (§4)</small></div></li>
+  <li><div class="fq">Do people (SMEs, specialists, editors) need to rate or prefer outputs?</div><div class="fa"><span class="yes">Yes →</span><b>Human-worker model evaluation</b><small>work team · ≤2 sources · CORS on the output bucket</small></div></li>
+  <li><div class="fq">Need automated quality scores from a fixed dataset before release?</div><div class="fa"><span class="yes">Yes →</span><b>Bedrock Evaluations</b><small>automatic / LLM-as-a-judge / RAG; pick the type in §2</small></div></li>
+  <li><div class="fq">Need prompts <i>rewritten</i> using evaluation samples across models?</div><div class="fa"><span class="yes">Yes →</span><b>Advanced Prompt Optimization</b><small>≤10 templates · ≤100 samples each · ≤5 models</small></div></li>
+  <li><div class="fq">Need the actual prompt and response text (debugging, regression corpus, feedback joins)?</div><div class="fa"><span class="yes">Yes →</span><b>Model invocation logging</b><small>same account + Region · S3 if over 100 KB · bedrock-runtime only</small></div></li>
+  <li><div class="fq">Need dashboards of volume, latency, tokens, throttles, errors?</div><div class="fa"><span class="yes">Yes →</span><b>CloudWatch gen-AI observability + <code>AWS/Bedrock</code> metrics</b><small>query without ModelId for totals</small></div></li>
+  <li><div class="fq">Need to exercise the app workflow with no real users?</div><div class="fa"><span class="yes">Yes →</span><b>CloudWatch Synthetics canaries</b><small><code>executeStep()</code> + custom AI-quality validation code</small></div></li>
+  <li><div class="fq">Requests fail validation or answers stop mid-sentence?</div><div class="fa"><span class="yes">Yes →</span><b>CountTokens</b> before the call, then read <code>usage</code> + <code>stopReason</code></div></li>
+  <li><div class="end">Still nothing? Look for the proof word: "who called" → CloudTrail · "pinned cohort / canary bake" → SageMaker variants + deployment guardrails · "HTTP 400 at proxy" → <code>Content-Type: application/json</code>.</div></li>
+ </ol>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="sec" id="s2">
+ <h2><span class="n">§2</span> Amazon Bedrock Evaluations – the 4 types</h2>
+ <p class="lead">One service with four modes. The exam checks that you pick the right mode, the right <code>applicationType</code>, and that you respect the per-job limits.</p>
+ <div class="grid two">
+  <div class="box"><h3>① Automatic model evaluation <span class="tag">ModelEvaluation · automated</span></h3>
+   <ul>
+    <li>Built-in metrics: <code>Builtin.Accuracy</code>, <code>Builtin.Robustness</code>, <code>Builtin.Toxicity</code> (the automatic set in <code>EvaluationDatasetMetricConfig</code>).</li>
+    <li><b>Robustness</b> = semantic robustness under prompt perturbations (typos, case changes, whitespace). <b>Lower score = more robust.</b> It is not a hallucination or drift score.</li>
+    <li>General text generation accuracy is reported as an <b>RWK score</b>. Automatic metrics are tied to <b>task categories</b>, not a generic semantic rubric.</li>
+    <li><b>One model or inference profile per job</b>, and <b>one task type per job</b> (e.g. summarization, classification, question answering).</li>
+    <li>Custom dataset: Amazon S3, JSON Lines, <code>.jsonl</code> extension, <b>≤1,000 prompts</b>. Built-in datasets are <b>randomly downsampled to 100</b>.</li>
+    <li>Reports show <b>total prompts</b> and <b>prompts that received responses</b>. Metrics are calculated only from responses.</li>
+   </ul>
+   <div class="co num"><b>🔢 Number</b>2 models × 2 tasks = <b>4 jobs</b> (E6·Q15). 3 models, 1 task = <b>3 jobs</b> (E5·Q21).</div>
+   <div class="co trap"><b>🪤 Trap</b>Using a built-in dataset when the team has its own 750 or 900 prompts. Built-ins are cut to 100, so they don't use the full set.</div>
+  </div>
+  <div class="box"><h3>② LLM-as-a-judge <span class="tag">ModelEvaluation · judge</span></h3>
+   <ul>
+    <li>Two roles: a <b>generator</b> model whose responses are scored, and an <b>evaluator (judge)</b> model that scores them and gives explanations.</li>
+    <li>Built-in metrics named in your files: <code>Builtin.Correctness</code>, <code>Builtin.Completeness</code>, <code>Builtin.Faithfulness</code>, <code>Builtin.Relevance</code>, <code>Builtin.Coherence</code>, <code>Builtin.Harmfulness</code>, <code>Builtin.ProfessionalStyleAndTone</code>, <code>Builtin.FollowingInstructions</code>, plus helpfulness.</li>
+    <li><b>Faithfulness</b> = does the response contain information <i>not found in the prompt or context</i>? That makes it the hallucination check. <b>Correctness</b> (and Completeness) compare against the <b>reference response</b> when one is present.</li>
+    <li><b>There's no built-in judge metric called "fluency".</b></li>
+    <li><b>Custom metric</b> = judge instructions (rubric prompt) + evaluator model. The output schema / rating scale is optional, <b>but without one you get explanations only, with no scores or visualizations</b>.</li>
+    <li><b>Bring-your-own (BYO) inference responses:</b> when responses are supplied in the dataset, Bedrock scores them <b>without invoking the model again</b>. The source name must match the <code>modelIdentifier</code> in the dataset.</li>
+    <li>Can evaluate Bedrock resources such as <b>prompt routers</b> and <b>customized models</b>, plus BYO responses from outside Bedrock.</li>
+   </ul>
+   <div class="co trap"><b>🪤 Trap</b><code>referenceResponse</code> is <b>ground truth</b>. Putting the candidate's outputs there reverses the roles (E4·Q20).</div>
+  </div>
+  <div class="box"><h3>③ Human-worker evaluation <span class="tag">ModelEvaluation · human</span></h3>
+   <ul>
+    <li>Managed annotation workflow with a configured <b>work team</b> (e.g. bring-your-own SMEs), so no custom rating portal is needed.</li>
+    <li>Compares <b>up to two</b> models, inference profiles or sources, e.g. <b>one Bedrock model + one set of precomputed (BYO) responses</b>.</li>
+    <li>Custom prompt dataset in S3 as JSON Lines.</li>
+    <li>Custom-metric rating methods: <code>IndividualLikertScale</code>, <code>ComparisonLikertScale</code>, <code>ComparisonChoice</code>, <code>ComparisonRank</code>.</li>
+    <li><b>CORS must be configured on the S3 output bucket</b>. Automatic and LLM-as-a-judge jobs don't need it.</li>
+    <li>Report fields such as <code>humanEvaluationResult</code> and <code>modelResponseIdMap</code> belong to the <i>evaluation job output</i>. They don't relate to live app ratings.</li>
+   </ul>
+   <div class="co kw"><b>🎯 Keyword → answer</b>"SMEs", "specialists", "preference", "empathy", "brand fit", "fluency", "managed annotation" → human-worker job.</div>
+   <div class="co trap"><b>🪤 Trap</b>Using a human job for an <i>unattended</i> CI/CD gate. Humans aren't automated (E5·Q73, E3·Q35).</div>
+  </div>
+  <div class="box"><h3>④ RAG evaluation <span class="tag">RagEvaluation</span></h3>
+   <ul>
+    <li>Evaluates an Amazon Bedrock Knowledge Base <b>or an external RAG source</b>.</li>
+    <li><b>Retrieve-only</b>: evaluates the retrieved data. Metrics: <code>Builtin.ContextRelevance</code> (is the retrieved text relevant to the question?) and <code>Builtin.ContextCoverage</code> (does it cover the ground truth? <b>requires ground truth</b>, and it isn't an exact chunk match). <b>Single turn only.</b></li>
+    <li><b>Retrieve-and-generate</b>: evaluates retrieval <i>and</i> the generated answer. Metrics: correctness, completeness, helpfulness, logical coherence, faithfulness, harmfulness, stereotyping, refusal (citation precision / coverage: see the conflict box). <b>Up to 5 turns.</b> Supports BYO inference responses.</li>
+    <li>Dataset: S3, <code>.jsonl</code>, each line a valid JSON object, <b>≤1,000 prompts per job</b>.</li>
+    <li>Scores are <b>averages from 0 to 1</b>. For negative attributes like harmfulness, <b>higher = more of the bad thing</b>.</li>
+   </ul>
+   <div class="co trap"><b>🪤 Trap</b>Sending four- or six-turn conversations to retrieve-only (single turn), or six-turn conversations to retrieve-and-generate (max 5).</div>
+  </div>
+ </div>
+
+ <div class="co conf"><b>⚠ Conflict: citation metrics</b>
+  <b style="display:inline;text-transform:none;letter-spacing:0;font-size:inherit;color:inherit">E1·Q45</b> accepts "retrieve-and-generate metrics for Faithfulness, <b>Citation coverage, Citation precision</b>, and Harmfulness" as correct. <b style="display:inline;text-transform:none;letter-spacing:0;font-size:inherit;color:inherit">E5·Q11</b> and <b style="display:inline;text-transform:none;letter-spacing:0;font-size:inherit;color:inherit">E6·Q33</b> say <code>CitationPrecision</code> / <code>CitationCoverage</code> are <b>not valid values in the <code>EvaluationDatasetMetricConfig</code> API</b>.
+  <span class="rule">Exam rule: if the stem says the jobs are created "through APIs" / "CI/CD" / "metric names must be valid for the job configuration", reject options that use the citation metrics. If it describes the evaluation in general (documentation or console terms), citation coverage is an acceptable retrieve-and-generate metric.</span>
+ </div>
+
+ <h3 class="sub">CreateEvaluationJob – the API facts</h3>
+ <div class="grid two">
+  <div class="box hi"><h3>The request</h3>
+   <ul>
+    <li><code>applicationType</code> = <code>ModelEvaluation</code> | <code>RagEvaluation</code>. No KB, data sent in the prompt → <code>ModelEvaluation</code> (E1·Q59).</li>
+    <li><code>evaluationConfig</code> is a <b>union</b>: automated <b>XOR</b> human. You can't mix them in one job (E1·Q73).</li>
+    <li>Requires <code>roleArn</code> and <code>outputDataConfig.s3Uri</code>. Results are written to S3 as <code>.jsonl</code>, which gives you an audit artifact.</li>
+   </ul></div>
+  <div class="box hi"><h3>The release gate</h3>
+   <ul>
+    <li>Returns <b>HTTP 202 + <code>jobArn</code></b>. That only means the job was <b>accepted</b>; it hasn't been evaluated yet.</li>
+    <li>Poll <code>ListEvaluationJobs</code> (follow <code>nextToken</code> when many teams run jobs) until a terminal status such as <b>Completed</b>.</li>
+    <li>Read the S3 output and fail on <b>metric regression <i>or</i> low response coverage</b>. Comparing the total prompt count isn't enough (E5·Q62).</li>
+   </ul></div>
+ </div>
+ <div class="co kw"><b>🎯 Keyword → answer</b>"must not treat job submission as completion" → poll to Completed. "fail if the model doesn't respond to the full benchmark" → check prompts-with-responses against total prompts.</div>
+
+ <h3 class="sub">Comparison table</h3>
+ <div class="tw"><table class="tbl2">
+  <thead><tr><th>Type</th><th>applicationType</th><th>Sources per job</th><th>Metrics</th><th>Humans?</th><th>CORS?</th><th>Turns</th><th>Dataset</th></tr></thead>
+  <tbody>
+   <tr><th>Automatic</th><td>ModelEvaluation</td><td>1 model / inference profile; 1 task type</td><td>Accuracy, Robustness, Toxicity</td><td class="x">No</td><td class="x">No</td><td>—</td><td>Custom .jsonl ≤1,000, or built-in (100)</td></tr>
+   <tr><th>LLM-as-a-judge</th><td>ModelEvaluation</td><td>Generator + evaluator; BYO responses</td><td>Builtin.Correctness, Completeness, Faithfulness, Relevance, Coherence, Harmfulness… + custom</td><td class="x">No</td><td class="x">No</td><td>—</td><td>.jsonl in S3</td></tr>
+   <tr><th>Human-worker</th><td>ModelEvaluation</td><td>Up to 2 (Bedrock + precomputed)</td><td>Custom metrics + rating methods</td><td class="y">Yes (work team)</td><td class="y">Required</td><td>—</td><td>.jsonl in S3</td></tr>
+   <tr><th>RAG retrieve-only</th><td>RagEvaluation</td><td>KB or external RAG source</td><td>ContextRelevance, ContextCoverage (needs ground truth)</td><td class="x">No</td><td>Only human jobs need it</td><td><b>1</b></td><td>.jsonl ≤1,000</td></tr>
+   <tr><th>RAG retrieve-and-generate</th><td>RagEvaluation</td><td>KB or external; BYO responses</td><td>Correctness, completeness, helpfulness, logical coherence, faithfulness, harmfulness, stereotyping, refusal</td><td class="x">No</td><td>Only human jobs need it</td><td><b>≤5</b></td><td>.jsonl ≤1,000</td></tr>
+  </tbody></table></div>
+ <div class="co kw"><b>🎯 Pattern: "separately assess retrieval, answers, safety and subjective usefulness"</b>Split the dataset by purpose: retrieve-only on single-turn records + retrieve-and-generate on conversations (≤5 turns) + a human-worker job. Keep each file ≤1,000 prompts (E1·Q73, E4·Q27, E5·Q11, E6·Q33).</div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="sec" id="s3">
+ <h2><span class="n">§3</span> Amazon Bedrock AgentCore Evaluations</h2>
+ <p class="lead">Evaluates how agents perform tasks, use tools and handle workflows. The three modes map to stages in an agent's life.</p>
+ <div class="tw"><table class="tbl2">
+  <thead><tr><th>Mode</th><th>Use when</th><th>Key facts</th><th>Output</th></tr></thead>
+  <tbody>
+   <tr><th>Online</th><td>Continuous evaluation of <b>live production traces</b></td><td><code>CreateOnlineEvaluationConfig</code> (can start enabled or disabled) · sampling <b>0.01%–100%, default 10%</b> · <b>up to 5 filters</b> (e.g. high-risk request types)</td><td>JSON results + score metrics in <b>CloudWatch</b> → alarms</td></tr>
+   <tr><th>On-demand</th><td>Analyze <b>selected spans or traces</b> (e.g. pilot traces)</td><td><b>Only 1 evaluator per on-demand evaluation</b></td><td>Trace-level output</td></tr>
+   <tr><th>Batch</th><td><b>Asynchronous</b> run over many recorded sessions, before deployment</td><td>Up to <b>500 sessions</b> and <b>10 evaluators</b> per job</td><td><b>Aggregate summaries + per-session details</b></td></tr>
+  </tbody></table></div>
+ <div class="co trap"><b>🪤 Traps</b><ul><li>Running on-demand only on complaint-linked traces is reactive, not continuous sampling (E2·Q29).</li><li>Running three on-demand evaluations and merging them externally is custom aggregation, so use batch (E3·Q58).</li><li>Online evaluation for a fixed set of recorded sessions: online is for live traffic.</li></ul></div>
+
+ <h3 class="sub">Trajectory evaluators – a visual example</h3>
+ <p class="mini">Rule: <b>CheckIdentity</b> must come before <b>ProvisionLine</b>. CheckInventory or ApplyPromotion may appear in between (E1·Q29). Ground truth is a <b>session-level <code>expectedTrajectory</code></b>.</p>
+ <div class="traj">
+  <div class="trow"><div class="lbl">Expected trajectory</div><div class="tools"><span class="tool req">CheckIdentity</span><span class="arr">→</span><span class="tool req">ProvisionLine</span></div></div>
+  <div class="trow"><div class="lbl">Session A (valid)</div><div class="tools"><span class="tool req">CheckIdentity</span><span class="arr">→</span><span class="tool opt">CheckInventory</span><span class="arr">→</span><span class="tool opt">ApplyPromotion</span><span class="arr">→</span><span class="tool req">ProvisionLine</span></div>
+   <div class="verd"><span class="f">ExactOrderMatch ✗ (extra tools: too strict)</span><span class="p">InOrderMatch ✓</span><span class="p">AnyOrderMatch ✓</span></div></div>
+  <div class="trow"><div class="lbl">Session B (invalid: wrong order)</div><div class="tools"><span class="tool req">ProvisionLine</span><span class="arr">→</span><span class="tool req">CheckIdentity</span></div>
+   <div class="verd"><span class="f">ExactOrderMatch ✗</span><span class="f">InOrderMatch ✗ (correctly caught)</span><span class="w">AnyOrderMatch ✓ (too loose: misses the violation)</span></div></div>
+ </div>
+ <div class="grid">
+  <div class="box"><h3>ExactOrderMatch</h3><p>Same tools, same order, <b>no extra tools</b>. The strictest.</p></div>
+  <div class="box hi"><h3>InOrderMatch</h3><p>Expected tools in order, <b>extra tools allowed in between</b>. Fits "must call A before B, optional calls in between".</p></div>
+  <div class="box"><h3>AnyOrderMatch</h3><p>Expected tools present; <b>order not enforced</b>. The loosest.</p></div>
+ </div>
+ <h3 class="sub">Ground truth and built-in evaluators</h3>
+ <div class="tw"><table class="tbl2">
+  <thead><tr><th>Ground-truth field</th><th>Level</th><th>Used by</th></tr></thead>
+  <tbody>
+   <tr><th><code>expectedTrajectory</code></th><td>Session-level</td><td>Trajectory evaluators (Exact / InOrder / AnyOrder)</td></tr>
+   <tr><th><code>expectedResponse</code></th><td>Trace-level</td><td><code>Builtin.Correctness</code> (scores the response, not tool order)</td></tr>
+   <tr><th>Assertions</th><td>Session</td><td>Goal success (<code>Builtin.GoalSuccessRate</code>)</td></tr>
+  </tbody></table></div>
+ <div class="co trap"><b>🪤 Trap</b>"Modify the prompt templates of the built-in evaluators." <b>Built-in evaluator configurations are predefined and can't be modified.</b> Custom logic goes in a <b>custom LLM-as-a-judge evaluator</b> or a <b>custom code-based evaluator</b> (E2·Q29).</div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="sec" id="s4">
+ <h2><span class="n">§4</span> Knowledge Base retrieval troubleshooting</h2>
+ <p class="lead">The system can only retrieve what was parsed, chunked, embedded and indexed. So split the problem first: retrieval or generation?</p>
+ <div class="tw"><table class="tbl2">
+  <thead><tr><th></th><th>Retrieve</th><th>RetrieveAndGenerate</th></tr></thead>
+  <tbody>
+   <tr><th>Invokes a model?</th><td class="y">No: returns source chunks only</td><td class="x">Yes: retrieval + generation + citations</td></tr>
+   <tr><th>Returns</th><td><code>retrievalResults</code>: <b>content, metadata, location, score</b> (also documentId)</td><td>Generated text + <code>retrievedReferences</code> / citations, <b>with no score field</b></td></tr>
+   <tr><th>Best for</th><td>Isolating retrieval, ranking analysis, per-query fact checks</td><td>End-to-end answer evaluation (later)</td></tr>
+   <tr><th>Managed KB?</th><td class="y">Yes</td><td class="x">Can't be used with managed knowledge bases</td></tr>
+  </tbody></table></div>
+
+ <div class="grid">
+  <div class="box"><h3>numberOfResults</h3><ul><li>Default: <b>up to 5</b> source chunks.</li><li>Valid range <b>1–100</b>. It's a <b>maximum, not a guarantee</b>.</li><li>With <b>hierarchical chunking</b>, child chunks that share a parent are replaced by the parent, so you can get fewer results (E3·Q42).</li><li>It widens the candidate set but doesn't verify relevance or coverage.</li></ul></div>
+  <div class="box"><h3>Search configuration</h3><ul><li><b>Fully managed KB</b> → <code>managedSearchConfiguration</code>. Always hybrid; semantic-only isn't available.</li><li><b>Custom / vector-search KB</b> → <code>vectorSearchConfiguration</code> with <code>overrideSearchType</code> = <code>HYBRID</code> | <code>SEMANTIC</code> (depending on vector store support).</li></ul></div>
+  <div class="box"><h3>Hybrid search</h3><p>Combines vectors with raw-text search, <b>only if the vector store has a filterable text field</b>. Without that field (embeddings and metadata only), Hybrid behaves like semantic search. Fix: <b>rebuild the index with a raw-text field</b> (E4·Q34).</p></div>
+  <div class="box"><h3>Reranking</h3><p>Overrides the order of <b>textual</b> results that were <b>already retrieved</b>. It can't recover chunks that were never retrieved. <code>numberOfRerankedResults</code> above <code>numberOfResults</code> does <b>not</b> widen the candidate set (E6·Q37).</p></div>
+  <div class="box"><h3>Parsing tables and figures</h3><p>If table values or diagram captions are missing from the chunk <i>content</i>, the cause is parsing. Use <b>Bedrock Data Automation or foundation-model parsing</b>, then <b>sync</b>. A sync re-runs parsing, chunking, embedding and indexing (E5·Q45).</p></div>
+  <div class="box"><h3>What each signal tells you</h3><ul><li><code>AWS/Bedrock/KnowledgeBases</code> metrics (Invocations, ClientErrors, ServerErrors, Throttles): <b>operational health only</b>, not relevance or drift.</li><li><b>X-Ray traces</b>: latency of managed-KB <code>Retrieve</code>. Not model <code>InvocationLatency</code>.</li><li><b>APPLICATION_LOGS</b>: ingestion checks (<code>index_status</code>, <code>chunk_statistics</code>).</li><li><b>Guardrails</b> apply to input and generated output, <b>not to retrieved references</b>.</li></ul></div>
+ </div>
+
+ <h3 class="sub">Diagnostic flowchart: is the fact in the retrieved content?</h3>
+ <ol class="flow">
+  <li><div class="fq">Call <code>Retrieve</code> for the failing query. Is the needed fact inside a returned chunk's <code>content</code>?</div><div class="fa"><span class="yes">Yes →</span><b>Generation / prompt problem</b><small>retrieval is fine; look at the prompt template, context budget, model (E1·Q26)</small></div></li>
+  <li><div class="fq">Is the right <i>document</i> returned, but the chunk lacks the table, figure or caption text?</div><div class="fa"><span class="yes">Yes →</span><b>Parsing</b>: BDA or FM parsing + sync<small>not chunk overlap, not hybrid, not reranking (E5·Q45)</small></div></li>
+  <li><div class="fq">Are exact identifiers missed even though the search type is Hybrid?</div><div class="fa"><span class="yes">Yes →</span><b>Add a filterable raw-text field</b> to the vector index and re-ingest (E4·Q34)</div></li>
+  <li><div class="fq">Is the right chunk retrieved but ranked below weaker matches?</div><div class="fa"><span class="yes">Yes →</span><b>Ranking</b>: analyze scores; reranking can reorder<small>measure with retrieve-only ContextRelevance (E2·Q32)</small></div></li>
+  <li><div class="fq">Are fewer chunks returned than numberOfResults?</div><div class="fa"><span class="yes">Yes →</span><b>Expected</b> with hierarchical chunking; record the actual count (E3·Q42)</div></li>
+  <li><div class="end">Need a repeatable, dataset-wide number? → retrieve-only RAG evaluation (ContextRelevance / ContextCoverage).</div></li>
+ </ol>
+
+ <div class="co conf"><b>⚠ Apparent conflict: Retrieve vs ContextCoverage</b>
+  E1·Q26 and E3·Q42 say inspect <code>Retrieve</code> results; E2·Q19 says run a retrieve-only evaluation with ContextCoverage; E4·Q57 picks both.
+  <span class="rule">Rule: per-query, "which chunk or fact is missing", or no full ground-truth passages → <b>Retrieve</b>. A repeatable, dataset-level measure with ground-truth answers or reference responses → <b>retrieve-only RAG evaluation</b> (ContextCoverage). "Select TWO" with ranking or latency analysis → <b>both</b>.</span>
+ </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="sec" id="s5">
+ <h2><span class="n">§5</span> Observability: logs, metrics, traces, canaries</h2>
+ <div class="grid two">
+  <div class="box hi"><h3>Model invocation logging</h3>
+   <ul>
+    <li><b>Disabled by default.</b> Configured per account and Region.</li>
+    <li>Destinations: <b>CloudWatch Logs and/or Amazon S3</b>, both in the <b>same account and Region</b> as the workload. No central or cross-Region destination.</li>
+    <li>CloudWatch Logs holds metadata + JSON bodies <b>up to 100 KB</b>. <b>S3</b> (large-data delivery) is required for <b>JSON bodies over 100 KB or binary data</b>.</li>
+    <li>Covers <b>bedrock-runtime</b>: <code>Converse</code>, <code>ConverseStream</code>, <code>InvokeModel</code>, <code>InvokeModelWithResponseStream</code>. Does <b>not</b> cover the <b>Responses API on <code>bedrock-mantle</code></b>.</li>
+    <li>Record fields (<code>ModelInvocationLog</code> schema): <code>modelId</code>, <code>identity.arn</code>, <code>operation</code>, request ID, <code>input.inputTokenCount</code>, <code>output.outputTokenCount</code>, input/output bodies, <code>requestMetadata</code>.</li>
+    <li><code>requestMetadata</code> is <b>supplied by the caller</b> for correlation (prompt version, experiment, feedback ID). <b>No PII, credentials or customer IDs.</b></li>
+   </ul>
+   <div class="co trap"><b>🪤 Traps</b><ul><li>CloudWatch Logs only, with bodies over 100 KB (E5·Q31).</li><li>Switching the destination to S3 to fix missing bedrock-mantle records. It's a coverage gap, so switch to <code>Converse</code> (E6·Q62).</li><li>Turning logging on when the team "can't store full prompts" (E3·Q8).</li></ul></div>
+  </div>
+  <div class="box"><h3><code>AWS/Bedrock</code> runtime metrics</h3>
+   <ul>
+    <li><code>Invocations</code> = <b>successful requests only</b>. It's not total demand and shouldn't be the denominator for error rates.</li>
+    <li><code>InvocationLatency</code> = request sent → <b>last token</b> (completion latency).</li>
+    <li><code>TimeToFirstToken</code> = <b>streaming APIs only</b> (ConverseStream, InvokeModelWithResponseStream).</li>
+    <li><code>InputTokenCount</code>, <code>OutputTokenCount</code>, <code>InvocationThrottles</code>, <code>InvocationClientErrors</code>, <code>InvocationServerErrors</code>.</li>
+    <li><code>EstimatedTPMQuotaUsage</code> is an <b>approximation</b>. Don't use it as the sole signal for quota or capacity planning.</li>
+    <li><code>ModelInvocationLogsCloudWatchDeliveryFailure</code> reports delivery problems for <i>covered</i> logs. It doesn't fill coverage gaps.</li>
+    <li>Metrics are published <b>with and without <code>ModelId</code></b>. A request that fails <b>before Bedrock determines the model</b> appears only in the <b>no-ModelId</b> series.</li>
+   </ul>
+  </div>
+ </div>
+ <div class="co conf"><b>⚠ Apparent conflict: group by ModelId or not?</b>
+  E1·Q13 and E3·Q18 say query <b>without</b> ModelId; E6·Q38 says group <b>by</b> ModelId.
+  <span class="rule">Rule: service-level totals, error and validation failure counts, "no spike when broken down by model" → <b>without ModelId</b>. Comparing models against each other ("by model") → <b>ModelId</b>, the documented dimension for model-level comparison.</span>
+ </div>
+
+ <h3 class="sub">Logs vs metrics vs CloudTrail vs X-Ray</h3>
+ <div class="tw"><table class="tbl2">
+  <thead><tr><th>Tool</th><th>Answers</th><th>Has prompt/response bodies?</th><th>Typical stem words</th></tr></thead>
+  <tbody>
+   <tr><th>Model invocation logging</th><td>What exactly was sent and returned</td><td class="y">Yes</td><td>"inspect inputs and outputs", "regression corpus from production", "join ratings to requests"</td></tr>
+   <tr><th>CloudWatch metrics</th><td>How many, how fast, how many tokens, throttles, errors</td><td class="x">No</td><td>"trend", "latency", "token usage", "alarms"</td></tr>
+   <tr><th>CloudWatch gen-AI observability</th><td>Managed Model Invocations dashboard (invocations, tokens by model, latency, errors, throttles; cost attribution via stakeholder dimensions such as application inference profiles)</td><td>Request details via Logs Insights <b>only if</b> logs go to CloudWatch Logs</td><td>"managed reporting view", "least custom code", "product managers"</td></tr>
+   <tr><th>CloudTrail</th><td>Who called which API, from where, when</td><td class="x">No</td><td>"audit", "governance"</td></tr>
+   <tr><th>X-Ray</th><td>AgentCore tracing; managed-KB Retrieve latency</td><td class="x">No (not a substitute for invocation logs)</td><td>"retrieval latency", "trace"</td></tr>
+  </tbody></table></div>
+
+ <div class="grid two">
+  <div class="box"><h3>CloudWatch Synthetics canaries</h3>
+   <ul>
+    <li>Scheduled or on-demand scripts that follow customer routes against HTTP(S) endpoints, <b>with no real user traffic</b>.</li>
+    <li><code>executeStep()</code> / <code>executeHttpStep()</code> pinpoint <b>which workflow action failed</b>.</li>
+    <li>Built-in metrics (<code>SuccessPercent</code>, <code>Duration</code>, <code>Failed</code>, HTTP status counts) are endpoint signals, <b>not AI quality</b>. Add <b>validation code</b> that fails a step when reference facts or drift thresholds are violated.</li>
+    <li>Pair with an <b>LLM-as-a-judge evaluation</b> (Faithfulness + Relevance) for output quality (E2·Q3), or with invocation logging for evidence (E4·Q11).</li>
+   </ul></div>
+  <div class="box"><h3>Live user-feedback pattern</h3>
+   <ul>
+    <li>The app stores its own thumbs up/down record.</li>
+    <li>Turn on invocation logging and pass a <b>non-sensitive, opaque <code>requestMetadata</code> ID</b> (e.g. feedbackSessionId) on each Converse call.</li>
+    <li>Join ratings to logged payloads for weekly analysis (E3·Q51).</li>
+    <li>For <i>subjective model selection</i>, use those signals as the source for a <b>human-worker evaluation</b> (E4·Q6).</li>
+   </ul>
+   <div class="co trap"><b>🪤 Trap</b>Recovering prompt text from CloudTrail, or mapping app ratings to <code>modelResponseIdMap</code>.</div></div>
+ </div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section class="sec" id="s6">
+ <h2><span class="n">§6</span> Tokens and the context window</h2>
+ <div class="grid two">
+  <div class="box hi"><h3>CountTokens API</h3><p>Returns <code>inputTokens</code> for the <b>same model and same request shape</b> (InvokeModel- or Converse-style) <b>before</b> inference. Tokenization is <b>model-specific</b>, so character counts, byte counts and local tokenizers aren't reliable. Use the result to prune, summarize, reshape or reject (E3·Q8, E4·Q48).</p></div>
+  <div class="box"><h3>Reading the response</h3><ul><li><code>usage</code> = token usage of the call.</li><li><code>stopReason: max_tokens</code> → the output cap was hit (answer cut off).</li><li><code>stopReason: model_context_window_exceeded</code> → context-window pressure.</li></ul></div>
+  <div class="box"><h3>maxTokens</h3><p>Limits <b>generated output only</b>; it doesn't make room for input. With Claude <b>extended thinking</b>, <code>max_tokens</code> <b>includes the thinking budget</b>, so raising it can <i>worsen</i> validation failures when prompt + budget exceeds the window.</p></div>
+  <div class="box"><h3>Context selection</h3><p><b>Prompt caching</b> reduces cost and latency for repeated static prefixes, but it doesn't expand the context window. Replace "drop the oldest chunk" truncation with <b>dynamic, relevance-based selection</b> inside the measured token budget.</p></div>
+ </div>
+ <div class="co kw"><b>🎯 Keyword → answer</b>"some requests fail validation and some answers end mid-sentence" + "without storing prompts" → CountTokens, prune, then check <code>usage</code> + <code>stopReason</code>.</div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section class="sec" id="s7">
+ <h2><span class="n">§7</span> Prompt management and optimization</h2>
+ <div class="grid two">
+  <div class="box"><h3>Prompt builder: Compare variants</h3><p>Side-by-side test of <b>up to 3 variants</b> with temporary <b>test variables</b>. A variant can change the <b>message, model and inference configuration</b>. Save the preferred one as the working draft. A four-way run (production + 3 drafts) isn't possible (E6·Q29).</p></div>
+  <div class="box"><h3>Versions + version comparison</h3><p>A version is a <b>snapshot</b> of the prompt and its configuration at a point in time, giving production a stable reference. The <b>version comparison</b> view shows two prompt-version JSON objects side by side and highlights fields that exist in only one. It's for auditing changes, not for proving quality.</p></div>
+  <div class="box"><h3>Invoking a managed prompt with Converse</h3><ul><li>Pass the <b>prompt ARN as <code>modelId</code></b> and values via <code>promptVariables</code>.</li><li><b>Can't include <code>system</code> or <code>inferenceConfig</code></b>.</li><li>Any <code>messages</code> you send are <b>appended</b> after the prompt's messages; they don't replace the template.</li></ul></div>
+  <div class="box"><h3>Structured outputs</h3><p><code>outputConfig.textFormat</code> constrains the response to a <b>JSON Schema</b> (a supported subset of Draft 2020-12). Unsupported schema features → <b>immediate 400 validation error</b>. This fixes format drift, but it <b>doesn't keep runtime evidence</b>, so pair it with invocation logging (E5·Q26).</p></div>
+ </div>
+ <h3 class="sub">Simple vs Advanced Prompt Optimization</h3>
+ <div class="tw"><table class="tbl2">
+  <thead><tr><th></th><th>Simple (<code>OptimizePrompt</code>)</th><th>Advanced Prompt Optimization</th></tr></thead>
+  <tbody>
+   <tr><th>Method</th><td>Fast heuristic rewrite</td><td>Evaluation-driven loop: injects sample values, calls target models, grades outputs, rewrites prompts</td></tr>
+   <tr><th>Scope</th><td>One short prompt (~1K tokens or less), <b>one</b> target model</td><td><b>≤10 templates</b>, <b>≤100 samples per template</b>, <b>≤5 models</b></td></tr>
+   <tr><th>Uses evaluation data?</th><td class="x">No</td><td class="y">Yes: e.g. ground-truth answers, an LLM-as-a-judge rubric or quality metric</td></tr>
+   <tr><th>Input</th><td>Prompt text</td><td>JSONL with <code>templateId</code>, <code>promptTemplate</code>, <code>evaluationSamples</code>; variables match <code>{{variableName}}</code></td></tr>
+   <tr><th>Output</th><td>Rewritten prompt</td><td>Original vs optimized results across models</td></tr>
+  </tbody></table></div>
+ <div class="co kw"><b>🎯 Keyword → answer</b>"managed process that <b>rewrites</b> prompts and reports before/after quality across models" → Advanced Prompt Optimization (E2·Q72: 8 templates × 90 samples × 3 models; E5·Q69: 6 × ~80 × 3).</div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section class="sec" id="s8">
+ <h2><span class="n">§8</span> Other topics</h2>
+ <div class="grid two">
+  <div class="box"><h3>Guardrails contextual grounding check</h3><p>Compares the model response against a reference source and the user query, <b>at runtime, per response</b>. Inputs: <b>content to guard</b> = generated summary, <b><code>grounding_source</code></b> = uploaded report, <b><code>query</code></b> = user request. It runs <b>after generation</b> (it needs the response), never "before each prompt" (E3·Q24, E2·Q3).</p></div>
+  <div class="box"><h3>InvokeModel through a proxy</h3><p>InvokeModel requires <b><code>Content-Type: application/json</code></b> and a <b>JSON body</b>. A proxy should normalize <b>both</b> the header and the serialized body, and reject invalid requests early. Forwarding the client's Content-Type unchanged can break this. Use proxy logs + metrics <b>without ModelId</b> to find the pattern (E3·Q18).</p></div>
+  <div class="box"><h3>SageMaker AI online testing</h3><ul><li><b>Production variants</b> on one multi-variant endpoint: weighted A/B traffic.</li><li><b><code>TargetVariant</code></b> sends a specific request to a specific variant, which <b>pins a cohort</b>.</li><li><b>Deployment guardrails, canary mode</b>: shift a small slice, watch during a <b>baking period</b>, then shift the rest (E3·Q40).</li><li>Bedrock evaluation jobs <b>don't route</b> SageMaker traffic.</li></ul></div>
+  <div class="box"><h3>SageMaker Clarify FMEval vs Bedrock Evaluations</h3><p>FMEval is a valid foundation-model evaluation service (including human dimensions such as fluency). It's <b>wrong</b> when the stem requires <b>Amazon Bedrock Evaluations output</b> or Bedrock KB RAG metrics such as citation coverage (E2·Q45, E1·Q45).</p></div>
+ </div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section class="sec" id="s9">
+ <h2><span class="n">§9</span> Numbers to memorize</h2>
+ <div class="nums">
+  <div class="numc"><div class="big">1,000</div><div class="what">Prompts per custom automatic eval job and per RAG eval job</div><div class="src">E5·Q21, E5·Q11</div></div>
+  <div class="numc"><div class="big">100</div><div class="what">Prompts a built-in dataset is downsampled to</div><div class="src">E5·Q21, E6·Q15</div></div>
+  <div class="numc"><div class="big">1 + 1</div><div class="what">Model/inference profile and task type per automatic job</div><div class="src">E6·Q15</div></div>
+  <div class="numc"><div class="big">2</div><div class="what">Models/sources in a human-worker job</div><div class="src">E1·Q66, E6·Q30</div></div>
+  <div class="numc"><div class="big">1 turn</div><div class="what">Retrieve-only RAG evaluation</div><div class="src">E1·Q73</div></div>
+  <div class="numc"><div class="big">5 turns</div><div class="what">Max for retrieve-and-generate RAG evaluation</div><div class="src">E5·Q11</div></div>
+  <div class="numc"><div class="big">0 – 1</div><div class="what">RAG score range (averages); higher harmfulness = worse</div><div class="src">E1·Q45</div></div>
+  <div class="numc"><div class="big">202</div><div class="what">HTTP status from CreateEvaluationJob: accepted, not finished</div><div class="src">E1·Q59</div></div>
+  <div class="numc"><div class="big">100 KB</div><div class="what">Max JSON body in CloudWatch Logs; above → S3</div><div class="src">E5·Q31</div></div>
+  <div class="numc"><div class="big">5</div><div class="what">Default numberOfResults (up to)</div><div class="src">E4·Q57</div></div>
+  <div class="numc"><div class="big">1 – 100</div><div class="what">Valid numberOfResults range (a maximum)</div><div class="src">E4·Q57</div></div>
+  <div class="numc"><div class="big">3</div><div class="what">Variants in a Prompt builder comparison</div><div class="src">E6·Q29</div></div>
+  <div class="numc"><div class="big">10 / 100 / 5</div><div class="what">Advanced Prompt Optimization: templates / samples per template / models</div><div class="src">E2·Q72, E5·Q69</div></div>
+  <div class="numc"><div class="big">~1K tokens · 1 model</div><div class="what">Simple prompt optimization scope</div><div class="src">E5·Q69</div></div>
+  <div class="numc"><div class="big">0.01–100%</div><div class="what">AgentCore online sampling (default 10%)</div><div class="src">E2·Q29</div></div>
+  <div class="numc"><div class="big">5</div><div class="what">Filters per AgentCore online evaluation</div><div class="src">E2·Q29</div></div>
+  <div class="numc"><div class="big">1</div><div class="what">Evaluator per AgentCore on-demand evaluation</div><div class="src">E3·Q58</div></div>
+  <div class="numc"><div class="big">500 / 10</div><div class="what">AgentCore batch: sessions / evaluators per job</div><div class="src">E3·Q58</div></div>
+  <div class="numc"><div class="big">2020-12</div><div class="what">JSON Schema draft for structured outputs (supported subset)</div><div class="src">E5·Q26</div></div>
+  <div class="numc"><div class="big">4</div><div class="what">Operations covered by invocation logging (Converse, ConverseStream, InvokeModel, InvokeModelWithResponseStream)</div><div class="src">E4·Q11</div></div>
+ </div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section class="sec" id="s10">
+ <h2><span class="n">§10</span> Keyword → answer lookup</h2>
+ <p class="lead">The phrase in the stem points to the answer. Search to filter.</p>
+ <div class="tools-row"><label class="search"><span class="hid">Search keywords</span><input id="kwQ" type="search" placeholder="Search: CORS, 100 KB, trajectory, E3·Q42…" autocomplete="off"></label><span class="count" id="kwN" aria-live="polite"></span></div>
+ <div class="tw"><table class="tbl2" id="kwT"><thead><tr><th>If the stem says…</th><th>Pick</th><th>Ref</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section class="sec" id="s11">
+ <h2><span class="n">§11</span> Trap gallery</h2>
+ <p class="lead">Wrong-answer patterns from your 6 files. If an option matches one of these, reject it unless the stem changes the facts.</p>
+ <div class="tools-row"><label class="search"><span class="hid">Search traps</span><input id="trQ" type="search" placeholder="Search traps…" autocomplete="off"></label><span class="count" id="trN" aria-live="polite"></span></div>
+ <div class="traps" id="traps"></div>
+</section>
+
+<!-- ============ 12 ============ -->
+<section class="sec" id="s12">
+ <h2><span class="n">§12</span> Scenario drill – all 48 questions</h2>
+ <p class="lead">Rewritten scenarios from your 6 practice exams. Pick an answer for instant feedback. For "Select TWO", choose two options and press Check. The deciding keyword is highlighted after you answer.</p>
+ <div class="qbar">
+  <div class="tools-row" style="margin:0;flex:1 1 auto" id="qf" role="group" aria-label="Filter by exam"></div>
+  <button class="btn" id="qWrong" aria-pressed="false">Only wrong</button>
+  <button class="btn" id="qReset">Reset</button>
+  <div class="score" aria-live="polite"><span id="qScore">0 / 0</span> · <span class="pct" id="qPct">–</span><div class="meter"><i id="qMeter"></i></div></div>
+ </div>
+ <div class="qs" id="qs"></div>
+</section>
+
+<!-- ============ 13 ============ -->
+<section class="sec" id="s13">
+ <h2><span class="n">§13</span> Flashcards</h2>
+ <p class="lead">Tap or press Enter to flip. Built from §2–§8.</p>
+ <div class="tools-row"><button class="btn" id="fcShuf">Shuffle</button><button class="btn" id="fcAll">Flip all</button><button class="btn" id="fcReset">Reset</button><span class="count" id="fcN"></span></div>
+ <div class="fcs" id="fcs"></div>
+</section>
+</main>
+
+<footer>
+ <p>Built only from the questions, options and explanations in your 6 AIP-C01 practice-exam result files (Domain 5: Testing, Validation and Troubleshooting). The ⚠ boxes reconcile places where those files disagree.</p>
+ <p>Refs: E3·Q42 = Practice Exam 3, Question 42. Study set: E1 Q13 26 29 45 59 62 66 73 · E2 Q3 14 19 29 32 42 45 72 · E3 Q8 18 24 35 40 42 51 58 · E4 Q2 6 11 20 27 34 48 57 · E5 Q11 21 26 31 45 62 69 73 · E6 Q15 29 30 33 37 38 51 62.</p>
+</footer>
+</div>
+<script type="application/json" id="d5-data">{"quiz":[{"id":"E1·Q13","s":"An insurer's Bedrock claims assistant needs a weekly view of invocation volume, latency, token use by model, throttles and errors for product managers. SREs must open request details by request ID in Logs Insights. Some requests fail before Bedrock determines the target model. Which approach needs the least custom code?","o":["Send invocation logs to S3 only; catalog them with Glue and query with Athena for reports and drill-down.","Build dashboards from AWS/Bedrock metrics filtered by ModelId, with EstimatedTPMQuotaUsage as the capacity field.","Send invocation logs to an S3 bucket in a central reporting Region and query them with Athena.","Send invocation logs to CloudWatch Logs, use CloudWatch gen-AI observability dashboards, and query AWS/Bedrock metrics without ModelId for totals."],"a":[3],"k":"fail before Bedrock determines the target model","e":"The managed Model Invocations view covers the report. Logs Insights drill-down needs logs in CloudWatch Logs. Querying without ModelId keeps the early failures in the totals. S3-only skips the managed views, a central Region breaks the same-Region rule, and EstimatedTPMQuotaUsage is an approximation."},{"id":"E1·Q26","s":"A bank's RAG assistant drops mandatory fee clauses after a prompt update. The ingestion dashboard shows no failed documents. For each failing question, the team must first find out whether the KB retrieves relevant chunks before touching retrieval settings.","o":["Correlate AWS/Bedrock/KnowledgeBases Invocations, ClientErrors, ServerErrors and Throttles with the failures.","Call Retrieve for each failing question and inspect retrievalResults content, metadata, location and score.","Run a RAG evaluation and compare average Context relevance and Context coverage scores.","Attach a guardrail to the KB and inspect the blocked references."],"a":[1],"k":"For each failing question","e":"Retrieve tests retrieval without generation and shows the actual chunks with scores. KB metrics are operational only, a RAG evaluation gives averages rather than per-query chunks, and guardrails don't apply to retrieved references."},{"id":"E1·Q29","s":"A telecom Bedrock agent must call CheckIdentity before ProvisionLine; CheckInventory or ApplyPromotion may be called in between. Engineers have production session traces from a pilot and want automated evaluation of tool usage, not response wording.","o":["AgentCore on-demand evaluation with Builtin.TrajectoryExactOrderMatch and session-level expectedTrajectory.","AgentCore on-demand evaluation with Builtin.TrajectoryAnyOrderMatch and session-level expectedTrajectory.","AgentCore on-demand evaluation with Builtin.TrajectoryInOrderMatch and session-level expectedTrajectory.","AgentCore on-demand evaluation with Builtin.Correctness and trace-level expectedResponse."],"a":[2],"k":"may be called in between","e":"InOrderMatch enforces the order and allows extra tools in between. ExactOrder rejects valid sessions that include optional calls, AnyOrder doesn't enforce order, and Correctness scores the response, not the trajectory. On-demand fits selected pilot traces."},{"id":"E1·Q45","s":"A pharma KB assistant is getting a new prompt template. Before rollout the team must automatically score both retrieval quality and generated answer quality: context relevance, faithfulness, harmfulness and citation coverage. The dataset is JSONL in S3.","o":["A retrieval-only RAG evaluation with Context relevance, Context coverage and ground-truth contexts.","SageMaker Clarify FMEval with factual knowledge, semantic robustness, stereotyping, toxicity and human fluency.","A Bedrock judge-model evaluation with Builtin.Faithfulness, Relevance, Harmfulness, Coherence and reference responses.","Bedrock RAG evaluations: retrieval-only for Context relevance, plus retrieve-and-generate for Faithfulness, Citation coverage, Citation precision and Harmfulness."],"a":[3],"k":"both retrieval quality and generated answer quality","e":"Two layers need two RAG job types. Retrieval-only misses answer quality, a judge evaluation skips the retrieval layer and citation metrics, and FMEval isn't Bedrock KB RAG evaluation. See the citation-metric conflict box in §2."},{"id":"E1·Q59","s":"A logistics summarizer puts exception data directly in the prompt and does not use a knowledge base. Weekly prompt and FM changes need a release gate that reuses the same internal test prompts every run, checks correctness, completeness and faithfulness, and stores evidence in S3. The pipeline can poll an async job. Select TWO.","o":["CreateEvaluationJob with applicationType RagEvaluation and judge metrics; gate on the S3 results.","CreateEvaluationJob with applicationType ModelEvaluation and judge metrics; gate on the S3 results.","Automatic ModelEvaluation with general text generation accuracy; gate on the RWK score.","CreateEvaluationJob with ModelEvaluation and judge metrics; gate on the HTTP 202 response.","Store the regression prompts in S3 as a JSON Lines .jsonl file and use it as the custom prompt dataset."],"a":[1,4],"k":"does not use a knowledge base","e":"No KB means ModelEvaluation, not RagEvaluation. Judge metrics cover correctness, completeness and faithfulness, while RWK is a task-category metric. HTTP 202 only means the job was accepted. Custom datasets must be .jsonl in S3."},{"id":"E1·Q62","s":"A university compares a prompt router, a customized Bedrock model, and BYO responses from a separate RAG prototype. It needs weekly automated quality scores, stored artifacts for audit, and reports on production latency, token usage and cost after rollout. No SageMaker endpoints. Select TWO.","o":["Split live requests among the candidates and use sampled responses plus user preference events as the weekly dataset.","Bedrock model-as-judge evaluations with an evaluator model and the weekly dataset; store results in S3 for the Bedrock and matched BYO sources.","Bedrock runtime CloudWatch metrics plus model invocation logging for production calls; use latency and token data in cost-performance reports.","Model-as-judge evaluations for the BYO outputs with a new source name for each run.","Model-as-judge evaluations after rollout, using the S3 result files as the main source for latency, token and cost trends."],"a":[1,2],"k":"production latency, token usage and cost","e":"Offline quality comes from judge evaluations (BYO source names must match modelIdentifier). Production telemetry comes from runtime metrics (InvocationLatency, InputTokenCount, OutputTokenCount) plus invocation logs. Evaluation reports aren't a telemetry source."},{"id":"E1·Q66","s":"Every month, subject matter experts must compare the current Bedrock model with a candidate whose responses are generated outside Bedrock. The review must use a managed annotation workflow, with no custom rating portal.","o":["An LLM-as-a-judge job with reference responses; pick the model by the automated scores.","Invocation logging to S3 and CloudWatch Logs, grouping responses with request metadata tags.","An API Gateway feedback endpoint that stores thumbs-up ratings in DynamoDB.","A Bedrock human evaluation job with a bring-your-own work team and a JSONL dataset in S3 with one Bedrock source and one precomputed response source."],"a":[3],"k":"managed annotation workflow","e":"Human jobs give experts a managed workflow and compare up to two sources, including precomputed external responses. A judge job isn't human rating, and logging or a custom endpoint isn't an annotation workflow."},{"id":"E1·Q73","s":"A travel RAG concierge on Bedrock Knowledge Bases must, before each prompt release, check retrieval coverage against SME reference context, answer quality for conversations of up to four turns, and tone preference from support specialists. Datasets are JSONL in S3.","o":["One RagEvaluation job with automated and human evaluationConfig sections, using four-turn conversations.","One ModelEvaluation judge job with correctness, faithfulness and helpfulness, plus reviewer ratings as custom metrics.","Separate jobs: retrieve-only RAG on a single-turn dataset, retrieve-and-generate RAG on four-turn conversations, and a human model evaluation with a work team.","Retrieve-only and retrieve-and-generate jobs on the same four-turn dataset, with tone feedback in application logs."],"a":[2],"k":"tone preference from support specialists","e":"evaluationConfig is a union (automated or human, not both). Retrieve-only is single-turn; retrieve-and-generate supports up to 5 turns. Custom judge metrics are still scored by a model, so subjective preference needs a human job."},{"id":"E2·Q3","s":"A city is updating the FM behind a permit FAQ assistant. Using a staging endpoint and a fixed dataset that includes source passages, the team must exercise the browser and API workflow without real users and measure hallucination-style failures and answer relevance with minimal custom code.","o":["CloudWatch Synthetics canaries + an automatic evaluation with Builtin.Robustness and Builtin.Toxicity.","Invocation logging to CloudWatch Logs + alarms on canary Duration and 5xx metrics.","CloudWatch Synthetics canaries + an LLM-as-judge evaluation with Builtin.Faithfulness and Builtin.Relevance.","A Guardrails contextual grounding check before each staging prompt + canary SuccessPercent."],"a":[2],"k":"hallucination-style failures","e":"Canaries exercise the workflow; Faithfulness (information not in the prompt) and Relevance cover quality. Robustness tests perturbations, logs don't score anything, and the grounding check runs on the output, not before the prompt."},{"id":"E2·Q14","s":"A bank's QA team wants weekly regression tests that start from real production cases. It must capture prompt bodies, response bodies, model IDs, caller identity, token counts and a prompt version tag. The app calls Converse in one account and Region. Which action should it take first, with the least custom code?","o":["Turn on invocation logging to CloudWatch Logs only, with the prompt version in requestMetadata.","Turn on invocation logging to a same-account, same-Region S3 bucket, with the prompt version in requestMetadata.","Add custom application logging to S3 and join it with CloudTrail events.","Build a JSONL dataset from sampled cases and run judge evaluation jobs weekly."],"a":[1],"k":"start from real production cases","e":"Log records include modelId, identity.arn, token counts, input/output bodies and requestMetadata. S3 gives you a ready corpus, while CloudWatch-only adds an export step. Evaluation jobs come after you've captured the data."},{"id":"E2·Q19","s":"After a catalog sync, a university KB assistant cites related sections but misses prerequisite rules. The team has a curated prompt set with ground-truth answers and needs a repeatable way to measure whether retrieval includes enough required context.","o":["Run a retrieval-only RAG evaluation with Context coverage, using the prompt set and ground-truth answers.","Run a retrieve-and-generate RAG evaluation with Faithfulness and Citation precision.","Turn on KB APPLICATION_LOGS and inspect index_status and chunk_statistics.","Create CloudWatch alarms on KB Invocations and Throttles."],"a":[0],"k":"repeatable way to measure","e":"Context coverage measures whether retrieved context covers the ground truth, and it requires ground truth. Generation metrics don't isolate retrieval, application logs verify ingestion, and metrics show operations."},{"id":"E2·Q29","s":"A legal firm has an AgentCore agent in production. After each release it wants task-completion and tool-use quality measured on production traffic: sample a small percentage of traces, filter to high-risk request types, and send scores to CloudWatch for alarms.","o":["Modify the prompt templates of Builtin.GoalSuccessRate and the tool accuracy evaluators.","Run on-demand evaluations only for traces linked to user complaints.","Run batch evaluation jobs on exported sessions after each release.","Create an online evaluation configuration with task-completion and tool-use evaluators, filters and 5% sampling."],"a":[3],"k":"sample a small percentage of traces","e":"Online evaluation samples live traces (0.01–100%, up to 5 filters) and sends score metrics to CloudWatch. Built-in evaluators can't be modified, on-demand covers selected traces only, and batch is offline."},{"id":"E2·Q32","s":"Editors report that useful source paragraphs rank below weaker matches in a managed KB. The team has SME reference responses. Before changing the prompt, it must isolate source selection quality, inspect ranking scores and measure retrieval call latency.","o":["RetrieveAndGenerate with guardrails; review retrievedReferences and time the request.","A retrieve-and-generate RAG evaluation with faithfulness and citation coverage; track model InvocationLatency.","Raise numberOfResults and compare Retrieve scores; use KB CloudWatch metrics for latency.","A retrieve-only RAG evaluation with ContextRelevance and ContextCoverage; analyze Retrieve scores and X-Ray traces for latency."],"a":[3],"k":"isolate source selection quality","e":"A retrieve-only evaluation isolates retrieval, Retrieve returns scores, and X-Ray traces cover managed-KB Retrieve latency. InvocationLatency measures model calls, and KB metrics cover invocations, errors and throttles, not latency."},{"id":"E2·Q42","s":"A Lambda calls a Prompt management prompt through bedrock-runtime. A draft change caused wrong variable use and occasional malformed JSON. The team needs to test candidate templates before release, keep a stable production reference, and let engineers inspect later runtime prompt and response details.","o":["Compare up to three variants, create approved prompt versions, and trace the Lambda with X-Ray.","Compare variants, create approved versions, and enforce structured outputs with textFormat.","Compare variants, turn on invocation logging with requestMetadata, and enforce structured outputs.","Compare variants, create approved versions, and turn on invocation logging with requestMetadata."],"a":[3],"k":"stable production reference","e":"Variants handle testing, versions give the stable snapshot, and invocation logging (with requestMetadata naming the version) keeps the runtime evidence. X-Ray doesn't replace invocation logs, structured outputs keep no evidence, and option 3 has no versions."},{"id":"E2·Q45","s":"A retailer compares product descriptions from a Bedrock model and a partner model hosted outside Bedrock. Editors need relevance, correctness against reference copy, coherence, subjective fluency and brand tone. Governance requires Amazon Bedrock Evaluations output in an approved S3 bucket.","o":["Judge jobs with reference responses for Builtin.Correctness, Relevance and Coherence, plus human custom metrics for fluency and brand tone with IndividualLikertScale.","Judge jobs for Builtin.Faithfulness, Relevance and ProfessionalStyleAndTone, plus a human brand-tone metric.","SageMaker Clarify FMEval human evaluations, exported to the approved bucket.","RAG retrieve-and-generate evaluations with citation coverage, plus human metrics with ComparisonRank."],"a":[0],"k":"correctness against reference copy","e":"Correctness, not Faithfulness, compares against the reference. There's no built-in fluency judge metric, so fluency and tone go to human custom metrics. FMEval breaks the governance rule, and RAG evaluation doesn't fit a non-RAG system."},{"id":"E2·Q72","s":"A travel company's itinerary prompts still have inconsistent tone and often miss policy citations. It has 8 templates, 90 labeled examples each, and 3 approved models, and wants a managed process that rewrites prompts and reports before-and-after quality.","o":["Create Prompt management variants, use Compare variants, and save the best as a version.","Run Advanced Prompt Optimization with the templates, variable values, ground-truth answers, three target models and a quality metric.","Compare Prompt management versions, then run separate LLM-as-a-judge evaluation jobs.","Create one automatic LLM-as-a-judge evaluation job with a JSONL dataset."],"a":[1],"k":"rewrites prompts and reports before-and-after quality","e":"Advanced Prompt Optimization is the evaluation-driven rewrite loop (≤10 templates, ≤100 samples each, ≤5 models). The other options compare or score prompts but never rewrite them."},{"id":"E3·Q8","s":"A tax firm uses Converse with Claude 3.7 extended thinking, and a Lambda adds retrieved guidance to each prompt. After more retrieved text was added, some requests fail validation and some answers end mid-sentence. The team must troubleshoot without storing full prompts or responses.","o":["Raise numberOfResults, use hierarchical chunking, and add stop sequences.","Switch to semantic chunking, keep the request size, and raise maxTokens.","Turn on invocation logging, review token counts, and raise maxTokens.","Run CountTokens for the same model and request, prune retrieved context, then inspect usage and stopReason."],"a":[3],"k":"without storing full prompts or responses","e":"CountTokens measures input before the call, and stopReason separates max_tokens from model_context_window_exceeded. max_tokens includes the thinking budget, so raising it can make failures worse, and logging would store the prompts."},{"id":"E3·Q18","s":"After a proxy release on an API Gateway endpoint in front of InvokeModel, some clients get HTTP 400 ValidationError. The dashboard broken down by model shows no related spike. Traces show headers and bodies handled differently across SDKs. The team must find the failing pattern and stop invalid requests.","o":["Normalize only the request body; keep model-level AWS/Bedrock metrics as the main error signal.","Add an API Gateway JSON body validator and forward client Content-Type headers unchanged.","Turn on invocation logging with requestMetadata and compare it with metrics grouped by ModelId.","Use proxy error logs and AWS/Bedrock metrics without ModelId; send JSON requests with Content-Type application/json."],"a":[3],"k":"broken down by model shows no related spike","e":"Early failures appear only in the no-ModelId series. InvokeModel requires Content-Type application/json and a JSON body, so the proxy must normalize both. Logging doesn't block bad requests."},{"id":"E3·Q24","s":"A new FM that summarizes site inspection reports sometimes adds repair actions that aren't in the report. The company must validate each generated summary before users see it, using the uploaded report text and the request.","o":["Run an LLM-as-a-judge evaluation with Builtin.Faithfulness before each release.","Run an automatic evaluation with Builtin.Robustness and block releases above a threshold.","Apply a Guardrails contextual grounding check: the summary as content to guard, the report as grounding_source, the request as query.","Turn on invocation logging to S3 and analyze inputs and outputs before approving the update."],"a":[2],"k":"validate each generated summary before users see it","e":"Contextual grounding is a runtime, per-response check against a source and query. Evaluations are offline, Robustness measures perturbation stability (lower is better), and logging doesn't block anything."},{"id":"E3·Q35","s":"Each weekly release of an advisor-email generator must be checked against 700 prompts (.jsonl in S3), with automated scores for correctness, harmfulness and a custom rubric for fiduciary-disclosure tone. Compliance reviewers need trend dashboards, not only narrative comments.","o":["Automated ModelEvaluation with judge metrics, plus a custom judge metric with an evaluator model, rubric prompt and rating scale.","Automated ModelEvaluation using Builtin.ProfessionalStyleAndTone and Builtin.FollowingInstructions for the rubric.","A human ModelEvaluation job where a work team scores each prompt.","A custom judge metric with a rubric prompt but no output schema."],"a":[0],"k":"trend dashboards, not only narrative comments","e":"A company-specific rubric needs a custom metric, and it needs a rating scale or output schema to produce scores and visualizations. Without one you get explanations only. A human job isn't automated."},{"id":"E3·Q40","s":"A travel recommender runs on a SageMaker AI real-time endpoint. The team wants to A/B test two versions on live traffic, keep a test cohort pinned to one version, and then use a managed canary rollout with a bake period. Select TWO.","o":["Separate endpoints with client-side weighted routing for the A/B test and the canary.","Production variant weights only, sending cohort requests without TargetVariant.","SageMaker AI deployment guardrails with canary traffic shifting and a defined baking period.","A multi-variant endpoint with production variant weights, using TargetVariant for the pinned cohort.","A Bedrock evaluation job whose S3 report is used to shift endpoint traffic."],"a":[2,3],"k":"pinned to one version","e":"Variant weights split traffic, and TargetVariant pins specific requests. Deployment guardrails canary mode shifts a small slice, bakes, then shifts the rest. Bedrock evaluations don't route SageMaker traffic."},{"id":"E3·Q42","s":"A custom KB uses hierarchical chunking with numberOfResults set to 20. Retrieve sometimes returns fewer than 20 results, including larger parent sections. The team has expected facts per query but no full ground-truth passages. The first gate must isolate retrieval and show which expected facts were absent.","o":["Keep using Retrieve, check the expected facts in retrievalResults, record the actual result count per query, and treat 20 as an upper bound.","Run a retrieve-only RAG evaluation with Builtin.ContextCoverage, mapping the expected facts as ground truth.","Run a retrieve-only RAG evaluation with Builtin.ContextRelevance and record the configured result count.","Keep using RetrieveAndGenerate, check the facts in citations, and use citation coverage as the gate."],"a":[0],"k":"which expected facts were absent","e":"numberOfResults is a maximum, and hierarchical chunking can return parent chunks in place of children. A coverage score doesn't list the missing facts, and RetrieveAndGenerate mixes in generation."},{"id":"E3·Q51","s":"A support chat app added thumbs up/down buttons. The team needs to join each rating with the related model request and response for weekly analysis, without storing customer identifiers in metadata. No managed annotation workforce is needed.","o":["Store ratings in DynamoDB and recover prompt and response text from CloudTrail.","Create a human evaluation job with a BYO work team and thumbs up/down ratings.","Turn on invocation logging and add non-sensitive requestMetadata to each Converse call to correlate ratings with the logged payloads.","Map the ratings to modelResponseIdMap entries in human evaluation reports."],"a":[2],"k":"join each rating with the related model request and response","e":"Invocation logging captures the payloads, and an opaque requestMetadata ID joins them to the ratings without PII. CloudTrail has no payloads, and human jobs and modelResponseIdMap belong to evaluation jobs, not live calls."},{"id":"E3·Q58","s":"A hospitality AgentCore agent has 420 recorded test sessions with expected responses, success assertions and expected tool trajectories. The team needs an asynchronous predeployment evaluation with three evaluators, giving aggregate summaries and per-session details with minimal custom aggregation.","o":["An online evaluation configuration with 100% sampling, replaying sessions through staging.","Three on-demand evaluations, merged in an external analysis job.","One on-demand evaluation against all 420 sessions with all three evaluators.","An AgentCore batch evaluation job on the 420 sessions with the three evaluators."],"a":[3],"k":"asynchronous predeployment evaluation","e":"Batch allows up to 500 sessions and 10 evaluators and returns both aggregate and per-session results. On-demand allows only one evaluator, and online is for live traffic."},{"id":"E4·Q2","s":"An energy desk runs several Bedrock assistants using streaming and non-streaming APIs. Product owners need a managed reporting view comparing usage, latency, tokens, throttling and errors by model, with cost attribution through supported stakeholder dimensions. Ops needs request and response records for incidents. Minimize custom metrics, and keep log destinations within each account and Region.","o":["Dashboards that use the Invocations metric as the denominator for all errors, throttles and latency percentiles.","Invocation logging to S3 in each account and Region, plus custom cross-account comparison dashboards.","CloudWatch generative AI observability dashboards, plus invocation logging to CloudWatch Logs or S3 in each account and Region.","Dashboards built from EstimatedTPMQuotaUsage as the main source for quota planning."],"a":[2],"k":"managed reporting view","e":"The managed Model Invocations dashboard covers the comparison, and invocation logging (same account and Region) covers incidents. Invocations counts successes only, logs-as-dashboards adds custom work, and EstimatedTPMQuotaUsage is an approximation."},{"id":"E4·Q6","s":"Offline tests show acceptable accuracy, but travel users say some responses are unhelpful, too verbose or poorly matched to their preferences. The team wants a user-centered evaluation mechanism that keeps improving model selection without building a custom ML scoring pipeline.","o":["Track guardrail interventions and choose model configurations by policy violation rate.","Add in-product ratings and comments stored with metadata, and choose models using only automated Bedrock metrics.","Add latency and token dashboards and choose models with CloudWatch alarms.","Add in-product ratings and comments stored with prompt and response metadata, and use Bedrock model evaluations with human workers to compare candidates."],"a":[3],"k":"user-centered evaluation mechanism","e":"Subjective criteria need human judgment: capture user signals, then run human-worker evaluations. Guardrail rates, automated-only scores and ops metrics don't measure helpfulness."},{"id":"E4·Q11","s":"Before shifting production traffic to a new FM behind API Gateway and Lambda (Converse and InvokeModel), the team must validate each update with a baseline prompt set and drift thresholds, not depend on real customer traffic, identify which workflow action failed, and keep prompts and responses in the same account and Region.","o":["Canaries against a wrapper that calls the Responses API, with executeStep() and invocation logging.","Canaries against preproduction routes using executeStep() per action and validation code that fails on fact or drift violations, plus invocation logging to CloudWatch Logs or S3 in the same account and Region.","Replaying sampled production requests, with invocation logs sent to a central cross-Region account.","Canaries with alarms on SuccessPercent, 4xx and 5xx only, turning logging on after the production shift."],"a":[1],"k":"identify which workflow action failed","e":"executeStep() isolates the failing step, custom code checks AI quality, and invocation logging covers Converse and InvokeModel. The Responses API on bedrock-mantle isn't logged, HTTP metrics don't judge quality, and logs must stay in the same account and Region."},{"id":"E4·Q20","s":"The release pipeline already produced candidate responses in staging for a fixed benchmark (prompts, context and reference answers in S3). The team needs an unattended gate that checks semantic correctness, completeness and faithfulness of the stored responses, avoids invoking the candidate model a second time, and blocks below-baseline scores.","o":["A judge evaluation that uses the production baseline outputs as inference data and the stored candidate outputs as referenceResponse.","Invocation logging and runtime metrics, plus a judge evaluation that generates from the staging model configuration.","A judge evaluation that uses the stored inference responses as the evaluated responses, with Builtin.Correctness, Completeness and Faithfulness, results in S3, and a gate after Completed.","An automatic evaluation with the stored candidate responses as referenceResponse and BERTScore or F1 metrics."],"a":[2],"k":"avoids invoking the candidate model a second time","e":"Supplied inference responses are scored without calling the model. referenceResponse is ground truth, so putting candidates there reverses the roles. Regenerating from staging doesn't evaluate the stored outputs."},{"id":"E4·Q27","s":"An admissions KB assistant has 700 JSONL prompts: single-turn retrieval tests with reference responses and several four-turn conversations. The release gate must separately measure retrieval quality, generated answer quality, safety risks and subjective usefulness, with no custom pipelines and the least overhead.","o":["One retrieve-only RAG evaluation with response and safety metrics, with staff reviewing low scores outside the job.","One LLM-as-a-judge evaluation using the KB responses as BYO data for all gates.","Split by purpose: retrieve-only RAG on single-turn prompts, retrieve-and-generate RAG on conversations, and a human-worker model evaluation for subjective review.","One retrieve-and-generate evaluation with context relevance, context coverage and response metrics as the only gate."],"a":[2],"k":"separately measure retrieval quality","e":"Each perspective maps to a managed mode. Retrieve-only is single-turn with context metrics only, context relevance and coverage are retrieve-only metrics, and a judge evaluation alone has no retrieval or human view."},{"id":"E4·Q34","s":"Analyst questions contain exact identifiers. Semantic retrieval misses chunks containing those identifiers. The team switched the KB to Hybrid, but nothing changed. The OpenSearch Serverless index holds embeddings and metadata only, with no filterable text field.","o":["Set numberOfResults to the maximum, keep Semantic search, and compare scores.","Create a vector index with a filterable raw-text field, ingest into it, and use Hybrid search for identifier-heavy queries.","Add a Bedrock reranker to Retrieve calls on the current index.","Replace Retrieve with RetrieveAndGenerate and inspect citations."],"a":[1],"k":"embeddings and metadata only","e":"Hybrid needs a filterable text field; without one it behaves like semantic search. A reranker can't rank chunks that were never retrieved, and more results are still semantic-only."},{"id":"E4·Q48","s":"For large claims, the model sometimes ignores notes that appear late in the assembled prompt. The current code estimates input size by character count and removes the oldest retrieved chunks over a threshold. The team must keep the same FM and reduce omissions. Select TWO.","o":["Call CountTokens with the same request before inference, and reshape or reject prompts that exceed the input budget.","Raise maxTokens and keep the current truncation.","Turn on prompt caching for the static instructions.","Use a local tokenizer and keep dropping the oldest chunks.","Replace fixed-order truncation with dynamic chunk selection that prioritizes relevant notes and clauses within the measured budget."],"a":[0,4],"k":"estimates input size by character count","e":"Tokenization is model-specific, so use CountTokens. Age isn't relevance, so select chunks by relevance. maxTokens limits output only, caching doesn't add context, and local tokenizers diverge from the model's count."},{"id":"E4·Q57","s":"After changing chunking rules and metadata filters, the team must validate retrieved context before changing prompts or FMs. The validation must isolate retrieval from answer generation, compare relevance and coverage across a fixed dataset, and keep per-result data for ranking and latency analysis. Select TWO.","o":["Set numberOfResults above 100 to collect the complete candidate set.","Run a retrieve-and-generate RAG evaluation and use answer quality as the retriever signal.","Run a retrieve-only RAG evaluation reviewing Builtin.ContextRelevance and Builtin.ContextCoverage.","Use RetrieveAndGenerate citations as the raw retriever output.","Call Retrieve for each benchmark prompt with numberOfResults in range, and save content, metadata, location, score and elapsed time."],"a":[2,4],"k":"isolate retrieval from answer generation","e":"Use a managed retrieve-only evaluation plus a Retrieve harness. numberOfResults must be 1–100, and RetrieveAndGenerate mixes in generation and its citations have no scores."},{"id":"E5·Q11","s":"A CI/CD release gate runs through Bedrock evaluation APIs. The team has 1,600 prompts in S3: single-turn lookups and several six-turn conversations. Specialists can review a weekly sample. Retrieved context, answer quality, safety and subjective usefulness must each be assessed separately. Select TWO.","o":["Submit all prompts as one JSONL file to a retrieve-and-generate job and use it as the only gate.","Configure EvaluationDatasetMetricConfig with CitationPrecision and CitationCoverage as blocking metrics.","Run Bedrock RAG evaluation jobs for retrieval and retrieve-and-generate, plus LLM-as-a-judge and human-worker evaluations for sampled answers.","Run one retrieve-only job with Correctness, Faithfulness, Harmfulness and Refusal.","Split into JSONL files of 1,000 prompts or fewer: single-turn records for retrieval tests, conversations capped at five turns for generation tests."],"a":[2,4],"k":"several six-turn conversations","e":"Jobs take ≤1,000 prompts, retrieve-only takes 1 turn and retrieve-and-generate takes ≤5, so split and trim. The citation metric names aren't valid API values, and retrieve-only has context metrics only."},{"id":"E5·Q21","s":"A streaming service is screening three Bedrock text models with 750 synopsis prompts stored as a .jsonl dataset in S3. It wants an automated, repeatable first pass that uses the same dataset and the same summarization task for each model, saves results, and needs no custom evaluator.","o":["Three automatic jobs, one per model, using the built-in summarization dataset.","Three automatic jobs, one per model, each using the same .jsonl dataset, the summarization task type, S3 output and an evaluation role.","Three automatic jobs, each configured with multiple task types.","One automatic job that lists all three models."],"a":[1],"k":"the same summarization task","e":"An automatic job evaluates one model and one task type, and 750 is within the 1,000-prompt limit. Built-in datasets are downsampled to 100."},{"id":"E5·Q26","s":"A Lambda calls a versioned managed prompt through Converse with promptVariables. Outputs sometimes mix policy instructions, and a parser rejects responses with the wrong JSON shape. The team needs the actual request and response payloads for failed calls and wants to detect response format drift with minimal custom telemetry. No AgentCore. Select TWO.","o":["Use InputTokenCount and InvocationLatency metrics to inspect the prompts and responses.","Turn on invocation logging for bedrock-runtime calls to CloudWatch Logs, with S3 large-data delivery in the same account and Region.","Configure structured outputs with outputConfig.textFormat and a supported JSON Schema subset.","Rely on Lambda application logs in place of invocation logging.","Pass system, inferenceConfig, messages and promptVariables to override the template."],"a":[1,2],"k":"actual request and response payloads","e":"Logging captures the payloads (S3 for bodies over 100 KB), and structured outputs enforce the JSON contract. Metrics have no bodies, and managed-prompt calls can't include system or inferenceConfig (messages are appended)."},{"id":"E5·Q31","s":"A claims assistant in us-east-1 and us-west-2 calls Converse and InvokeModelWithResponseStream. Client errors are rising and JSON responses are sometimes malformed. Some bodies can exceed 100 KB. The team must inspect inputs and outputs, correlate by claim and experiment, keep logs in the workload account and source Region, and add no proxy.","o":["CloudTrail with advanced event selectors, queried by claim and experiment.","Invocation logging in one central Region to a CloudWatch Logs group in the security account.","Invocation logging in each Region to CloudWatch Logs in the same account, with caller metadata.","Invocation logging in each Region to S3 in the same account and Region, with caller metadata."],"a":[3],"k":"can exceed 100 KB","e":"S3 handles bodies over 100 KB, logs stay in each account and Region, and requestMetadata provides the correlation fields. CloudTrail has no payloads."},{"id":"E5·Q45","s":"After syncing new PDF conservation reports, curators ask about values in embedded tables and diagram captions. Retrieve returns chunks from the correct documents with reasonable scores, but the returned content has only nearby narrative paragraphs, not the table values or captions.","o":["Parse the affected PDFs with Bedrock Data Automation or foundation-model parsing, then sync.","Use fixed-size chunking with a larger overlap, then sync.","Use Hybrid search with a textual reranker and retest.","Disable chunking so each PDF is indexed as one chunk."],"a":[0],"k":"not the table values or captions","e":"If the fact isn't in the chunk content, it was never parsed. Use BDA or FM parsing for tables and figures, then sync. Chunking, hybrid search and reranking can't recover text that was never parsed."},{"id":"E5·Q62","s":"An unattended CI/CD gate runs 900 summarization prompts with reference summaries (.jsonl in S3). Many teams run evaluation jobs every day. The gate must keep auditable results, must not treat job submission as completion, and must fail if the model does not produce responses for the full benchmark.","o":["An automatic ModelEvaluation job with roleArn and outputDataConfig.s3Uri; poll ListEvaluationJobs with nextToken until a terminal status; fail on missing responses or metric regressions.","The same, but with applicationType RagEvaluation.","An automatic ModelEvaluation job with two inference profiles, baseline and candidate.","An automatic ModelEvaluation job that fails on total prompt count or aggregate metric regressions."],"a":[0],"k":"fail if the model does not produce responses for the full benchmark","e":"Metrics use only the prompts that got a response, so check response coverage rather than the total prompt count. nextToken handles the many jobs. This isn't RAG, and automatic jobs take one model."},{"id":"E5·Q69","s":"Recent prompt edits improved auto-claim summaries but broke property and liability ones. The team has six templates with about 80 SME-reviewed samples each. It must systematically refine the prompts and compare original and optimized behavior across three candidate FMs, without building a custom evaluation service.","o":["Save the revisions as DRAFT prompts and release the version with the smallest JSON diff.","Create Prompt builder variants and use Compare variants with test variables.","Run simple OptimizePrompt for each template and model, then compare manually.","Create an Advanced Prompt Optimization job with a JSONL dataset of the six templates and samples, an LLM-as-a-judge rubric, and three target models."],"a":[3],"k":"compare original and optimized behavior across three candidate FMs","e":"APO fits the limits (≤10 templates, ≤100 samples, ≤5 models). Simple optimization handles one short prompt and one model with no evaluation data, and version diffs don't measure quality."},{"id":"E5·Q73","s":"An unattended release gate covers 1,600 prompts across two outputs: incident summaries and routing classification. It must measure built-in automatic metrics for both tasks, keep auditable results, and not pass a release when the model fails to return responses for part of the benchmark. Select TWO.","o":["Separate automatic ModelEvaluation jobs by task type, with .jsonl datasets and no more than 1,000 prompts per job.","One automatic job that covers both task types and all 1,600 prompts.","Pass/fail decisions calculated from invocation logs and token metrics.","Track job completion with status-aware pagination, read the S3 .jsonl results, and fail on score regression or low response coverage.","One human-worker job, approved when CreateEvaluationJob returns HTTP 202."],"a":[0,3],"k":"fails to return responses for part of the benchmark","e":"Jobs allow one task type and ≤1,000 prompts each, so partition the benchmark. Wait for a terminal status and check coverage, because 202 only means the job was accepted."},{"id":"E6·Q15","s":"A clinical team is choosing between two inference profiles for two features, discharge summaries and patient Q&A, with 900 .jsonl prompts per feature. It wants a fully automated first pass that keeps task-specific metrics, uses all 1,800 prompts, and needs no custom evaluator.","o":["Four automatic jobs using the built-in datasets.","Two jobs, one per profile, with the datasets combined and both task types selected.","Four automatic jobs, one per inference profile and task type, each with its matching .jsonl dataset.","Two jobs, one per task type, each including both profiles."],"a":[2],"k":"two inference profiles for two features","e":"2 profiles × 2 tasks = 4 jobs, and 900 is within the 1,000-prompt limit. Built-in datasets are downsampled to 100, a job takes one task type, and an automatic job takes one profile."},{"id":"E6·Q29","s":"A production prompt version was stable for months, but drafts drifted. Three candidate drafts differ in instructions, FM and inference settings. Using managed Bedrock features, the team must identify what changed from the deployed snapshot and compare the three candidates with the same variable values. No custom harness, and no single heuristic rewrite. Select TWO.","o":["One Prompt builder comparison with the production version and all three candidates.","Converse with promptVariables plus system and inferenceConfig overrides.","Simple prompt optimization targeting all three models.","Prompt management version comparison of the production version against the current draft JSON.","Configure the three candidates as Prompt builder variants with shared test variables and save the preferred one as the working draft."],"a":[3,4],"k":"what changed from the deployed snapshot","e":"Version comparison shows the JSON diff, and Prompt builder compares up to 3 variants (a four-way run isn't possible). Managed-prompt Converse calls can't include system or inferenceConfig, and simple optimization handles one model with no evaluation data."},{"id":"E6·Q30","s":"Automated scores are close for two FM configurations of an email generator. The business wants a single side-by-side evaluation where reviewers rate preference, empathy and brand fit. The dataset is valid, but the S3 results bucket currently has no CORS configuration. Which option needs the least custom development?","o":["Configure CORS on the output bucket, then create a human-based evaluation job that includes both configurations.","Create a human-based job and leave the bucket unchanged.","Configure CORS, then create one automatic job that includes both configurations.","Create two automatic jobs and leave the bucket unchanged."],"a":[0],"k":"no CORS configuration","e":"Human jobs compare two models and need CORS on the output bucket. Automatic jobs take one model and collect no human ratings."},{"id":"E6·Q33","s":"A RAG app runs outside Bedrock with a proprietary search service and has stored generated answers. The team must evaluate retrieval independently from answer quality, avoid invoking the generator again, include harm and bias checks, and get licensed adjuster ratings. Jobs are created through API calls, so metric names must be valid. The data is 1,350 records: 700 single-turn probes and 650 conversations of up to 5 turns.","o":["Split the records, run retrieve-only evaluations on both datasets with context metrics, and send low scores to human review.","Split under the job limit: retrieve-only for the external retriever, retrieve-and-generate with BYO inference responses, plus a human-worker evaluation for adjuster ratings.","Run one retrieve-and-generate job on all records with context coverage, citation precision, faithfulness and harmfulness.","Split the records and run LLM-as-a-judge evaluations over the stored responses, plus a human evaluation."],"a":[1],"k":"avoid invoking the generator again","e":"Retrieve-only supports external sources (single-turn), and retrieve-and-generate scores BYO responses (≤5 turns). Jobs take ≤1,000 prompts. Context coverage is a retrieve-only metric, citation precision isn't a valid API value, and a judge evaluation skips the managed retrieval metrics."},{"id":"E6·Q37","s":"A fully managed Bedrock KB sometimes returns playbook excerpts from the wrong domain for ambiguous terms. The regression gate must sample recent queries, inspect a candidate set larger than the default, capture source chunks and Bedrock's ranking signal, and use a built-in metric for context relevance.","o":["Retrieve with managedSearchConfiguration and numberOfRerankedResults above numberOfResults, plus a retrieve-only ContextRelevance evaluation.","Retrieve with vectorSearchConfiguration and overrideSearchType HYBRID, plus ContextRelevance.","RetrieveAndGenerate with managedSearchConfiguration, plus a retrieve-and-generate evaluation.","Retrieve with managedSearchConfiguration and numberOfResults within range; store content, metadata and score; run a retrieve-only ContextRelevance evaluation."],"a":[3],"k":"larger than the default","e":"Managed KBs use managedSearchConfiguration (always hybrid). numberOfResults widens the candidate set, while reranking only reorders. RetrieveAndGenerate can't be used with managed KBs."},{"id":"E6·Q38","s":"A streaming research assistant and a non-streaming summarizer run behind application inference profiles used for chargeback. Stakeholders want weekly model comparisons covering successful usage, tokens, cost attribution, throttling, errors and latency percentiles. SREs must tell slow first-token behavior apart from slow completion and inspect request details for incidents.","o":["Gen-AI observability with metrics grouped by ModelId, the profile cost-attribution view, TimeToFirstToken for streaming, InvocationLatency for completion, and invocation logging.","The same, but charting InvocationLatency as first-token latency and Invocations as total demand.","Logs Insights on invocation logs to build custom model summaries for a dashboard.","The same, but charting TimeToFirstToken for every call and EstimatedTPMQuotaUsage for quota planning."],"a":[0],"k":"slow first-token behavior apart from slow completion","e":"TimeToFirstToken applies to streaming only, InvocationLatency measures to the last token, and Invocations counts successes only. Building reports from logs adds custom work."},{"id":"E6·Q51","s":"Policy requires an unattended CI/CD regression gate on two S3 .jsonl benchmarks (summarization and classification, 950 prompts each, with ground truth), plus a quarterly human preference review comparing current and candidate models. All results must be archived in S3, and a release must never be promoted merely because a job was submitted. Select TWO.","o":["A human-worker evaluation with the current and candidate inference configurations, storing ratings in S3.","Automated evaluation jobs per model version and task type, with results in S3, blocking promotion until each job is Completed and passes thresholds.","An LLM-as-a-judge evaluation used as the quarterly human preference review.","Promote when CloudWatch runtime metrics stay within baseline.","One automated job with both models and both tasks, compared as soon as the jobArn returns."],"a":[0,1],"k":"quarterly human preference review","e":"Automated jobs take 1 model × 1 task each, and the gate waits for Completed. A human job can compare 2 models. A judge isn't human, runtime metrics don't measure quality, and a jobArn only means the job was accepted."},{"id":"E6·Q62","s":"In ap-southeast-2, invocation logging goes to a CloudWatch Logs group, but a feature that calls the Responses API on the bedrock-mantle endpoint shows no invocation log records. Bodies are JSON under 100 KB. The team must capture inputs and outputs without adding a logging proxy.","o":["Monitor ModelInvocationLogsCloudWatchDeliveryFailure and keep the current endpoint.","Change the feature to call a supported bedrock-runtime operation such as Converse, and keep the same-Region CloudWatch Logs destination.","Switch the logging destination to S3 and keep the endpoint.","Turn on CloudTrail data events with advanced event selectors."],"a":[1],"k":"Responses API on the bedrock-mantle endpoint","e":"Invocation logging covers only bedrock-runtime operations. The delivery-failure metric, an S3 destination and CloudTrail don't extend that coverage, and bodies under 100 KB fit in CloudWatch Logs."}],"kw":[["fail before Bedrock determines the target model","Query AWS/Bedrock metrics without ModelId","E1·Q13 · E3·Q18"],["open request details by request ID in Logs Insights","Invocation logging → CloudWatch Logs + gen-AI observability","E1·Q13"],["for each failing question, are relevant chunks retrieved?","Retrieve API → inspect retrievalResults","E1·Q26"],["repeatable measure of retrieval coverage, with ground truth","Retrieve-only RAG evaluation, ContextCoverage","E2·Q19"],["source selection / ranking quality across a dataset","Retrieve-only RAG evaluation, ContextRelevance (+ Retrieve scores)","E2·Q32 · E6·Q37"],["must call A before B, optional tools in between","Builtin.TrajectoryInOrderMatch","E1·Q29"],["same tools, same order, no extras","Builtin.TrajectoryExactOrderMatch","E1·Q29"],["expected tools present, order irrelevant","Builtin.TrajectoryAnyOrderMatch","E1·Q29"],["selected pilot traces","AgentCore on-demand evaluation","E1·Q29"],["sample a % of live traces, filters, CloudWatch alarms","AgentCore online evaluation","E2·Q29"],["hundreds of recorded sessions, aggregate + per-session","AgentCore batch evaluation","E3·Q58"],["custom agent scoring logic","Custom LLM-as-a-judge or code-based evaluator (built-ins can't be changed)","E2·Q29"],["retrieval + answer quality incl. citation coverage","RAG retrieve-only + retrieve-and-generate","E1·Q45"],["data sent directly in the prompt, no knowledge base","applicationType ModelEvaluation","E1·Q59"],["same internal test prompts every run","Custom .jsonl dataset in S3","E1·Q59"],["correctness, completeness, faithfulness (semantic)","LLM-as-a-judge built-in metrics","E1·Q59 · E4·Q20"],["hallucination-style / info not in the source","Builtin.Faithfulness","E2·Q3"],["correctness against reference copy","Builtin.Correctness with reference responses","E2·Q45"],["subjective fluency / brand tone","Human custom metrics (no built-in fluency)","E2·Q45"],["SMEs, managed annotation, no custom portal","Human-worker job + work team","E1·Q66"],["candidate responses generated outside Bedrock","BYO inference responses / precomputed source","E1·Q66 · E1·Q62"],["avoid invoking the model a second time","Supplied inference response data","E4·Q20 · E6·Q33"],["company-specific rubric + trend dashboards","Custom judge metric with rating scale / output schema","E3·Q35"],["side-by-side 2 configurations rated by reviewers","Human job (≤2 models) + CORS on output bucket","E6·Q30"],["bucket has no CORS configuration","Configure CORS (human jobs only)","E6·Q30"],["three models, automated first pass","Three automatic jobs, same dataset & task","E5·Q21"],["2 inference profiles × 2 task types","Four automatic jobs","E6·Q15"],["1,600 / 1,350 prompts","Split into jobs of ≤1,000","E5·Q11 · E5·Q73 · E6·Q33"],["six-turn conversations","Trim to ≤5 turns for retrieve-and-generate","E5·Q11"],["retrieval + four-turn answers + tone preference","Separate retrieve-only, retrieve-and-generate and human jobs","E1·Q73 · E4·Q27"],["HTTP 202 / jobArn returned","Accepted only → poll to Completed","E1·Q59 · E6·Q51"],["many evaluation jobs run across teams","ListEvaluationJobs with nextToken pagination","E5·Q62"],["fail if model skips part of the benchmark","Check prompts-with-responses vs total","E5·Q62 · E5·Q73"],["jobs created via API, valid metric names","Avoid CitationPrecision / CitationCoverage","E5·Q11 · E6·Q33"],["exercise browser/API workflow without real users","CloudWatch Synthetics canaries","E2·Q3 · E4·Q11"],["identify which workflow action failed","executeStep() in the canary","E4·Q11"],["validate each response before users see it","Guardrails contextual grounding check","E3·Q24"],["prompt bodies, caller identity, token counts, version tag","Invocation logging + requestMetadata","E2·Q14"],["regression corpus from production","Invocation logging to same-account, same-Region S3","E2·Q14"],["payloads exceed 100 KB","S3 destination / large-data delivery","E5·Q31 · E5·Q26"],["central logging account or Region","✗ destinations must be same account & Region","E1·Q13 · E4·Q11 · E5·Q31"],["Responses API on bedrock-mantle not logged","Switch to bedrock-runtime Converse","E6·Q62"],["who called which API and when","CloudTrail (no payloads)","E5·Q31"],["thumbs up/down joined to request","Invocation logging + opaque requestMetadata ID","E3·Q51"],["user-centered helpfulness / verbosity","User feedback + human-worker evaluations","E4·Q6"],["can't store full prompts or responses","CountTokens + usage + stopReason (not logging)","E3·Q8"],["fails validation / ends mid-sentence","CountTokens, prune, check stopReason","E3·Q8"],["estimates size by character count","CountTokens (model-specific)","E4·Q48"],["removes the oldest chunks","Relevance-based dynamic selection","E4·Q48"],["HTTP 400 ValidationError at a proxy","Content-Type application/json + JSON body","E3·Q18"],["slow first token in streaming chats","TimeToFirstToken (streaming only)","E6·Q38"],["slow completion","InvocationLatency (to last token)","E6·Q38"],["total demand / error-rate denominator","Not Invocations (successful only)","E4·Q2 · E6·Q38"],["quota or capacity planning","Not EstimatedTPMQuotaUsage alone","E1·Q13 · E4·Q2"],["managed reporting, least custom code","CloudWatch gen-AI observability","E4·Q2 · E1·Q13"],["Hybrid changed nothing, embeddings + metadata only","Add filterable raw-text field","E4·Q34"],["table values / captions missing from chunk content","BDA or FM parsing + sync","E5·Q45"],["fewer results than numberOfResults","Upper bound; hierarchical parent replacement","E3·Q42"],["fully managed knowledge base","managedSearchConfiguration; no RetrieveAndGenerate","E6·Q37"],["inspect a larger candidate set","Raise numberOfResults (not numberOfRerankedResults)","E6·Q37"],["managed-KB Retrieve latency","X-Ray traces","E2·Q32"],["rewrites prompts using samples across models","Advanced Prompt Optimization","E2·Q72 · E5·Q69"],["compare candidates with the same test variables","Prompt builder variants (≤3)","E6·Q29 · E2·Q42"],["what changed from the production snapshot","Prompt version comparison","E6·Q29"],["stable production reference","Prompt version","E2·Q42"],["malformed JSON / response format drift","Structured outputs (outputConfig.textFormat)","E5·Q26"],["cohort must stay on one version","SageMaker TargetVariant","E3·Q40"],["canary rollout with bake period","SageMaker deployment guardrails","E3·Q40"],["Bedrock Evaluations output is mandated","Not SageMaker Clarify FMEval","E2·Q45"]],"traps":[["Invocation logs to S3 only + Glue/Athena for stakeholder reporting","No managed Model Invocations views and no Logs Insights drill-down.","E1·Q13"],["Filter AWS/Bedrock metrics by ModelId for totals or errors","Requests that fail before a model is determined are published only without ModelId.","E1·Q13 · E3·Q18"],["EstimatedTPMQuotaUsage as the quota or capacity source","An approximation that shouldn't be the sole indicator.","E1·Q13 · E4·Q2 · E6·Q38"],["Invocation logs to a central account or Region","Destinations must be in the same account and Region as the workload.","E1·Q13 · E4·Q11 · E5·Q31"],["KB CloudWatch metrics to diagnose relevance","Invocations, errors and throttles are operational signals, not relevance or drift.","E1·Q26 · E2·Q19"],["A guardrail to see which chunks were excluded","Guardrails apply to input and output, not to retrieved KB references.","E1·Q26 · E2·Q32"],["Averaged RAG evaluation scores for one failing question","You need the per-query chunks and scores from Retrieve.","E1·Q26"],["TrajectoryExactOrderMatch when optional tools exist","Too strict: valid sessions with extra tools fail.","E1·Q29"],["TrajectoryAnyOrderMatch when order matters","Too loose: doesn't enforce A before B.","E1·Q29"],["Builtin.Correctness to score tool order","It scores the response against expectedResponse, not the trajectory.","E1·Q29"],["RagEvaluation for an app with no knowledge base","Prompt-only apps use ModelEvaluation.","E1·Q59 · E5·Q62"],["Gate the release on HTTP 202 / jobArn","202 means accepted; poll until Completed and read the S3 results.","E1·Q59 · E5·Q73 · E6·Q51"],["RWK / automatic metrics for a semantic rubric","Automatic metrics are tied to task categories; use judge metrics.","E1·Q59"],["A new BYO source name for each run","The source name must match the dataset's modelIdentifier.","E1·Q62"],["Evaluation reports as the source of latency, token or cost trends","Use runtime metrics and invocation logs for production telemetry.","E1·Q62"],["Live traffic split + preference events as the weekly scores","Not automated evaluation scores with stored Bedrock artifacts.","E1·Q62"],["An LLM-as-a-judge job when people must rate","A judge is a model, not human workers.","E1·Q66 · E6·Q51"],["A custom API Gateway + DynamoDB rating portal","Adds custom tooling when a managed human workflow exists.","E1·Q66"],["Automated and human sections in one job","evaluationConfig is a union: choose one.","E1·Q73"],["Multi-turn conversations in a retrieve-only evaluation","Retrieve-only supports a single turn.","E1·Q73 · E4·Q27 · E6·Q33"],["Robustness or Toxicity to detect hallucination","Robustness tests prompt perturbations, and lower is better.","E2·Q3 · E3·Q24"],["A contextual grounding check before the prompt","It needs the model response, so it runs on output.","E2·Q3"],["Canary SuccessPercent and 4xx/5xx as AI-quality checks","Endpoint signals; the script must inspect outputs.","E4·Q11"],["CloudWatch Logs only for a regression corpus","Adds an export step before you have an S3 corpus.","E2·Q14"],["Custom app logging in place of invocation logging","More code; the managed feature already records payloads.","E2·Q14 · E5·Q26"],["Modifying built-in evaluator prompt templates","Built-in evaluators are predefined and immutable.","E2·Q29"],["On-demand evaluation only for complaint traces","Reactive; not continuous sampled measurement.","E2·Q29"],["Model InvocationLatency for KB retrieval latency","Measures model calls; use X-Ray for managed-KB Retrieve.","E2·Q32"],["Raising numberOfResults to verify relevance","It's a maximum, and it doesn't check relevance or coverage.","E2·Q32 · E4·Q34"],["X-Ray in place of invocation logs","X-Ray is AgentCore tracing, not prompt/response logging.","E2·Q42"],["Faithfulness used as correctness against reference copy","Faithfulness checks support from the prompt or context.","E2·Q45"],["SageMaker Clarify FMEval when Bedrock output is required","Valid service, but fails the governance requirement.","E2·Q45 · E1·Q45"],["RAG evaluation for a non-RAG comparison","Only fits when retrieval or citations are being assessed.","E2·Q45"],["Compare variants treated as optimization","Interactive comparison; it doesn't rewrite prompts.","E2·Q72 · E5·Q69"],["Simple OptimizePrompt for multi-model, sample-based refinement","One short prompt, one model, no evaluation data.","E5·Q69 · E6·Q29"],["Raising maxTokens to fit more context","It limits output only and includes the thinking budget.","E3·Q8 · E4·Q48"],["Invocation logging when prompts can't be stored","It records request and response bodies.","E3·Q8"],["Forwarding the client Content-Type unchanged","InvokeModel requires application/json.","E3·Q18"],["Normalizing only the request body","The header must be fixed too.","E3·Q18"],["A custom judge metric without an output schema","Returns explanations only, with no scores or visualizations.","E3·Q35"],["A human job for automated weekly scores","Human review isn't automated or unattended.","E3·Q35 · E5·Q73"],["Variant weights without TargetVariant for a pinned cohort","Requests follow the weight distribution, not a pin.","E3·Q40"],["Client-side weighted routing","Moves routing into custom code; use production variants.","E3·Q40"],["A Bedrock evaluation to shift SageMaker traffic","Evaluations score outputs; they don't route traffic.","E3·Q40"],["ContextCoverage to list missing facts","A normalized score that needs ground truth, not a fact list.","E3·Q42"],["RetrieveAndGenerate citations as the retrieval gate","Generation can hide or add failures, and citations have no score.","E3·Q42 · E4·Q57"],["CloudTrail to recover prompt or response text","It records API activity, not payloads.","E3·Q51 · E5·Q31 · E6·Q62"],["modelResponseIdMap for live app ratings","A field of evaluation job output, not runtime calls.","E3·Q51"],["One on-demand evaluation with three evaluators","On-demand allows one evaluator.","E3·Q58"],["Online evaluation for fixed recorded sessions","Online is for live traces; use batch.","E3·Q58"],["Invocations as the total-request denominator","Counts successful requests only.","E4·Q2 · E6·Q38"],["Guardrail violation rates to measure helpfulness","Safety signals, not user satisfaction.","E4·Q6"],["A Responses API wrapper with invocation logging","bedrock-mantle calls aren't logged.","E4·Q11"],["Candidate outputs placed in referenceResponse","referenceResponse is ground truth, so the roles are reversed.","E4·Q20"],["A reranker to recover missing chunks","Reranking only reorders what was already retrieved.","E4·Q34 · E5·Q45"],["Prompt caching to fit more context","Saves cost and latency on static prefixes; no extra window.","E4·Q48"],["numberOfResults above 100","The valid range is 1–100.","E4·Q57"],["CitationPrecision / CitationCoverage in the API metric config","Not listed as valid EvaluationDatasetMetricConfig values.","E5·Q11 · E6·Q33"],["CloudWatch metrics to read prompt text","Metrics carry no bodies.","E5·Q26"],["system or inferenceConfig on a managed-prompt Converse call","Not allowed; messages are appended, not replaced.","E5·Q26 · E6·Q29"],["CloudWatch Logs for bodies over 100 KB","S3 is required above 100 KB or for binary data.","E5·Q31"],["Chunk overlap or no chunking for unparsed tables","Can't recover text that was never parsed.","E5·Q45"],["Total prompt count as the coverage check","Some prompts may get no response, and metrics ignore them.","E5·Q62"],["Two models or profiles in one automatic job","Automatic jobs support a single model or inference profile.","E5·Q21 · E5·Q62 · E6·Q15"],["Several task types in one job","One task type per model evaluation job.","E5·Q21 · E5·Q73 · E6·Q15"],["A built-in dataset when you have your own prompts","Built-ins are randomly downsampled to 100.","E5·Q21 · E6·Q15"],["Releasing the version with the smallest JSON diff","Version comparison audits changes; it doesn't measure quality.","E5·Q69"],["A four-way Prompt builder comparison","Prompt builder compares up to 3 variants.","E6·Q29"],["A human job without CORS on the output bucket","CORS is required for human-based jobs.","E6·Q30"],["numberOfRerankedResults to widen the candidate set","Results stay bounded by numberOfResults.","E6·Q37"],["vectorSearchConfiguration / overrideSearchType on a managed KB","Managed KBs use managedSearchConfiguration (always hybrid).","E6·Q37"],["TimeToFirstToken for non-streaming calls","Applies to streaming APIs only.","E6·Q38"],["The delivery-failure metric to fix missing logs","Diagnoses delivery failures, not API coverage gaps.","E6·Q62"],["An S3 destination to fix the bedrock-mantle gap","The destination doesn't change which APIs are covered.","E6·Q62"]],"fc":[["Automatic evaluation built-in metrics?","Builtin.Accuracy, Builtin.Robustness, Builtin.Toxicity."],["What does Robustness measure, and what's a good score?","Stability under prompt perturbations (typos, case changes, whitespace). Lower = more robust."],["Models and task types per automatic job?","One model or inference profile, and one task type."],["Custom automatic dataset rules?","Amazon S3, JSON Lines, .jsonl extension, up to 1,000 prompts."],["Built-in dataset size?","Randomly downsampled to 100 prompts."],["LLM-as-a-judge: the two model roles?","A generator (whose responses are scored) and an evaluator/judge (which scores them and explains)."],["Faithfulness vs Correctness?","Faithfulness: does the response contain info not in the prompt/context (hallucination)? Correctness: does it match the reference response?"],["Is there a built-in fluency judge metric?","No. Capture fluency with a human custom metric."],["What does a custom judge metric need to produce scores?","Instructions + evaluator model, plus an output schema or rating scale (otherwise explanations only)."],["BYO inference responses: benefit and rule?","Bedrock scores the supplied responses without invoking the model; the source name must match modelIdentifier."],["What is referenceResponse?","Ground truth. Never put candidate outputs there."],["Human job: how many models or sources?","Up to two, e.g. one Bedrock model + one set of precomputed responses."],["The 4 human rating methods?","IndividualLikertScale, ComparisonLikertScale, ComparisonChoice, ComparisonRank."],["When is CORS required?","On the S3 output bucket for human-based evaluation jobs (not automatic or judge jobs)."],["Retrieve-only RAG metrics?","Builtin.ContextRelevance and Builtin.ContextCoverage (coverage needs ground truth)."],["Turn limits for RAG evaluation?","Retrieve-only: single turn. Retrieve-and-generate: up to 5 turns."],["Retrieve-and-generate metrics?","Correctness, completeness, helpfulness, logical coherence, faithfulness, harmfulness, stereotyping, refusal (+ citation metrics in the docs/console)."],["Prompts per RAG evaluation job?","Up to 1,000."],["applicationType values?","ModelEvaluation and RagEvaluation."],["evaluationConfig rule?","It's a union: automated or human, not both in one job."],["What does CreateEvaluationJob return?","HTTP 202 + jobArn. The job is accepted and runs asynchronously."],["Required CreateEvaluationJob fields?","evaluationConfig, outputDataConfig (s3Uri), roleArn."],["Why check response coverage?","Metrics are calculated only from prompts that received responses."],["High harmfulness score means?","More of the undesired characteristic (worse). Scores are 0–1 averages."],["AgentCore online evaluation facts?","Live traces, sampling 0.01–100% (default 10%), up to 5 filters, scores to CloudWatch."],["AgentCore on-demand limit?","One evaluator per on-demand evaluation; for selected spans or traces."],["AgentCore batch limits?","Up to 500 sessions and 10 evaluators; aggregate + per-session output."],["Trajectory ground truth?","Session-level expectedTrajectory."],["AgentCore Correctness ground truth?","Trace-level expectedResponse."],["Can built-in AgentCore evaluators be modified?","No. Use a custom LLM-as-a-judge or code-based evaluator."],["What does Retrieve return?","retrievalResults: content, metadata, location, score (no model invocation)."],["numberOfResults facts?","Default up to 5, range 1–100, a maximum rather than a guaranteed count."],["Why fewer results with hierarchical chunking?","Child chunks that share a parent are replaced by the parent."],["Managed KB search configuration?","managedSearchConfiguration, always hybrid; RetrieveAndGenerate can't be used."],["Hybrid search requirement?","A filterable raw-text field in the vector store."],["What can reranking do?","Reorder already-retrieved textual results. It can't add missing chunks."],["Tables or figures missing from chunks?","Parse with Bedrock Data Automation or FM parsing, then sync."],["Managed-KB Retrieve latency tool?","X-Ray traces."],["Do Guardrails apply to retrieved references?","No. Only to input and generated output."],["Invocation logging default and destinations?","Off by default; CloudWatch Logs and/or S3 in the same account and Region."],["CloudWatch Logs body limit?","100 KB JSON. Above that, or for binary data, use S3."],["Operations covered by invocation logging?","Converse, ConverseStream, InvokeModel, InvokeModelWithResponseStream (bedrock-runtime). Not the Responses API on bedrock-mantle."],["requestMetadata rule?","Caller-supplied correlation values (version, experiment, feedback ID). No PII."],["What does the Invocations metric count?","Successful requests only."],["InvocationLatency vs TimeToFirstToken?","InvocationLatency: to the last token. TimeToFirstToken: streaming APIs only."],["The ModelId dimension caveat?","Failures before Bedrock determines the model appear only in the no-ModelId series."],["EstimatedTPMQuotaUsage?","An approximation; not the sole quota or capacity indicator."],["What does CloudTrail answer?","Who called which API, from where, when. No payloads."],["How do canaries isolate a failing step?","executeStep() / executeHttpStep(), plus custom validation code for AI quality."],["What does CountTokens do?","Returns model-specific input tokens for the same request, before invocation."],["Key stopReason values?","max_tokens (output cap) vs model_context_window_exceeded (context pressure)."],["maxTokens with Claude extended thinking?","max_tokens includes the thinking budget; it limits output only."],["Does prompt caching expand context?","No. It cuts cost and latency for repeated static prefixes."],["Prompt builder comparison limit?","Up to 3 variants; a variant can set the message, model and inference config."],["Managed prompt + Converse rules?","Prompt ARN as modelId + promptVariables; no system or inferenceConfig; messages are appended."],["Structured outputs?","outputConfig.textFormat with a supported JSON Schema (Draft 2020-12 subset); unsupported features → 400."],["Simple prompt optimization scope?","One short prompt (~1K tokens), one model, no evaluation data."],["Advanced Prompt Optimization limits and input?","≤10 templates, ≤100 samples each, ≤5 models; JSONL with templateId, promptTemplate, evaluationSamples."],["Contextual grounding check inputs?","Content to guard (the response), grounding_source (the reference), query (the user request)."],["InvokeModel request requirement?","Content-Type: application/json and a JSON body."],["SageMaker: pin a cohort to a version?","Production variants + TargetVariant on the request."],["SageMaker canary with bake period?","Deployment guardrails, canary traffic shifting with a baking period."]]}
+</script>
+<script>
+(function(){
+const D=JSON.parse(document.getElementById('d5-data').textContent);
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const L='ABCDE';
+
+/* theme + print */
+$('#theme').addEventListener('click',()=>{const r=document.documentElement;const dark=r.classList.contains('dark')||(!r.classList.contains('light')&&matchMedia('(prefers-color-scheme: dark)').matches);r.classList.toggle('dark',!dark);r.classList.toggle('light',dark)});
+$('#print').addEventListener('click',()=>{try{window.print()}catch(e){}});
+
+/* active TOC link */
+const links=$$('#toc a');
+if('IntersectionObserver' in window){
+ const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id));const on=links.find(a=>a.classList.contains('on'));if(on&&on.scrollIntoView){const t=$('#toc');t.scrollLeft=on.offsetLeft-t.offsetWidth/2+on.offsetWidth/2}}})},{rootMargin:'-30% 0px -65% 0px'});
+ $$('section.sec').forEach(s=>io.observe(s));
+}
+
+/* §10 keywords */
+const kwB=$('#kwT tbody');
+kwB.innerHTML=D.kw.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+const kwRows=$$('#kwT tbody tr');
+function kwF(){const q=$('#kwQ').value.trim().toLowerCase();let n=0;kwRows.forEach((tr,i)=>{const ok=!q||D.kw[i].join(' ').toLowerCase().includes(q);tr.classList.toggle('hid',!ok);if(ok)n++});$('#kwN').textContent=`${n} of ${D.kw.length} rows`}
+$('#kwQ').addEventListener('input',kwF);kwF();
+
+/* §11 traps */
+$('#traps').innerHTML=D.traps.map(t=>`<div class="trapc"><span class="p">✗ ${esc(t[0])}</span><div class="w">${esc(t[1])}</div><div class="r">${esc(t[2])}</div></div>`).join('');
+const trC=$$('#traps .trapc');
+function trF(){const q=$('#trQ').value.trim().toLowerCase();let n=0;trC.forEach((c,i)=>{const ok=!q||D.traps[i].join(' ').toLowerCase().includes(q);c.classList.toggle('hid',!ok);if(ok)n++});$('#trN').textContent=`${n} of ${D.traps.length} traps`}
+$('#trQ').addEventListener('input',trF);trF();
+
+/* §12 quiz */
+const S={exam:'all',onlyWrong:false,res:{}};
+const exams=['all',...new Set(D.quiz.map(q=>q.id.split('·')[0]))];
+$('#qf').innerHTML=exams.map(e=>`<button class="btn" data-e="${e}" aria-pressed="${e==='all'}">${e==='all'?'All 48':'Exam '+e.slice(1)}</button>`).join('');
+function hl(s,k){const i=s.toLowerCase().indexOf(k.toLowerCase());if(i<0)return esc(s);return esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+k.length))+'</mark>'+esc(s.slice(i+k.length))}
+function render(){
+ $('#qs').innerHTML=D.quiz.map((q,qi)=>{
+  const multi=q.a.length>1;
+  return `<article class="q" data-i="${qi}" data-e="${q.id.split('·')[0]}">
+   <div class="qh"><span class="id">${esc(q.id)}</span>${multi?'<span class="multi">Select TWO</span>':''}<span>Question ${qi+1} of ${D.quiz.length}</span></div>
+   <p class="s">${esc(q.s)}</p>
+   <div class="opts" role="group" aria-label="Options">${q.o.map((o,oi)=>`<button class="opt${q.a.includes(oi)?' ans-key':''}" data-o="${oi}" aria-pressed="false"><span class="l">${L[oi]}</span><span>${esc(o)}</span></button>`).join('')}</div>
+   <div class="qact">${multi?'<button class="btn pri chk" disabled>Check</button>':''}<button class="btn rev">Reveal answer</button></div>
+   <div class="fb hid" aria-live="polite"><span class="v"></span> Answer: <b>${q.a.map(a=>L[a]).join(' + ')}</b><br><span class="k">🎯 ${esc(q.k)}</span><div>${esc(q.e)}</div></div>
+  </article>`}).join('');
+}
+render();
+function finish(el,q,picked){
+ const qi=+el.dataset.i;
+ const ok=picked.length===q.a.length&&picked.every(p=>q.a.includes(p));
+ if(!(qi in S.res))S.res[qi]=ok;
+ el.querySelectorAll('.opt').forEach(b=>{const o=+b.dataset.o;b.disabled=true;b.classList.remove('sel');if(q.a.includes(o))b.classList.add('right');else if(picked.includes(o))b.classList.add('wrong')});
+ const c=el.querySelector('.chk');if(c)c.disabled=true;
+ el.querySelector('.rev').disabled=true;
+ el.classList.add(S.res[qi]?'done-r':'done-w');
+ const fb=el.querySelector('.fb');fb.classList.remove('hid');
+ const v=fb.querySelector('.v');
+ if(picked.length===0){v.textContent='Revealed.';v.className='v'}else{v.textContent=ok?'✓ Correct.':'✗ Not quite.';v.className='v '+(ok?'r':'w')}
+ el.querySelector('.s').innerHTML=hl(q.s,q.k);
+ score();
+}
+$('#qs').addEventListener('click',e=>{
+ const el=e.target.closest('.q');if(!el)return;const q=D.quiz[+el.dataset.i];
+ const opt=e.target.closest('.opt');
+ if(opt&&!opt.disabled){
+  if(q.a.length===1){finish(el,q,[+opt.dataset.o]);return}
+  const sel=el.querySelectorAll('.opt.sel');
+  if(opt.classList.contains('sel')){opt.classList.remove('sel');opt.setAttribute('aria-pressed','false')}
+  else if(sel.length<q.a.length){opt.classList.add('sel');opt.setAttribute('aria-pressed','true')}
+  el.querySelector('.chk').disabled=el.querySelectorAll('.opt.sel').length!==q.a.length;return;
+ }
+ if(e.target.closest('.chk')){finish(el,q,[...el.querySelectorAll('.opt.sel')].map(b=>+b.dataset.o));return}
+ if(e.target.closest('.rev')){finish(el,q,[])}
+});
+function score(){
+ const k=Object.keys(S.res),c=k.filter(x=>S.res[x]).length;
+ $('#qScore').textContent=`${c} / ${k.length} answered correctly · ${D.quiz.length-k.length} left`;
+ $('#qPct').textContent=k.length?Math.round(100*c/k.length)+'%':'–';
+ $('#qMeter').style.width=(100*k.length/D.quiz.length)+'%';
+ filt();
+}
+function filt(){$$('.q').forEach(el=>{const i=+el.dataset.i;const okE=S.exam==='all'||el.dataset.e===S.exam;const okW=!S.onlyWrong||S.res[i]===false;el.classList.toggle('hid',!(okE&&okW))})}
+$('#qf').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;S.exam=b.dataset.e;$$('#qf .btn').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));filt()});
+$('#qWrong').addEventListener('click',e=>{S.onlyWrong=!S.onlyWrong;e.currentTarget.setAttribute('aria-pressed',S.onlyWrong);filt()});
+$('#qReset').addEventListener('click',()=>{S.res={};render();score()});
+score();
+
+/* §13 flashcards */
+let order=D.fc.map((_,i)=>i);
+function fcR(){
+ $('#fcs').innerHTML=order.map((i,n)=>`<button class="fc" aria-pressed="false" aria-label="Flashcard ${n+1}: ${esc(D.fc[i][0])}"><div class="in"><div class="f"><span class="t">Card ${n+1} · Question</span><span class="qq">${esc(D.fc[i][0])}</span><span class="hint">Tap to flip ↻</span></div><div class="b"><span class="t">Answer</span><span>${esc(D.fc[i][1])}</span></div></div></button>`).join('');
+ cnt();
+}
+function cnt(){$('#fcN').textContent=`${$$('.fc.flip').length} of ${D.fc.length} flipped`}
+$('#fcs').addEventListener('click',e=>{const c=e.target.closest('.fc');if(!c)return;const f=c.classList.toggle('flip');c.setAttribute('aria-pressed',String(f));cnt()});
+$('#fcShuf').addEventListener('click',()=>{for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}fcR()});
+$('#fcAll').addEventListener('click',()=>{const all=$$('.fc');const any=all.some(c=>!c.classList.contains('flip'));all.forEach(c=>{c.classList.toggle('flip',any);c.setAttribute('aria-pressed',String(any))});cnt()});
+$('#fcReset').addEventListener('click',()=>{order=D.fc.map((_,i)=>i);fcR()});
+fcR();
+})();
+</script>
+</body>
+</html>

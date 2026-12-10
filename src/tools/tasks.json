@@ -1,0 +1,22 @@
+{
+"1.1": "Analyze requirements and design GenAI solutions",
+"1.2": "Select and configure FMs",
+"1.3": "Implement data validation and processing pipelines for FM consumption",
+"1.4": "Design and implement vector store solutions",
+"1.5": "Design retrieval mechanisms for FM augmentation",
+"1.6": "Implement prompt engineering strategies and governance for FM interactions",
+"2.1": "Implement agentic AI solutions and tool integrations",
+"2.2": "Implement model deployment strategies",
+"2.3": "Design and implement enterprise integration architectures",
+"2.4": "Implement FM API integrations",
+"2.5": "Implement application integration patterns and development tools",
+"3.1": "Implement input and output safety controls",
+"3.2": "Implement data security and privacy controls",
+"3.3": "Implement AI governance and compliance mechanisms",
+"3.4": "Implement responsible AI principles",
+"4.1": "Implement cost optimization and resource efficiency strategies",
+"4.2": "Optimize application performance",
+"4.3": "Implement monitoring systems for GenAI applications",
+"5.1": "Implement evaluation systems for GenAI",
+"5.2": "Troubleshoot GenAI applications"
+}

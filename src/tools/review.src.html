@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIP-C01 review queue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/*COMMON*/
+.hero{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;margin-top:16px}
+.big{font:700 clamp(56px,10vw,84px)/1 "Space Grotesk",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.doms{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.doms button{min-height:40px;padding:4px 12px;font-size:14px;display:inline-flex;gap:8px;align-items:center}
+.doms button i{width:10px;height:10px;border-radius:50%;background:var(--dc)}
+.doms button[aria-pressed=false]{opacity:.55;text-decoration:line-through}
+.fc{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:90px;margin-top:12px}
+.fc div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12px;color:var(--mut);gap:4px}
+.fc span.b{width:100%;max-width:38px;background:var(--indt);border:1px solid var(--ind);border-radius:6px 6px 2px 2px;min-height:2px}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.top .bar{flex:1;min-width:120px}
+.tag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--bg3)}
+.tag.new{background:var(--indt);color:var(--ind)}.tag.again{background:var(--redt);color:var(--red)}
+.trap{margin-top:12px;border-left:4px solid var(--red);padding:8px 12px;background:var(--bg2);border-radius:0 10px 10px 0;font-size:15px}
+@media (max-width:600px){.hero{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="bank.js"></script>
+<script>
+{
+const B=window.AIPBANK,app=document.getElementById('app');
+if(!B){app.innerHTML='<div class="wrap"><h1>Review queue</h1><p class="mut" style="margin-top:10px">The question bank did not load. Reload the page to try again.</p></div>';throw new Error('no bank')}
+const h=B.h,BY=B.by,KEY='aip-review-v1',LET='ABCDE';
+const DN=['FM integration & data','Implementation & integration','Safety, security & governance','Operational efficiency','Testing & troubleshooting'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function cfg(){let o=null;try{o=JSON.parse(h.get(KEY)||'null')}catch(e){}if(!o||o.v!==1)o={v:1,newPer:10,newOn:{},doms:[1,2,3,4,5]};o.newOn=o.newOn||{};o.doms=Array.isArray(o.doms)?o.doms:[1,2,3,4,5];
+ const t=h.today();for(const d in o.newOn)if(d<h.addDays(t,-14))delete o.newOn[d];return o}
+let R=cfg();const saveR=()=>h.put(KEY,JSON.stringify(R));
+
+/* ---------- the queue ---------- */
+function scan(){const t=h.today(),out={due:{},fresh:{},blocked:[],fc:[0,0,0,0,0,0,0]};
+ for(let d=1;d<=5;d++){const st=h.load(d);if(!st){out.blocked.push(d);out.due[d]=[];out.fresh[d]=[];continue}
+  const cs=B.cards.filter(c=>c.d===d);
+  out.due[d]=cs.filter(c=>st.cards[c.id]&&st.cards[c.id].due&&st.cards[c.id].due<=t).sort((a,b)=>{const x=st.cards[a.id],y=st.cards[b.id];return x.due<y.due?-1:x.due>y.due?1:(x.box-y.box)||(b.y-a.y)});
+  out.fresh[d]=cs.filter(c=>!st.cards[c.id]).sort((a,b)=>b.y-a.y);
+  for(const id in st.cards){const du=st.cards[id].due;if(!du)continue;for(let i=1;i<=7;i++)if(du===h.addDays(t,i))out.fc[i-1]++}}
+ return out}
+const newLeft=()=>Math.max(0,R.newPer-(R.newOn[h.today()]||0));
+function rr(lists){const out=[],ls=lists.map(l=>l.slice());let more=true;while(more){more=false;ls.forEach(l=>{if(l.length){out.push(l.shift());more=true}})}return out}
+function queue(){const s=scan(),ds=R.doms.filter(d=>!s.blocked.includes(d));
+ const due=rr(ds.map(d=>s.due[d])).map(c=>({g:c.g,kind:'due'}));const fresh=rr(ds.map(d=>s.fresh[d])).slice(0,newLeft()).map(c=>({g:c.g,kind:'new'}));return due.concat(fresh)}
+function weakQueue(){const st=h.stats(),sv=st.svc.map(s=>s.r+s.w>=3?s.r/(s.r+s.w):0.75),ds=R.doms;
+ return B.cards.filter(c=>ds.includes(c.d)).map(c=>{const x=st.card[c.g],acc=x?x.r/(x.r+x.w):0.6;return {c,w:acc+Math.min(...c.v.map(i=>sv[i]))+Math.random()*0.1}})
+  .sort((a,b)=>a.w-b.w).slice(0,15).map(x=>({g:x.c.g,kind:'weak'}))}
+
+/* ---------- home ---------- */
+function home(){const s=scan(),t=h.today(),q=queue(),dueN=q.filter(x=>x.kind==='due').length,newN=q.length-dueN,max=Math.max(1,...s.fc);
+ const st=h.stats(),weakS=st.svc.filter(x=>x.r+x.w>=3).map(x=>({n:x.name,a:x.r/(x.r+x.w)})).sort((a,b)=>a.a-b.a).slice(0,3);
+ app.innerHTML=`<div class="wrap"><p class="eyebrow">Exam tools</p><h1>Review queue</h1>
+ <p class="mut" style="margin-top:8px;max-width:68ch">One queue for all five palaces. It uses the palaces' own spaced repetition (boxes 1–5, back after 0, 1, 3, 7 and 16 days), so a card you review here is reviewed in its palace too, and counts toward your streak.</p>
+ <div class="panel hero"><div><div class="big">${dueN}</div><div class="small mut">due today</div></div>
+  <div><p>${newN?`Plus ${newN} new card${newN===1?'':'s'} (up to ${R.newPer} a day).`:dueN?'No new cards in this session.':'Nothing is due right now.'}</p>
+  <div class="row" style="margin-top:12px"><button class="pri" id="go"${q.length?'':' disabled'}>${q.length?`Start review (${q.length})`:'All caught up'}</button><button id="weak">Weak-spot drill (15)</button></div>
+  ${weakS.length?`<p class="tiny mut" style="margin-top:8px">Your weakest services so far: ${weakS.map(w=>`${esc(w.n)} ${Math.round(w.a*100)}%`).join(' · ')}</p>`:''}</div></div>
+ <div class="panel" style="margin-top:16px"><h2>Domains in the queue</h2>
+  <div class="doms" role="group" aria-label="Domains">${[1,2,3,4,5].map(d=>`<button data-d="${d}" aria-pressed="${R.doms.includes(d)}" style="--dc:var(--d${d})"><i></i>D${d} <span class="hidem">${esc(DN[d-1])}</span> <b>${s.due[d].length}</b></button>`).join('')}</div>
+  ${s.blocked.length?`<p class="small" style="margin-top:10px">Open the Domain ${s.blocked.join(' and ')} palace once first: it carries over progress from its older version, then its cards join this queue.</p>`:''}
+  <div class="row" style="margin-top:14px"><label for="np">New cards per day</label><select id="np">${[0,5,10,15,20,30].map(n=>`<option value="${n}"${n===R.newPer?' selected':''}>${n}</option>`).join('')}</select><span class="tiny mut">${R.newOn[t]||0} new today</span></div></div>
+ <div class="panel" style="margin-top:16px"><h2>Coming up</h2><div class="fc" role="img" aria-label="Cards due in each of the next 7 days">${s.fc.map((n,i)=>{const d=new Date(h.addDays(t,i+1)+'T12:00:00');return `<div><span>${n}</span><span class="b" style="height:${(60*n/max).toFixed(0)}px"></span><span>${d.toLocaleDateString(undefined,{weekday:'short'})}</span></div>`}).join('')}</div></div></div>`;
+ app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=+b.dataset.d;R.doms=R.doms.includes(d)?R.doms.filter(x=>x!==d):R.doms.concat(d).sort();if(!R.doms.length)R.doms=[d];saveR();home()});
+ document.getElementById('np').onchange=e=>{R.newPer=+e.target.value;saveR();home()};
+ document.getElementById('go').onclick=()=>start(queue());document.getElementById('weak').onclick=()=>start(weakQueue());scrollTo(0,0)}
+
+/* ---------- session ---------- */
+let Q=[],I=0,sel=[],checked=false,tally={ok:0,n:0},perm=[],again=new Set();
+function start(q){Q=q;I=0;tally={ok:0,n:0};again=new Set();if(!Q.length)return home();show()}
+function show(){const it=Q[I],c=BY[it.g];sel=[];checked=false;perm=shuffle(c.o.map((_,i)=>i));draw()}
+function draw(){const it=Q[I],c=BY[it.g];
+ app.innerHTML=`<div class="wrap"><div class="top"><button id="stop" style="min-height:38px">← Queue</button><div class="bar" aria-hidden="true"><span style="width:${(100*I/Q.length).toFixed(1)}%"></span></div><span class="small mut num">${I+1} / ${Q.length}</span></div>
+ <div class="panel"><div class="row" style="margin-bottom:12px"><span class="dchip" style="--dc:var(--d${c.d})"><i></i>D${c.d} · ${esc(B.rooms[c.d][c.r]||'')}</span><span class="tag ${it.kind==='new'?'new':it.kind==='again'?'again':''}">${it.kind==='new'?'New':it.kind==='again'?'Again':it.kind==='weak'?'Weak spot':'Due'}</span><span class="tiny mut">${esc(c.f.join(', '))}</span></div>
+ <p class="stem">${esc(c.s)}</p>${c.k>1?`<p style="margin-top:8px;font-weight:700;color:var(--ind)">Choose ${c.k===2?'two':c.k}.</p>`:''}
+ <div class="opts">${perm.map((oi,j)=>{const o=c.o[oi],m=sel.includes(oi);let cl='';if(checked)cl=o[1]?' ok':m?' bad':'';else if(m)cl=' sel';
+  return `<button class="opt${cl}" data-o="${oi}"${checked?' disabled style="opacity:1;cursor:default"':''} aria-pressed="${m}"><span class="l">${LET[j]}</span><span>${esc(o[0])}${checked&&o[2]?`<span class="why">${esc(o[2])}</span>`:''}</span></button>`}).join('')}</div>
+ ${checked?verdict(c):''}
+ <div class="row" style="margin-top:16px;justify-content:flex-end">${checked?`<button class="pri" id="next">${I<Q.length-1?'Next card →':'Finish'}</button>`:`<button class="pri" id="check"${sel.length===c.k?'':' disabled'}>Check</button>`}</div></div>
+ <p class="tiny mut" style="margin-top:10px">Keys: A–E to choose, Enter to check and go on.</p></div>`;
+ app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>pickO(+b.dataset.o));
+ const g=id=>document.getElementById(id);g('stop').onclick=home;g('check')&&(g('check').onclick=check);g('next')&&(g('next').onclick=next)}
+function verdict(c){const ok=isRight(c);const st=h.load(c.d),s=st&&st.cards[c.id];
+ return `<div class="verdict ${ok?'ok':'bad'}">${ok?'Right.':'Not quite.'} ${s?`Box ${s.box}, back ${s.due===h.today()?'later today':'on '+new Date(s.due+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}.`:''}</div>
+ ${c.x?`<p class="expl"><b>Why:</b> ${esc(c.x)}</p>`:''}${!ok&&c.tw?`<div class="trap"><b>The trap:</b> ${esc(c.tr)}. ${esc(c.tw)}</div>`:''}`}
+const isRight=c=>{const want=c.o.map((o,i)=>o[1]?i:-1).filter(i=>i>=0);return sel.length===want.length&&want.every(i=>sel.includes(i))};
+function pickO(oi){if(checked)return;const c=BY[Q[I].g];if(c.k>1){if(sel.includes(oi))sel=sel.filter(x=>x!==oi);else{sel.push(oi);if(sel.length>c.k)sel.shift()}}else sel=[oi];draw()}
+function check(){const it=Q[I],c=BY[it.g];if(sel.length!==c.k)return;checked=true;const ok=isRight(c),day=h.today();
+ const wrote=h.apply(c.d,st=>h.review(st,c.id,ok,day));
+ if(wrote&&it.kind==='new'){R=cfg();R.newOn[day]=(R.newOn[day]||0)+1;saveR()}
+ tally.n++;if(ok)tally.ok++;
+ if(!ok&&!again.has(it.g)){again.add(it.g);Q.push({g:it.g,kind:'again'})}
+ draw()}
+function next(){if(I<Q.length-1){I++;show();scrollTo(0,0)}else done()}
+function done(){const s=scan(),t=h.today();let nd=null;for(let d=1;d<=5;d++){const st=h.load(d);if(!st)continue;for(const id in st.cards){const du=st.cards[id].due;if(du&&du>t&&(!nd||du<nd))nd=du}}
+ app.innerHTML=`<div class="wrap"><div class="panel" style="margin-top:20px;text-align:center"><p class="eyebrow">Session done</p><div class="big" style="margin-top:10px">${tally.ok}/${tally.n}</div><p class="mut" style="margin-top:6px">answers right, retries included</p>
+ <p style="margin-top:14px">${nd?`Next cards are due ${new Date(nd+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}.`:''}</p>
+ <div class="row" style="justify-content:center;margin-top:16px"><button class="pri" id="back">Back to the queue</button></div></div></div>`;
+ document.getElementById('back').onclick=home}
+document.addEventListener('keydown',e=>{if(!Q.length||!document.getElementById('stop')||e.altKey||e.ctrlKey||e.metaKey)return;const k=e.key;
+ if(k==='Enter'){const b=document.getElementById(checked?'next':'check');if(b&&!b.disabled){e.preventDefault();b.click()}return}
+ const L=k.length===1?'ABCDE'.indexOf(k.toUpperCase()):-1,N='12345'.indexOf(k),j=L>=0?L:N;if(j>=0&&j<perm.length&&!checked){e.preventDefault();pickO(perm[j])}});
+home();
+window.REVIEW={start,queue,home,get R(){return R}};
+}
+</script>
+</body>
+</html>

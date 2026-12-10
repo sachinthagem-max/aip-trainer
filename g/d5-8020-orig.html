@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>/* practice-site bridge: reports saves and activity to the dashboard */(function(){try{var H=window.parent!==window&&window.parent.__aipHub;if(!H)return;var P=Storage.prototype,si=P.setItem,ri=P.removeItem;P.setItem=function(k,v){si.call(this,k,v);try{if(this===window.localStorage)H.saved(String(k),String(v))}catch(e){}};P.removeItem=function(k){ri.call(this,k);try{if(this===window.localStorage)H.saved(String(k),null)}catch(e){}};["pointerdown","keydown","wheel","touchstart","scroll","input"].forEach(function(t){addEventListener(t,function(){try{H.ping()}catch(e){}},{passive:true,capture:true})});addEventListener("keydown",function(e){if(e.key==="Escape"&&e.altKey){try{H.home()}catch(x){}}});}catch(e){}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIP-C01 Domain 5 – The 80/20 Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --paper:light-dark(#ffffff,#12141f);--paper2:light-dark(#f5f5f8,#1b1e2c);--line:light-dark(#e3e3ea,#2c3042);
+ --ink:light-dark(#0d0f1a,#eceef6);--mut:light-dark(#5b5f72,#a3a8bd);
+ --ind:light-dark(#3a1fd1,#a99bff);--indbg:light-dark(#eeeaff,#25204a);
+ --red:light-dark(#e0261b,#ff7b72);--redbg:light-dark(#fff0ef,#3a1715);
+ --grn:light-dark(#0b5d1e,#9be3a8);--grnbg:light-dark(#dcf5df,#123a1c);
+ --hl:light-dark(#ffe14d,#6b5a00);--warn:light-dark(#8a4b00,#ffc777);--warnbg:light-dark(#fff6e0,#3a2a07)}
+:root.light{color-scheme:light}:root.dark{color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;line-height:1.2;margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 60px}
+header h1{font-size:clamp(28px,4.5vw,44px);letter-spacing:-.01em}
+header p{margin:6px 0 0;color:var(--mut);max-width:75ch}
+.hero{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px;margin-top:16px}
+.tile{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--paper2)}
+.tile .big{font:700 34px "Space Grotesk",sans-serif;color:var(--ind);line-height:1}
+.tile .lbl{font-size:14px;margin-top:4px}
+.tile .sm{font-size:12.5px;color:var(--mut);margin-top:2px}
+.bar{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding:10px 0;margin-top:18px}
+.bar .in{display:flex;gap:8px;align-items:center}
+.toc{display:flex;gap:6px;overflow-x:auto;flex:1 1 auto;min-width:0;padding-bottom:3px}
+.toc a{flex:0 0 auto;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:500;min-height:38px;display:inline-flex;align-items:center}
+button{font:inherit;color:inherit}
+.btn{min-height:40px;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:7px 12px;cursor:pointer;font-size:14.5px;font-weight:500;white-space:nowrap}
+.btn[aria-pressed="true"]{background:var(--ind);border-color:var(--ind);color:light-dark(#fff,#12141f)}
+a:focus-visible,button:focus-visible,.rc:focus-visible{outline:3px solid var(--ind);outline-offset:2px}
+section.sec{margin-top:40px;scroll-margin-top:72px}
+section.sec>h2{font-size:clamp(22px,3vw,28px)}
+section.sec>p.lead{color:var(--mut);margin:6px 0 0;max-width:78ch}
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px;margin-top:12px;counter-reset:s}
+.step{border:1px solid var(--line);border-radius:12px;padding:12px;position:relative;padding-left:52px}
+.step::before{counter-increment:s;content:counter(s);position:absolute;left:12px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--ind);color:light-dark(#fff,#12141f);display:grid;place-items:center;font-weight:700}
+.step b{display:block}
+.step span{font-size:14px;color:var(--mut)}
+.ask{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px;margin-top:12px}
+.ask div{border:1px solid var(--line);border-left:5px solid var(--ind);border-radius:10px;padding:10px 12px;background:var(--paper2);font-size:14.5px}
+.ask b{display:block;font-size:15.5px;margin-bottom:2px}
+/* coverage chart */
+.cov{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:4px}
+.cov li{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 7.5em;gap:10px;align-items:center;padding:5px 6px;border-radius:8px}
+.cov li:hover{background:var(--paper2)}
+.cov .nm{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.cov .nm small{color:var(--mut);font-weight:500}
+.cov .track{height:14px;position:relative;border-bottom:1px solid var(--line)}
+.cov .fill{position:absolute;left:0;top:1px;bottom:1px;background:var(--ind);border-radius:0 4px 4px 0;min-width:2px}
+.cov .gain{position:absolute;top:1px;bottom:1px;background:var(--indbg);border-radius:0 4px 4px 0;box-shadow:inset 0 0 0 1px var(--ind)}
+.cov .v{font-size:13.5px;color:var(--ink);font-variant-numeric:tabular-nums;text-align:right}
+.cov .v b{font-size:15px}
+.cov li.mark80{box-shadow:inset 0 -2px 0 var(--hl)}
+.cov .tierrow{display:block;font:700 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);padding:10px 6px 2px}
+.covnote{font-size:13px;color:var(--mut);margin-top:8px}
+/* rule cards */
+.tierh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:28px 0 4px}
+.tierh h3{font-size:21px}
+.tierh span{font-size:14px;color:var(--mut)}
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,500px),1fr));gap:14px;margin-top:10px}
+.rc{min-width:0;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--paper);display:flex;flex-direction:column;gap:10px}
+.rc .top{display:flex;gap:10px;align-items:flex-start}
+.rc .num{flex:0 0 38px;height:38px;border-radius:10px;background:var(--ind);color:light-dark(#fff,#12141f);display:grid;place-items:center;font:700 18px "Space Grotesk",sans-serif}
+.rc h4{font:700 18px "Space Grotesk",sans-serif;margin:0}
+.rc .meta{font-size:12.5px;color:var(--mut);margin-top:2px}
+.rc .rule{background:var(--indbg);border-radius:10px;padding:10px 12px;font-weight:600;font-size:15px}
+.rc .hook{font-size:14px;background:var(--hl);color:#0d0f1a;border-radius:8px;padding:6px 10px;font-weight:600;align-self:flex-start}
+.rc .hook::before{content:"🧠 "}
+.lab{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
+.lab.g{color:var(--grn)}.lab.r{color:var(--red)}
+.rc ul{margin:0;padding-left:18px;font-size:14.5px}.rc li{margin:3px 0}
+.rej{display:flex;flex-wrap:wrap;gap:6px}
+.rej span{background:var(--redbg);color:var(--red);border-radius:6px;padding:3px 8px;font-size:13.5px;font-weight:600}
+.rej span::before{content:"✗ "}
+.qrefs{font-size:12px;color:var(--mut)}
+.tap{display:none;font-size:13px;color:var(--mut)}
+.secret{transition:filter .2s ease-out,opacity .2s ease-out}
+body.quiz .rc{cursor:pointer}
+body.quiz .rc:not(.open) .secret{filter:blur(6px);opacity:.25;user-select:none}
+body.quiz .rc:not(.open) .tap{display:block}
+body.quiz .rc.open{border-color:var(--ind)}
+@media (prefers-reduced-motion:reduce){.secret{transition:none}}
+/* kill list */
+.kill{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:8px;margin-top:12px}
+.kill div{border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:2px;background:var(--paper)}
+.kill b{color:var(--red);text-decoration:line-through;text-decoration-thickness:2px;font-size:14.5px}
+.kill span{font-size:13.5px;color:var(--mut)}
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:8px;margin-top:12px}
+.numc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--paper2)}
+.numc .big{font:700 22px "Space Grotesk",sans-serif;color:var(--ind)}
+.numc .what{font-size:13.5px}
+/* rapid fire */
+.rf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:8px;margin-top:12px}
+.rfc{text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--paper);cursor:pointer;min-height:64px;display:flex;flex-direction:column;gap:6px}
+.rfc .q{font-weight:600;font-size:14.5px}
+.rfc .a{display:none;background:var(--grnbg);color:var(--grn);border-radius:8px;padding:5px 8px;font-weight:600;font-size:14px}
+.rfc.open{border-color:var(--grn)}
+.rfc.open .a{display:block}
+.rfc .t{font-size:12px;color:var(--mut)}
+.rfc.open .t{display:none}
+.count{font-size:13.5px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+footer{margin-top:44px;font-size:13.5px;color:var(--mut);border-top:1px solid var(--line);padding-top:14px}
+footer p{margin:4px 0}
+.hid{display:none!important}
+@media (max-width:640px){#print{display:none}.cov li{grid-template-columns:minmax(0,1fr) 6.5em}.cov .track{grid-column:1/-1;order:3}}
+@media print{
+ :root{color-scheme:light}
+ .bar,.noprint,.row,.tap{display:none!important}
+ .wrap{max-width:none;padding:0}body{font-size:9pt}
+ body.quiz .rc .secret{filter:none!important;opacity:1!important}
+ .rc,.kill div,.numc,.rfc,.step,.ask div{break-inside:avoid}
+ .rules{grid-template-columns:1fr 1fr;gap:6pt}.rc{padding:6pt 8pt;gap:4pt}.rc ul{font-size:8pt}.rc .rule{font-size:8.5pt}
+ .rfc .a{display:block}.rfc .t{display:none}
+ #s3{break-before:page}
+ .rc .num,.rc .rule,.rc .hook,.rej span,.cov .fill,.cov .gain,.numc,.rfc .a,.tile{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ @page{size:A4;margin:9mm}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <h1>Domain 5 – The 80/20 guide</h1>
+ <p>AIP-C01 · Testing, Validation &amp; Troubleshooting. I tagged all 48 Domain 5 questions from your 6 practice exams with the rule each one tests. <b>13 rules cover every question, and the first 9 fully answer 79% of them.</b> Learn the rules in this order.</p>
+ <div class="hero">
+  <div class="tile"><div class="big">6 rules</div><div class="lbl">Tier 1 → <b>54%</b> of questions</div><div class="sm">evaluations, logging, retrieval</div></div>
+  <div class="tile"><div class="big">10 rules</div><div class="lbl">Tiers 1–2 → <b>85%</b></div><div class="sm">your 80/20 line</div></div>
+  <div class="tile"><div class="big">13 rules</div><div class="lbl">All tiers → <b>100%</b></div><div class="sm">of the 48 questions</div></div>
+  <div class="tile"><div class="big">~45 min</div><div class="lbl">to load it all</div><div class="sm">3 passes, below</div></div>
+ </div>
+</header>
+
+<nav class="bar" aria-label="Sections">
+ <div class="in">
+  <div class="toc">
+   <a href="#s1">How to use</a><a href="#s2">Coverage</a><a href="#s3">13 rules</a><a href="#s4">Kill list</a><a href="#s5">Numbers</a><a href="#s6">Rapid-fire</a>
+  </div>
+  <button class="btn" id="quiz" aria-pressed="false">Hide answers</button>
+  <button class="btn" id="theme">Light / dark</button>
+  <button class="btn noprint" id="print">Print</button>
+ </div>
+</nav>
+
+<main>
+<section class="sec" id="s1">
+ <h2>How to use this in 45 minutes</h2>
+ <div class="steps">
+  <div class="step"><b>Pass 1 · 20 min · Tier 1</b><span>Read rules 1–6 aloud. Say each 🧠 hook twice. That's already 54% of the questions.</span></div>
+  <div class="step"><b>Pass 2 · 15 min · Tier 2 + kill list</b><span>Rules 7–10, then the 15 always-wrong options. You're now at 85%.</span></div>
+  <div class="step"><b>Pass 3 · 10 min · self-test</b><span>Press <b>Hide answers</b>, recall each rule from its title, tap to check. Then do the 26 rapid-fire cards.</span></div>
+  <div class="step"><b>Before the exam</b><span>Re-read only the 🧠 hooks and the numbers strip. Tier 3 (rules 11–13) if you have time.</span></div>
+ </div>
+ <h3 style="margin-top:22px;font-size:19px">Ask these 4 questions on every stem</h3>
+ <div class="ask">
+  <div><b>Offline or live?</b>Dataset before release → evaluation job. Every live response → Guardrail or online evaluation.</div>
+  <div><b>Retrieval or generation?</b>"Isolate retrieval" → Retrieve + retrieve-only evaluation. Answers → judge / retrieve-and-generate.</div>
+  <div><b>Numbers, text or audit?</b>Metrics count. Invocation logs hold the payload text. CloudTrail records who called.</div>
+  <div><b>Machine or human?</b>Unattended gate → automatic / judge. Preference, tone, SMEs → human-worker job.</div>
+ </div>
+</section>
+
+<section class="sec" id="s2">
+ <h2>Coverage: why this order</h2>
+ <p class="lead">Each bar shows the share of the 48 questions you can fully answer once you know that rule <i>and every rule above it</i>. The light segment is the gain from that rule. Many questions need two rules, which is why rule 1 alone shows a small gain.</p>
+ <ol class="cov" id="cov" aria-label="Cumulative question coverage by rule"></ol>
+ <p class="covnote">The highlighted row is where you pass 80%. "In N Qs" = how many of the 48 questions test that rule at all.</p>
+</section>
+
+<section class="sec" id="s3">
+ <h2>The 13 rules</h2>
+ <p class="lead">Each card has: the rule → a 🧠 memory hook → must-know facts → options to reject on sight → the questions it decides. Turn on <b>Hide answers</b> to self-test.</p>
+ <div id="tiers"></div>
+</section>
+
+<section class="sec" id="s4">
+ <h2>Kill list: 15 options that are always wrong</h2>
+ <p class="lead">If an option says this, cross it out. That often leaves just two candidates.</p>
+ <div class="kill" id="kill"></div>
+</section>
+
+<section class="sec" id="s5">
+ <h2>The 12 numbers worth memorizing</h2>
+ <div class="nums" id="nums"></div>
+</section>
+
+<section class="sec" id="s6">
+ <h2>Rapid-fire recall</h2>
+ <p class="lead">Two cues per rule for the first 10 rules, plus a few from Tier 3. Answer in your head, then tap.</p>
+ <div class="row"><button class="btn" id="rfShuf">Shuffle</button><button class="btn" id="rfAll">Show all</button><button class="btn" id="rfReset">Reset</button><span class="count" id="rfN" aria-live="polite"></span></div>
+ <div class="rf" id="rf"></div>
+</section>
+</main>
+
+<footer>
+ <p>Built only from the 48 Domain 5 questions and explanations in your 6 AIP-C01 practice-exam files. Coverage percentages come from tagging each question with the rule(s) needed to answer it.</p>
+ <p>Want depth on a rule? See <b>aip-d5-study-guide.html</b> in your project: full explanations, ⚠ conflict notes and the 48-question drill.</p>
+</footer>
+</div>
+
+<script type="application/json" id="pd">{"rules":[{"n":1,"tier":1,"tag":"R1","title":"Pick the right Bedrock evaluation mode","rule":"Match what the stem needs to one mode: computed metrics on one model → automatic. Automated semantic quality (correctness, faithfulness, rubric) → LLM-as-a-judge. People rating or preferring → human-worker. Knowledge base retrieval or citations → RAG evaluation. No knowledge base → applicationType ModelEvaluation.","hook":"Auto counts · Judge reasons · Humans feel · RAG retrieves.","know":["Automatic metrics: Accuracy, Robustness (prompt perturbations; lower = better), Toxicity. Not a hallucination check.","LLM-as-a-judge = generator + evaluator model; Builtin.Correctness, Completeness, Faithfulness, Relevance, Harmfulness…","Human-worker: work team, managed annotation, no custom portal. Keywords: SMEs, preference, empathy, brand fit, fluency.","RAG: retrieve-only (ContextRelevance, ContextCoverage) vs retrieve-and-generate (answer + safety metrics). Works with external RAG sources.","Several perspectives (retrieval + answers + safety + usefulness) → several jobs, one per mode."],"reject":["LLM-as-a-judge as 'human review'","RagEvaluation when there's no knowledge base","SageMaker Clarify FMEval when Bedrock Evaluations output is required","One job that does every perspective"],"qs":["E1·Q45","E1·Q59","E1·Q66","E1·Q73","E2·Q45","E4·Q6","E4·Q27","E5·Q11","E6·Q33","E6·Q51"],"touch":10,"done":3,"cum":6},{"n":2,"tier":1,"tag":"R2","title":"Respect the per-job limits","rule":"When a scenario breaks a job limit, the answer multiplies or splits the jobs: 1 model and 1 task type per automatic job, ≤1,000 prompts per job, human jobs ≤2 sources and need CORS, retrieve-only = 1 turn, retrieve-and-generate ≤5 turns, evaluationConfig is automated XOR human.","hook":"1 model · 1 task · 1,000 prompts · 2 + CORS · 1 turn / 5 turns.","know":["3 models → 3 jobs. 2 profiles × 2 tasks → 4 jobs.","1,600 or 1,350 prompts → split into files of ≤1,000.","Six-turn conversations → trim to ≤5 for retrieve-and-generate. Retrieval tests need a separate single-turn set.","Built-in datasets are randomly downsampled to 100, so use your own .jsonl (S3, JSON Lines) to cover all prompts.","CORS on the S3 output bucket is needed only for human-based jobs."],"reject":["Two models/profiles in one automatic job","Several task types in one job","Multi-turn conversations in retrieve-only","Automated + human sections in one job","A human job on a bucket with no CORS"],"qs":["E1·Q73","E4·Q27","E5·Q11","E5·Q21","E5·Q62","E5·Q73","E6·Q15","E6·Q30","E6·Q33","E6·Q51"],"touch":10,"done":10,"cum":21},{"n":3,"tier":1,"tag":"R3","title":"Build the async release gate correctly","rule":"CreateEvaluationJob returns HTTP 202 + jobArn, which only means the job was accepted. A gate polls until Completed, reads the S3 results, and fails on metric regression OR missing responses.","hook":"202 means 'got it', not 'passed'.","know":["Required: roleArn + outputDataConfig.s3Uri (+ evaluationConfig). Results are .jsonl in S3, which gives you the audit trail.","Poll ListEvaluationJobs and follow nextToken when many teams run jobs.","Metrics use only prompts that got a response, so compare prompts-with-responses to total prompts.","Already have candidate outputs? Supply them as inference responses: they're scored without invoking the model again.","referenceResponse = ground truth. Never put candidate outputs there."],"reject":["Promote on HTTP 202 / jobArn","Check total prompt count as 'coverage'","Candidate outputs placed in referenceResponse","Human-worker job as an unattended gate"],"qs":["E1·Q59","E4·Q20","E5·Q62","E5·Q73","E6·Q51"],"touch":5,"done":14,"cum":29},{"n":4,"tier":1,"tag":"R6","title":"Model invocation logging is the payload tool","rule":"Need the actual prompt/response text, caller identity, token counts or a version tag → model invocation logging. It's off by default, the destination is in the same account and Region, it covers bedrock-runtime only, and you tag calls with requestMetadata.","hook":"Same place · small → Logs · big → S3 · runtime only · tag it.","know":["Destinations: CloudWatch Logs and/or S3, same account and same Region. No central or cross-Region bucket.","CloudWatch Logs holds JSON bodies up to 100 KB; above that, or binary data → S3 (large-data delivery).","Covers Converse, ConverseStream, InvokeModel, InvokeModelWithResponseStream. NOT the Responses API on bedrock-mantle, so switch to Converse.","requestMetadata = caller-supplied correlation ID (prompt version, experiment, feedback ID). No PII.","Request details in Logs Insights need logs in CloudWatch Logs. A production regression corpus → S3."],"reject":["CloudTrail to recover prompt text","CloudWatch Logs only when bodies exceed 100 KB","Changing the destination to fix missing bedrock-mantle logs","Logging when the stem says 'can't store prompts'"],"qs":["E1·Q13","E1·Q62","E2·Q14","E2·Q42","E3·Q51","E4·Q2","E4·Q11","E5·Q26","E5·Q31","E6·Q38","E6·Q62"],"touch":11,"done":18,"cum":38},{"n":5,"tier":1,"tag":"R4","title":"Isolate retrieval before touching the prompt","rule":"'Is the KB returning the right chunks?' → call Retrieve (no model invoked) and inspect retrievalResults. For a repeatable, dataset-wide number → a retrieve-only RAG evaluation (ContextRelevance / ContextCoverage).","hook":"Retrieve to look, retrieve-only evaluation to measure.","know":["retrievalResults = content, metadata, location, score. RetrieveAndGenerate citations have no score.","Per query, or 'which fact is missing' → Retrieve. Dataset + ground truth → ContextCoverage (it needs ground truth).","Ranking quality → ContextRelevance + Retrieve scores. Managed-KB Retrieve latency → X-Ray traces.","KB CloudWatch metrics (Invocations, Errors, Throttles) show operational health only.","Guardrails apply to input and output, never to retrieved references."],"reject":["RetrieveAndGenerate as the retrieval test","KB CloudWatch metrics to judge relevance","A guardrail to see which chunks were excluded","Model InvocationLatency for retrieval latency"],"qs":["E1·Q26","E2·Q19","E2·Q32","E3·Q42","E4·Q57","E6·Q37"],"touch":6,"done":21,"cum":44},{"n":6,"tier":1,"tag":"R5","title":"Fix the knowledge base at the root","rule":"You can't retrieve what wasn't parsed, and you can't rerank what wasn't retrieved. Find the stage where the fact is lost and fix that stage.","hook":"Parse → index → retrieve → rerank. Fix the first broken link.","know":["Right document, but table values or captions are missing from the content → Bedrock Data Automation or FM parsing, then sync.","Exact IDs missed even with Hybrid on → the index needs a filterable raw-text field.","Reranking only reorders retrieved text. numberOfRerankedResults doesn't widen candidates; numberOfResults does.","numberOfResults: default 5, range 1–100, a maximum. Hierarchical chunking can return fewer (parent replaces children).","Fully managed KB → managedSearchConfiguration (always hybrid); RetrieveAndGenerate can't be used."],"reject":["Reranker to recover missing chunks","Chunk overlap / no chunking for unparsed tables","numberOfResults above 100","vectorSearchConfiguration / overrideSearchType on a managed KB"],"qs":["E3·Q42","E4·Q34","E4·Q57","E5·Q45","E6·Q37"],"touch":5,"done":26,"cum":54},{"n":7,"tier":2,"tag":"R7","title":"Read CloudWatch metrics correctly","rule":"Bedrock publishes metrics with and without ModelId. Totals and early failures → query WITHOUT ModelId. Model-vs-model comparison → group BY ModelId. Know what each metric counts.","hook":"No ModelId for totals · ModelId to compare.","know":["Requests that fail before Bedrock determines the model show up only in the no-ModelId series.","Invocations = successful requests only, so it's not total demand or an error-rate denominator.","InvocationLatency = to the last token. TimeToFirstToken = streaming APIs only.","EstimatedTPMQuotaUsage is an approximation, never the sole capacity signal.","Managed stakeholder reporting → CloudWatch gen-AI observability (Model Invocations dashboard)."],"reject":["ModelId-filtered dashboards for error totals","Invocations as total requests","TimeToFirstToken for non-streaming calls","Custom dashboards built from logs when a managed view exists"],"qs":["E1·Q13","E1·Q62","E3·Q18","E4·Q2","E6·Q38"],"touch":5,"done":29,"cum":60},{"n":8,"tier":2,"tag":"R9","title":"Know the judge-metric details","rule":"Faithfulness ≠ Correctness, there's no built-in fluency, and custom metrics need a rating scale to produce scores. Offline evaluation scores never replace production telemetry.","hook":"Faithful to the source, Correct to the reference.","know":["Builtin.Faithfulness = information not found in the prompt/context, i.e. the hallucination check.","Builtin.Correctness = matches the reference response ('correctness against reference copy').","Fluency and brand tone → human custom metrics (IndividualLikertScale, ComparisonLikertScale, ComparisonChoice, ComparisonRank).","A custom judge metric without an output schema / rating scale gives explanations only, with no scores or dashboards.","BYO source name must match modelIdentifier. Production latency/tokens/cost → runtime metrics + logs."],"reject":["Faithfulness used for 'correct vs reference'","A custom metric with no rating scale when dashboards are needed","A new BYO source name each run","Evaluation reports as the latency/cost source"],"qs":["E1·Q62","E2·Q3","E2·Q45","E3·Q35","E4·Q20"],"touch":5,"done":33,"cum":69},{"n":9,"tier":2,"tag":"R10","title":"Use the right prompt tool","rule":"Compare up to 3 variants → Prompt builder. Stable production reference → a version. What changed from production → version comparison. Rewrite prompts using samples across models → Advanced Prompt Optimization.","hook":"3 variants · versions are snapshots · APO rewrites.","know":["A Prompt builder variant can change the message, model and inference config, with shared test variables.","Advanced Prompt Optimization: ≤10 templates, ≤100 samples each, ≤5 models; JSONL with templateId, promptTemplate, evaluationSamples.","Simple OptimizePrompt = one short prompt (~1K tokens), one model, no evaluation data.","A managed prompt via Converse: ARN as modelId + promptVariables; no system or inferenceConfig; messages are appended.","Malformed JSON / format drift → structured outputs (outputConfig.textFormat, JSON Schema subset)."],"reject":["A four-way Prompt builder comparison","Simple optimization for multi-model, sample-based work","Releasing the version with the smallest JSON diff","system / inferenceConfig overrides on a managed prompt"],"qs":["E2·Q42","E2·Q72","E5·Q26","E5·Q69","E6·Q29"],"touch":5,"done":38,"cum":79},{"n":10,"tier":2,"tag":"R11","title":"Runtime gate vs offline test","rule":"'Each response before the user sees it' → Guardrails contextual grounding (runtime). 'Exercise the workflow without real users' → CloudWatch Synthetics canaries. Evaluation jobs are offline only.","hook":"Live response → Guardrail · fake user → Canary · dataset → Evaluation.","know":["Contextual grounding inputs: content to guard (the response), grounding_source (the reference), query (the request). It runs after generation.","executeStep() pinpoints which workflow action failed.","Canary SuccessPercent / 4xx / 5xx are endpoint signals. AI quality needs custom validation code or a judge evaluation.","Canaries + LLM-as-a-judge (Faithfulness + Relevance) = predeployment validation for an FM swap."],"reject":["An evaluation job to gate each live response","A grounding check 'before the prompt'","Canary HTTP metrics as an AI-quality check","Robustness to detect hallucinations"],"qs":["E2·Q3","E3·Q24","E4·Q11"],"touch":3,"done":41,"cum":85},{"n":11,"tier":3,"tag":"R8","title":"AgentCore Evaluations modes and trajectories","rule":"Live traffic → online. A few selected traces → on-demand. Many recorded sessions → batch. Tool order: InOrder allows extra tools, Exact allows none, AnyOrder ignores order.","hook":"Online = live · On-demand = pick · Batch = bulk.","know":["Online: sampling 0.01–100% (default 10%), ≤5 filters, scores to CloudWatch for alarms.","On-demand: 1 evaluator per evaluation.","Batch: ≤500 sessions, ≤10 evaluators, aggregate + per-session output.","Trajectory ground truth = session-level expectedTrajectory; Correctness = trace-level expectedResponse.","Built-in evaluators can't be modified → use a custom LLM-as-a-judge or code-based evaluator."],"reject":["ExactOrderMatch when optional tools exist","AnyOrderMatch when order matters","One on-demand evaluation with three evaluators","Editing built-in evaluator prompts"],"qs":["E1·Q29","E2·Q29","E3·Q58"],"touch":3,"done":44,"cum":92},{"n":12,"tier":3,"tag":"R12","title":"Manage the token budget","rule":"Requests fail validation or answers stop mid-sentence → CountTokens on the same model and request before calling, prune by relevance, then read usage + stopReason.","hook":"Count before, read stopReason after.","know":["Tokenization is model-specific, so character counts and local tokenizers aren't reliable.","stopReason max_tokens = output cap hit; model_context_window_exceeded = input too large.","maxTokens limits output only. With Claude extended thinking it includes the thinking budget.","Prompt caching saves cost and latency; it doesn't add context. Select chunks by relevance, not age."],"reject":["Raise maxTokens to fit more input","Prompt caching to fix context overflow","Drop the oldest chunks"],"qs":["E3·Q8","E4·Q48"],"touch":2,"done":46,"cum":96},{"n":13,"tier":3,"tag":"R13","title":"Two one-off fixes","rule":"InvokeModel needs Content-Type application/json and a JSON body. SageMaker A/B testing = production variants, TargetVariant pins a cohort, and deployment guardrails run a canary with a bake period.","hook":"JSON in, JSON header · TargetVariant pins.","know":["A proxy must normalize both the header and the body, and reject bad requests early.","Production variant weights split traffic; TargetVariant routes a specific request to a specific variant.","Deployment guardrails canary: small slice → baking period → shift the rest.","Bedrock evaluations don't route SageMaker traffic."],"reject":["Forward the client Content-Type unchanged","Variant weights only for a pinned cohort","Client-side weighted routing"],"qs":["E3·Q18","E3·Q40"],"touch":2,"done":48,"cum":100}],"rapid":[["Prompt-only app (no KB): which applicationType?","ModelEvaluation"],["SMEs must rate outputs in a managed workflow. Which job?","Human-worker evaluation with a work team"],["3 models, automated first pass. How many jobs?","3 automatic jobs: one model each, same dataset and task"],["1,600 prompts with six-turn conversations. What do you do?","Split into ≤1,000 per job; trim conversations to ≤5 turns; single-turn set for retrieve-only"],["CreateEvaluationJob returned 202. Can you promote?","No. Poll until Completed, read S3, check response coverage"],["Score stored outputs without calling the model again?","Supply them as inference responses (BYO)"],["Bodies over 100 KB. Which log destination?","S3, same account and Region"],["Responses API calls missing from invocation logs. Fix?","Switch to a bedrock-runtime operation such as Converse"],["Join thumbs up/down ratings to the logged request?","Invocation logging + an opaque requestMetadata ID"],["Did the KB return the fee clause for this one question?","Retrieve → inspect retrievalResults"],["Repeatable retrieval-coverage score with ground truth?","Retrieve-only RAG evaluation, ContextCoverage"],["Table values missing from chunk content?","Bedrock Data Automation or FM parsing, then sync"],["Hybrid on, exact IDs still missed?","Add a filterable raw-text field to the index"],["Validation errors invisible in the per-model dashboard?","Query metrics without ModelId"],["Slow first token in a streaming chat. Which metric?","TimeToFirstToken"],["Hallucination-style check against the source?","Builtin.Faithfulness"],["Correctness against reference copy?","Builtin.Correctness with reference responses"],["Custom rubric, but reviewers need trend charts?","Custom judge metric WITH a rating scale / output schema"],["Compare 3 drafts with the same variables?","Prompt builder variants"],["Rewrite 8 templates × 90 samples across 3 models?","Advanced Prompt Optimization"],["Check each summary against the report before the user sees it?","Guardrails contextual grounding check"],["Test the API workflow with no real users and find the failing step?","Synthetics canary with executeStep()"],["Live agent traces, 5% sampling, CloudWatch alarms?","AgentCore online evaluation"],["A before B, optional tools in between?","TrajectoryInOrderMatch"],["Answers cut off; can't store prompts?","CountTokens, prune, read stopReason"],["Keep a test cohort on one SageMaker variant?","TargetVariant"]],"kill":[["Gate the release on HTTP 202 / jobArn","Accepted is not completed"],["Filter metrics by ModelId for error totals","Early failures carry no ModelId"],["EstimatedTPMQuotaUsage for capacity planning","An approximation only"],["Invocation logs to a central account or Region","Same account + Region only"],["CloudWatch Logs only, bodies over 100 KB","S3 required"],["CloudTrail to read prompts or responses","No payloads"],["Reranker to find missing chunks","Only reorders retrieved text"],["Raise maxTokens to fit more input","Output cap only"],["LLM-as-a-judge as 'human review'","A model is not a person"],["Two models or two tasks in one automatic job","1 + 1 per job"],["Multi-turn data in retrieve-only evaluation","Single turn only"],["Guardrails on retrieved KB references","Input/output only"],["Modify built-in AgentCore evaluators","Immutable: build a custom one"],["system / inferenceConfig with a managed prompt","Not allowed in Converse"],["CitationPrecision/Coverage in an API-created job","Not valid API metric names"]],"nums":[["1,000","prompts per evaluation job"],["100","built-in dataset prompts"],["1 + 1","model + task per automatic job"],["2 + CORS","sources in a human job"],["1 / 5","turns: retrieve-only / retrieve-and-generate"],["202","accepted ≠ done"],["100 KB","CloudWatch Logs body limit"],["5 · 1–100","numberOfResults default · range"],["3","Prompt builder variants"],["10 / 100 / 5","APO templates / samples / models"],["1 · 500 / 10","on-demand evaluators · batch sessions/evaluators"],["10%","default online sampling (0.01–100%)"]]}</script>
+<script>
+(function(){
+const P=JSON.parse(document.getElementById('pd').textContent);
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TN={1:['Tier 1','The core: 6 rules → 54%'],2:['Tier 2','4 more → 85%'],3:['Tier 3','The long tail: 3 rules → 100%']};
+/* coverage */
+let prev=0,crossed=false,lastTier=0,html='';
+P.rules.forEach(r=>{
+ if(r.tier!==lastTier){html+=`<li style="display:block;padding:0"><span class="tierrow">${TN[r.tier][0]} · ${TN[r.tier][1]}</span></li>`;lastTier=r.tier}
+ const m=!crossed&&r.cum>=79;if(m)crossed=true;
+ html+=`<li class="${m?'mark80':''}" title="Rule ${r.n}: in ${r.touch} questions · +${r.cum-prev} pts · ${r.done}/48 fully answered (${r.cum}%)"><span class="nm">${r.n}. ${esc(r.title)} <small>· in ${r.touch} Qs</small></span><span class="track" aria-hidden="true"><span class="fill" style="width:${prev}%"></span><span class="gain" style="left:${prev}%;width:${r.cum-prev}%"></span></span><span class="v"><b>${r.cum}%</b> · ${r.done}/48</span></li>`;
+ prev=r.cum});
+$('#cov').innerHTML=html;
+/* rules */
+let out='';
+[1,2,3].forEach(t=>{
+ out+=`<div class="tierh"><h3>${TN[t][0]}</h3><span>${TN[t][1]}</span></div><div class="rules">`;
+ P.rules.filter(r=>r.tier===t).forEach(r=>{
+  out+=`<article class="rc" tabindex="0" data-n="${r.n}" aria-label="Rule ${r.n}: ${esc(r.title)}">
+   <div class="top"><div class="num">${r.n}</div><div><h4>${esc(r.title)}</h4><div class="meta">Tested in ${r.touch} of 48 questions · cumulative ${r.cum}%</div></div></div>
+   <div class="tap">Recall the rule, then tap to reveal</div>
+   <div class="secret rule">${esc(r.rule)}</div>
+   <div class="secret hook">${esc(r.hook)}</div>
+   <div class="secret"><div class="lab g">Must know</div><ul>${r.know.map(k=>`<li>${esc(k)}</li>`).join('')}</ul></div>
+   <div class="secret"><div class="lab r">Reject on sight</div><div class="rej">${r.reject.map(k=>`<span>${esc(k)}</span>`).join('')}</div></div>
+   <div class="qrefs">Decides: ${esc(r.qs.join(' · '))}</div>
+  </article>`});
+ out+='</div>'});
+$('#tiers').innerHTML=out;
+/* kill, nums */
+$('#kill').innerHTML=P.kill.map(k=>`<div><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('');
+$('#nums').innerHTML=P.nums.map(k=>`<div class="numc"><div class="big">${esc(k[0])}</div><div class="what">${esc(k[1])}</div></div>`).join('');
+/* rapid fire */
+let order=P.rapid.map((_,i)=>i);
+function rf(){$('#rf').innerHTML=order.map(i=>`<button class="rfc" aria-expanded="false"><span class="q">${esc(P.rapid[i][0])}</span><span class="a">${esc(P.rapid[i][1])}</span><span class="t">Tap to reveal</span></button>`).join('');cnt()}
+function cnt(){$('#rfN').textContent=`${$$('.rfc.open').length} of ${P.rapid.length} revealed`}
+$('#rf').addEventListener('click',e=>{const c=e.target.closest('.rfc');if(!c)return;const o=c.classList.toggle('open');c.setAttribute('aria-expanded',String(o));cnt()});
+$('#rfShuf').addEventListener('click',()=>{for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}rf()});
+$('#rfAll').addEventListener('click',()=>{const all=$$('.rfc'),any=all.some(c=>!c.classList.contains('open'));all.forEach(c=>{c.classList.toggle('open',any);c.setAttribute('aria-expanded',String(any))});cnt()});
+$('#rfReset').addEventListener('click',()=>{order=P.rapid.map((_,i)=>i);rf()});
+rf();
+/* hide answers */
+$('#quiz').addEventListener('click',e=>{const on=!document.body.classList.contains('quiz');document.body.classList.toggle('quiz',on);e.currentTarget.setAttribute('aria-pressed',String(on));$$('.rc').forEach(c=>{c.classList.remove('open');if(on)c.setAttribute('aria-expanded','false');else c.removeAttribute('aria-expanded')})});
+function flip(c){if(!document.body.classList.contains('quiz')||!c)return;const o=c.classList.toggle('open');c.setAttribute('aria-expanded',String(o))}
+$('#tiers').addEventListener('click',e=>flip(e.target.closest('.rc')));
+$('#tiers').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('rc')){e.preventDefault();flip(e.target)}});
+$('#theme').addEventListener('click',()=>{const r=document.documentElement;const d=r.classList.contains('dark')||(!r.classList.contains('light')&&matchMedia('(prefers-color-scheme: dark)').matches);r.classList.toggle('dark',!d);r.classList.toggle('light',d)});
+$('#print').addEventListener('click',()=>{try{window.print()}catch(e){}});
+})();
+</script>
+</body>
+</html>

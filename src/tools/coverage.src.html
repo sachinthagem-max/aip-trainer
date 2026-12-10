@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIP-C01 coverage map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/*COMMON*/
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:18px}
+.sum div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.sum b{display:block;font:700 28px/1.1 "Space Grotesk",Inter,sans-serif}
+.dom{margin-top:26px}.dom>h2{display:flex;gap:10px;align-items:center}.dom>h2 i{width:12px;height:12px;border-radius:50%;background:var(--dc)}
+.task{margin-top:14px}.task h3{margin-bottom:4px}
+.sk{display:grid;grid-template-columns:52px 1fr auto;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
+.sk .id{font-weight:700;font-variant-numeric:tabular-nums}
+.st{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.st.covered{background:var(--okt);color:var(--ok)}.st.thin{background:color-mix(in srgb,var(--hl) 45%,var(--bg));color:var(--ink)}.st.gap{background:var(--redt);color:var(--red)}
+.sk .refs{grid-column:2/4;font-size:13px;color:var(--mut)}
+.note{grid-column:1/4;background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--hl);border-radius:10px;padding:12px 14px;margin-top:6px}
+.note ul{margin:6px 0 8px;padding-left:20px}.note li{margin:4px 0;font-size:15px}.note .pat{color:var(--mut);font-style:italic}
+.filters{position:sticky;top:0;z-index:2;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);padding:10px 0;margin-top:14px;border-bottom:1px solid var(--line)}
+.filters button{min-height:36px;padding:4px 12px;font-size:14px}.filters button[aria-pressed=true]{background:var(--indt);border-color:var(--ind)}
+@media (max-width:600px){.sk{grid-template-columns:44px 1fr}.sk .st{grid-column:2;justify-self:start}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <p class="eyebrow">Exam tools</p>
+ <h1>Coverage map</h1>
+ <p class="mut" style="margin-top:8px;max-width:70ch">Every skill in the official AIP-C01 exam guide, checked against the 396 questions in your practice files. <b>Covered</b> means at least three questions in that task test the skill. <b>Thin</b> means only one or two do, so read the short note under it. The match is by keywords, so treat it as a guide, not a guarantee.</p>
+ <div class="sum" id="sum"></div>
+ <div class="filters row" role="group" aria-label="Show">
+  <button data-f="all" aria-pressed="true">All skills</button><button data-f="thin" aria-pressed="false">Thin only</button>
+  <span class="tiny mut" style="margin-left:auto">Source: <a id="exam" target="_blank" rel="noopener">AWS exam guide</a></span>
+ </div>
+ <div id="list"></div>
+</div>
+<script>
+{
+const C=/*DATA*/null;
+const DN=['Foundation model integration, data management and compliance','Implementation and integration','AI safety, security and governance','Operational efficiency and optimization','Testing, validation and troubleshooting'];
+const W=[31,26,20,12,11];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+$('#exam').href=C.exam;
+const S=C.skills,n=k=>S.filter(s=>s.st===k).length;
+$('#sum').innerHTML=`<div><b>${S.length}</b><span class="small mut">official skills</span></div><div><b>${n('covered')}</b><span class="small mut">covered by 3+ questions</span></div><div><b>${n('thin')}</b><span class="small mut">thin, with a note below</span></div><div><b>${n('gap')}</b><span class="small mut">not tested at all</span></div>`;
+let F='all';
+function draw(){let h='';for(let d=1;d<=5;d++){const tasks=Object.keys(C.tasks).filter(t=>t[0]==String(d));let body='';
+  tasks.forEach(t=>{const sk=S.filter(s=>s.id.startsWith(t+'.')&&(F==='all'||s.st!=='covered'));if(!sk.length)return;
+   body+=`<div class="task"><h3>Task ${t} · ${esc(C.tasks[t])}</h3><p class="tiny mut">${C.cards[t]||0} practice questions in this task</p>`+sk.map(s=>`<div class="sk"><span class="id">${s.id}</span><span>${esc(s.name)}</span><span class="st ${s.st}">${s.st==='covered'?'Covered':s.st==='thin'?'Thin':'Gap'}</span>
+    <span class="refs">${s.own} question${s.own===1?'':'s'} in this task${s.oth?`, ${s.oth} elsewhere`:''}${s.refs.length?` · e.g. ${s.refs.map(esc).join(', ')}`:''}</span>
+    ${s.note?`<div class="note"><b>What to know</b><ul>${s.note.know.map(k=>k.startsWith('(pattern)')?`<li class="pat">${esc(k.slice(10))} <span class="tiny">(design pattern)</span></li>`:`<li>${esc(k)}</li>`).join('')}</ul><span class="tiny mut">Checked against: ${s.note.src.map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(' · ')}</span></div>`:''}</div>`).join('')+`</div>`});
+  if(body)h+=`<section class="dom" style="--dc:var(--d${d})"><h2><i></i>Domain ${d} · ${esc(DN[d-1])} <span class="pill">${W[d-1]}%</span></h2>${body}</section>`}
+ $('#list').innerHTML=h||'<p class="mut" style="margin-top:20px">Nothing thin. Every skill is covered.</p>'}
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{F=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+draw();
+}
+</script>
+</body>
+</html>

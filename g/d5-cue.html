@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>/* practice-site bridge: reports saves and activity to the dashboard */(function(){try{var H=window.parent!==window&&window.parent.__aipHub;if(!H)return;var P=Storage.prototype,si=P.setItem,ri=P.removeItem;P.setItem=function(k,v){si.call(this,k,v);try{if(this===window.localStorage)H.saved(String(k),String(v))}catch(e){}};P.removeItem=function(k){ri.call(this,k);try{if(this===window.localStorage)H.saved(String(k),null)}catch(e){}};["pointerdown","keydown","wheel","touchstart","scroll","input"].forEach(function(t){addEventListener(t,function(){try{H.ping()}catch(e){}},{passive:true,capture:true})});addEventListener("keydown",function(e){if(e.key==="Escape"&&e.altKey){try{H.home()}catch(x){}}});}catch(e){}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIP-C01 Domain 5 cue sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --paper:light-dark(#ffffff,#12141f);--paper2:light-dark(#f5f5f8,#1b1e2c);--line:light-dark(#e3e3ea,#2c3042);
+ --ink:light-dark(#0d0f1a,#eceef6);--mut:light-dark(#5b5f72,#a3a8bd);
+ --ind:light-dark(#3a1fd1,#a99bff);--indbg:light-dark(#eeeaff,#25204a);
+ --red:light-dark(#e0261b,#ff7b72);--redbg:light-dark(#fff0ef,#3a1715);
+ --grn:light-dark(#0b5d1e,#9be3a8);--grnbg:light-dark(#dcf5df,#123a1c);
+ --hl:light-dark(#ffe14d,#6b5a00);--warn:light-dark(#8a4b00,#ffc777);--warnbg:light-dark(#fff6e0,#3a2a07)}
+:root.light{color-scheme:light}:root.dark{color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;line-height:1.2;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+header h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.01em}
+header p{margin:6px 0 0;color:var(--mut)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;font-size:14px;color:var(--mut)}
+/* toolbar */
+.bar{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);padding:12px 0;margin-top:16px}
+.bar .in{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.search{flex:1 1 260px;min-width:0;display:flex}
+.search input{width:100%;min-height:44px;font:inherit;font-size:16px;color:var(--ink);background:var(--paper2);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.search input:focus-visible,button:focus-visible,.card:focus-visible,a:focus-visible{outline:3px solid var(--ind);outline-offset:2px}
+button{font:inherit;color:inherit}
+.chip-btn,.tog,.btn{min-height:44px;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;cursor:pointer;font-size:15px;font-weight:500}
+.chip-btn[aria-pressed="true"],.tog[aria-pressed="true"]{background:var(--ind);border-color:var(--ind);color:light-dark(#fff,#12141f)}
+.tog[aria-pressed="true"]::before{content:"✓ "}
+.btn{border-radius:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.status{font-size:14px;color:var(--mut);width:100%}
+.status b{color:var(--ink)}
+/* sections */
+section.task{margin-top:28px}
+section.task>h2{font-size:22px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+section.task>h2 small{font:500 15px Inter,sans-serif;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;margin-top:12px}
+.card{min-width:0;overflow-wrap:anywhere;position:relative;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:10px}
+.card h3{font-size:17px;padding-right:72px}
+.corner{position:absolute;top:12px;right:12px;display:flex;gap:6px;align-items:center}
+.yb{font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--paper2);color:var(--mut);white-space:nowrap}
+.yb.hy{background:var(--hl);color:#0d0f1a}
+.lab{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
+.lab.g{color:var(--grn)}.lab.r{color:var(--red)}.lab.a{color:var(--ind)}
+.cues{display:flex;flex-wrap:wrap;gap:6px}
+.cue{background:var(--grnbg);color:var(--grn);border-radius:6px;padding:3px 8px;font-size:14px;font-weight:500}
+.cue::before{content:"✓ ";font-weight:700}
+.ans{font-weight:700;color:var(--ind);font-size:16px;background:var(--indbg);border-radius:8px;padding:8px 10px}
+.ans::before{content:"→ "}
+.reds{display:flex;flex-direction:column;gap:6px}
+.red{display:flex;flex-direction:column;gap:2px}
+.red .p{align-self:flex-start;background:var(--redbg);color:var(--red);border-radius:6px;padding:3px 8px;font-size:14px;font-weight:600;text-decoration:line-through;text-decoration-thickness:2px}
+.red .p::before{content:"✗ ";display:inline-block;text-decoration:none}
+.red .w{font-size:13.5px;color:var(--mut);padding-left:2px}
+.refs{font-size:12.5px;color:var(--mut)}
+.warn{font-size:13.5px;background:var(--warnbg);color:var(--warn);border-radius:8px;padding:8px 10px}
+.warn a{color:inherit}
+.hid{display:none}
+/* self-test mode */
+.secret{transition:opacity .2s ease-out,transform .2s ease-out} /* FLIP: reveal fades/lifts in, <=250ms */
+body.quiz .card{cursor:pointer}
+body.quiz .card:not(.open) .secret{opacity:.08;transform:translateY(4px);filter:blur(5px);user-select:none}
+body.quiz .card:not(.open) .tap{display:block}
+.tap{display:none;font-size:13px;color:var(--mut);font-weight:500}
+body.quiz .card.open{border-color:var(--ind)}
+.card.enter{animation:in .18s ease-out} /* FILTER: rows that come back fade in */
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.secret{transition:none}.card.enter{animation:none}}
+.empty{margin:28px 0;padding:18px;border:1px dashed var(--line);border-radius:12px;color:var(--mut)}
+/* reject table */
+.tbl{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px;table-layout:fixed}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.tbl th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.tbl td:first-child{width:38%;font-weight:600;color:var(--red)}
+.tbl td:first-child::before{content:"✗ "}
+.tbl .x{display:block;font-size:13.5px;color:var(--mut);margin-top:3px}
+/* look-alikes */
+.looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin-top:12px}
+.look{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--paper2)}
+.look h3{font-size:16px;margin-bottom:6px}
+.look h3 span{color:var(--mut);font-weight:500}
+.look p{margin:4px 0;font-size:14.5px}
+.look b{color:var(--ind)}
+footer{margin-top:40px;font-size:13.5px;color:var(--mut)}
+@media (max-width:520px){.card h3{padding-right:0;padding-top:22px}.corner{top:10px;right:10px}}
+@media print{
+ :root{color-scheme:light}
+ body{font-size:10.5pt}
+ .bar,.noprint{display:none!important}
+ .wrap{max-width:none;padding:0}
+ header{margin-bottom:6pt}
+ section.task,section.extra{break-before:page}
+ .grid{display:block;font-size:0}
+ .grid .card{display:inline-flex;vertical-align:top;width:calc(33.33% - 4pt);margin:0 4pt 4pt 0;font-size:10.5pt}
+ .grid .card.hid{display:none}
+ main section.task:first-of-type{break-before:auto}
+ .wrap>header{margin-bottom:0}
+ section.task>h2{font-size:14pt}
+ .card{break-inside:avoid;padding:3pt 5pt;gap:2pt;border-color:#bbb;border-radius:6pt}
+ body.quiz .card:not(.open) .secret,.secret{opacity:1!important;transform:none!important;filter:none!important;transition:none!important}
+ @page{size:A4;margin:7mm}
+ .tap{display:none!important}
+ .cue,.red .p,.ans,.yb.hy,.warn{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .red{flex-direction:row;flex-wrap:wrap;gap:0 4pt;align-items:baseline}.reds{gap:2pt}.cues{gap:2pt}
+ body{font-size:8pt}.grid .card{font-size:8pt}
+ .card h3{font-size:9pt;padding-right:34pt}.lab{display:none}.cue,.red .p{font-size:7pt;padding:0 3pt}.red .w,.refs,.warn{font-size:6.8pt}.warn{padding:3pt 5pt}.ans{font-size:8.5pt;padding:2pt 5pt}.yb{font-size:7pt}
+ .tbl{font-size:8.5pt}.tbl th,.tbl td{padding:3pt 4pt}.look p{font-size:8.5pt;margin:2pt 0}.looks{grid-template-columns:1fr 1fr 1fr}
+ a{color:inherit}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <h1>Domain 5 cue sheet</h1>
+ <p>AIP-C01 · Testing, validation and troubleshooting · <span id="count"></span></p>
+ <div class="legend" aria-label="How to read a card">
+  <span><b style="color:var(--grn)">✓ See</b> these words in the question → pick the answer</span>
+  <span><b style="color:var(--red)">✗ Reject</b> options with these words, for the reason given</span>
+  <span><b>⚠</b> AWS docs have moved on; the exam key still holds</span>
+ </div>
+</header>
+
+<div class="bar" role="search">
+ <div class="in">
+  <label class="search"><span class="hid">Search cues</span><input id="q" type="search" placeholder="Search: retrieve-only, CORS, 1,000 prompts, E3·Q42…" autocomplete="off"></label>
+  <button class="tog" id="hy" aria-pressed="false" title="Rows whose pattern appears in at least 4 of the 6 practice files">High-yield only (4+ files)</button>
+  <button class="tog" id="quiz" aria-pressed="false">Hide answers</button>
+  <button class="btn" id="theme" aria-label="Switch light or dark theme">Light / dark</button>
+  <button class="btn" id="print">Print</button>
+ </div>
+ <div class="in" style="margin-top:8px">
+  <div class="chips" id="chips" role="group" aria-label="Filter by task"></div>
+ </div>
+ <div class="in" style="margin-top:6px"><div class="status" id="status" aria-live="polite"></div></div>
+</div>
+
+<main id="main"></main>
+<div class="empty hid" id="empty">No rows match. Clear the search or pick another task.</div>
+
+<section class="extra" id="reject">
+ <h2 style="margin-top:36px;font-size:22px">Global reject list</h2>
+ <p class="refs" style="font-size:14px">Options with these patterns were wrong in the Domain 5 question where they appeared.</p>
+ <table class="tbl"><thead><tr><th scope="col">If an option says…</th><th scope="col">Why it's wrong · exceptions</th></tr></thead><tbody id="rej"></tbody></table>
+</section>
+
+<section class="extra" id="looks">
+ <h2 style="margin-top:36px;font-size:22px">Look-alikes</h2>
+ <div class="looks" id="lk"></div>
+</section>
+
+<footer>Built only from the questions, answers and explanations in your 6 practice files (Domain 5). ⚠ notes were checked against current AWS documentation (December 2026). Refs: E = practice file, Q = question number.</footer>
+</div>
+
+<script type="application/json" id="cue-data">{"tasks": [["5.1", "Implement evaluation systems for GenAI"], ["5.2", "Troubleshoot GenAI applications"]], "rows": [{"id": "E1_Q26", "task": "5.1", "title": "Per failing question: is the KB retrieving the right chunks?", "refs": ["E1·Q26"], "files": ["E1"], "y": 1, "green": ["For each failing question", "retrieves relevant chunks"], "answer": "Retrieve per question; inspect retrievalResults", "red": [{"p": "RAG evaluation averages", "w": "A RAG evaluation gives dataset averages, not the actual chunks for each failing question."}], "warn": []}, {"id": "E1_Q29", "task": "5.1", "title": "Tool order matters, optional tools may sit in between", "refs": ["E1·Q29"], "files": ["E1"], "y": 1, "green": ["may be called in between", "must call CheckIdentity before ProvisionLine", "not response wording"], "answer": "AgentCore on-demand + TrajectoryInOrderMatch", "red": [{"p": "TrajectoryExactOrderMatch", "w": "ExactOrder allows no extra tools, so valid sessions with the optional calls would fail."}], "warn": []}, {"id": "E1_Q45", "task": "5.1", "title": "Score retrieval AND answer quality incl. citations before rollout", "refs": ["E1·Q45"], "files": ["E1"], "y": 1, "green": ["both retrieval quality and generated answer quality", "citation coverage", "The dataset is JSONL in S3"], "answer": "Two RAG jobs: retrieve-only + retrieve-and-generate", "red": [{"p": "One judge-model evaluation", "w": "A model judge job skips the retrieval layer and has no citation metrics; KB systems need RAG evaluation."}], "warn": []}, {"id": "E1_Q59", "task": "5.1", "title": "No KB, weekly release gate, same prompts, correctness/faithfulness, async", "refs": ["E1·Q59"], "files": ["E1"], "y": 1, "green": ["does not use a knowledge base", "checks correctness, completeness and faithfulness", "The pipeline can poll an async job"], "answer": "ModelEvaluation judge job gated on S3 results + .jsonl custom dataset", "red": [{"p": "Gate on the HTTP 202 response", "w": "HTTP 202 only means the job was accepted; the gate must wait for Completed and read the results."}], "warn": []}, {"id": "E1_Q66", "task": "5.1", "title": "SMEs compare current model with an externally generated candidate; managed workflow", "refs": ["E1·Q66"], "files": ["E1"], "y": 1, "green": ["subject matter experts must compare", "managed annotation workflow"], "answer": "Bedrock human evaluation job, BYO work team, one precomputed source", "red": [{"p": "LLM-as-a-judge picks by scores", "w": "A judge job is automated scoring, not SME rating; the stem asks for people in a managed annotation workflow."}], "warn": []}, {"id": "E1_Q73", "task": "5.1", "title": "Retrieval coverage + 4-turn answer quality + specialist tone preference", "refs": ["E1·Q73"], "files": ["E1"], "y": 1, "green": ["tone preference from support specialists", "conversations of up to four turns", "check retrieval coverage against SME reference context"], "answer": "Separate jobs: retrieve-only single-turn, R&G on 4-turn, human job", "red": [{"p": "One RagEvaluation with automated + human sections", "w": "evaluationConfig is automated XOR human, so one job cannot hold both; retrieve-only is single-turn."}], "warn": []}, {"id": "E2_Q3", "task": "5.1", "title": "FM swap in staging: exercise workflow without users + hallucination and relevance", "refs": ["E2·Q3"], "files": ["E2"], "y": 1, "green": ["without real users", "hallucination-style failures", "minimal custom code"], "answer": "Synthetics canaries + judge with Faithfulness and Relevance", "red": [{"p": "Canaries + Robustness and Toxicity", "w": "Robustness measures perturbation sensitivity, not hallucination; Faithfulness is the hallucination check."}], "warn": []}, {"id": "E2_Q19", "task": "5.1", "title": "Repeatable measure: does retrieval include enough required context? Ground truth exists", "refs": ["E2·Q19"], "files": ["E2"], "y": 1, "green": ["repeatable way to measure", "whether retrieval includes enough required context"], "answer": "Retrieve-only RAG evaluation with Context coverage", "red": [{"p": "R&G with Faithfulness and Citation precision", "w": "Generation metrics do not isolate retrieval; Context coverage is the retrieval-completeness metric and needs ground truth."}], "warn": []}, {"id": "E2_Q29", "task": "5.1", "title": "Production traffic, sample a few %, filter high-risk, scores to CloudWatch", "refs": ["E2·Q29"], "files": ["E2"], "y": 1, "green": ["sample a small percentage of traces", "task-completion and tool-use quality"], "answer": "AgentCore online evaluation, filters + 5% sampling", "red": [{"p": "Batch jobs on exported sessions", "w": "Batch is offline over recorded sessions; live sampling with CloudWatch scores is online evaluation."}], "warn": []}, {"id": "E2_Q32", "task": "5.1", "title": "Isolate source selection, inspect ranking scores, measure retrieval latency", "refs": ["E2·Q32"], "files": ["E2"], "y": 1, "green": ["isolate source selection quality", "measure retrieval call latency"], "answer": "Retrieve-only RAG eval + Retrieve scores + X-Ray for latency", "red": [{"p": "Raise numberOfResults; KB metrics for latency", "w": "KB CloudWatch metrics cover invocations, errors and throttles, not retrieval latency; X-Ray traces managed-KB Retrieve."}], "warn": []}, {"id": "E2_Q45", "task": "5.1", "title": "Bedrock vs partner model: correctness vs reference copy, fluency and brand tone", "refs": ["E2·Q45"], "files": ["E2"], "y": 1, "green": ["correctness against reference copy", "Amazon Bedrock Evaluations output", "subjective fluency and brand tone"], "answer": "Judge jobs (Correctness, Relevance, Coherence) + human custom metrics", "red": [{"p": "Judge jobs with Faithfulness", "w": "Faithfulness checks support in the prompt context; correctness against a reference is Builtin.Correctness."}], "warn": []}, {"id": "E3_Q24", "task": "5.1", "title": "Validate each generated summary before users see it, against the report", "refs": ["E3·Q24"], "files": ["E3"], "y": 1, "green": ["validate each generated summary before users see it", "using the uploaded report text and the request"], "answer": "Guardrails contextual grounding: summary = content, report = grounding_source, request = query", "red": [{"p": "LLM-as-a-judge before each release", "w": "An evaluation job is an offline release check; it cannot gate every live response."}], "warn": []}, {"id": "E3_Q35", "task": "5.1", "title": "700 prompts weekly; correctness, harmfulness + custom tone rubric; trend dashboards", "refs": ["E3·Q35"], "files": ["E3"], "y": 1, "green": ["Compliance reviewers need trend dashboards, not only narrative comments", "custom rubric for fiduciary-disclosure tone", "automated scores"], "answer": "Automated judge ModelEvaluation + custom metric with rating scale", "red": [{"p": "Custom rubric with no output schema", "w": "Without a rating scale a custom metric returns explanations only, with no scores to trend."}], "warn": []}, {"id": "E3_Q58", "task": "5.1", "title": "420 recorded sessions, 3 evaluators, async predeployment, aggregate + per-session", "refs": ["E3·Q58"], "files": ["E3"], "y": 1, "green": ["420 recorded test sessions", "three evaluators", "minimal custom aggregation"], "answer": "AgentCore batch evaluation job", "red": [{"p": "One on-demand evaluation with all evaluators", "w": "On-demand takes one evaluator per evaluation and targets selected traces; batch takes up to 500 sessions and 10 evaluators."}], "warn": []}, {"id": "E4_Q6", "task": "5.1", "title": "Users find answers unhelpful; user-centered evaluation without custom ML pipeline", "refs": ["E4·Q6"], "files": ["E4"], "y": 1, "green": ["user-centered evaluation mechanism", "keeps improving model selection"], "answer": "In-product ratings with metadata + Bedrock human-worker evaluations", "red": [{"p": "Ratings, but choose models by automated metrics only", "w": "Collecting feedback and then ignoring it for selection is not user-centered; human-worker evaluation closes the loop."}], "warn": []}, {"id": "E4_Q11", "task": "5.1", "title": "Validate a new FM before traffic shift: baseline prompts, drift thresholds, failing step", "refs": ["E4·Q11"], "files": ["E4"], "y": 1, "green": ["identify which workflow action failed", "drift thresholds", "keep prompts and responses in the same account and Region"], "answer": "Canaries with executeStep() + validation code + same-Region invocation logging", "red": [{"p": "Canaries with HTTP metrics only", "w": "SuccessPercent and 4xx/5xx show endpoint health, not answer quality or drift."}], "warn": []}, {"id": "E4_Q20", "task": "5.1", "title": "Stored candidate responses, unattended gate, no second invocation", "refs": ["E4·Q20"], "files": ["E4"], "y": 1, "green": ["avoids invoking the candidate model a second time", "semantic correctness, completeness and faithfulness"], "answer": "Judge evaluation on stored inference responses (Correctness, Completeness, Faithfulness), gate after Completed", "red": [{"p": "Candidate outputs as referenceResponse", "w": "referenceResponse is the ground truth; putting candidate outputs there scores the wrong thing."}], "warn": []}, {"id": "E4_Q27", "task": "5.1", "title": "700 prompts: retrieval, answers, safety and subjective usefulness measured separately", "refs": ["E4·Q27"], "files": ["E4"], "y": 1, "green": ["separately measure retrieval quality, generated answer quality, safety risks and subjective usefulness", "several four-turn conversations"], "answer": "Split by purpose: retrieve-only, R&G on conversations, human-worker job", "red": [{"p": "One R&G evaluation as the only gate", "w": "One job cannot measure every perspective; subjective usefulness needs people and retrieval needs its own job."}], "warn": []}, {"id": "E5_Q11", "task": "5.1", "title": "1,600 prompts incl. six-turn conversations; four perspectives, CI/CD gate", "refs": ["E5·Q11"], "files": ["E5"], "y": 1, "green": ["1,600 prompts", "six-turn conversations", "each be assessed separately"], "answer": "RAG + judge + human jobs; split into ≤1,000-prompt files, ≤5 turns", "red": [{"p": "All prompts in one R&G job", "w": "Jobs take at most 1,000 prompts and retrieve-and-generate takes at most 5 turns; one job also cannot cover every perspective."}], "warn": []}, {"id": "E5_Q21", "task": "5.1", "title": "3 models, 750 prompts .jsonl, same summarization task, automated", "refs": ["E5·Q21"], "files": ["E5"], "y": 1, "green": ["three Bedrock text models", "750 synopsis prompts stored as a .jsonl dataset", "the same summarization task"], "answer": "Three automatic jobs, one per model, same .jsonl, summarization task", "red": [{"p": "One job listing all three models", "w": "An automatic job evaluates one model; three models means three jobs."}], "warn": []}, {"id": "E5_Q62", "task": "5.1", "title": "900 prompts, many teams, submission is not completion, fail on missing responses", "refs": ["E5·Q62"], "files": ["E5"], "y": 1, "green": ["Many teams run evaluation jobs every day", "must fail if the model does not produce responses for the full benchmark", "summarization prompts with reference summaries"], "answer": "Automatic job; poll ListEvaluationJobs with nextToken; fail on missing responses or regression", "red": [{"p": "Fail on total prompt count", "w": "Metrics use only prompts that got a response; compare responses to prompts, not the total count."}], "warn": []}, {"id": "E5_Q73", "task": "5.1", "title": "1,600 prompts, two task types, fail on partial responses", "refs": ["E5·Q73"], "files": ["E5"], "y": 1, "green": ["1,600 prompts across two outputs", "built-in automatic metrics"], "answer": "Separate jobs per task type, ≤1,000 prompts each; status-aware polling, read S3, fail on coverage", "red": [{"p": "One job for both tasks and all prompts", "w": "A job takes one task type and at most 1,000 prompts."}], "warn": []}, {"id": "E6_Q15", "task": "5.1", "title": "2 profiles × 2 features, 900 prompts each, automated, task-specific metrics", "refs": ["E6·Q15"], "files": ["E6"], "y": 1, "green": ["two inference profiles for two features", "uses all 1,800 prompts"], "answer": "Four automatic jobs, one per profile and task type", "red": [{"p": "Two jobs, one per task with both profiles", "w": "An automatic job evaluates one model or profile and one task type: 2 × 2 = 4 jobs."}], "warn": []}, {"id": "E6_Q30", "task": "5.1", "title": "Side-by-side reviewer preference; bucket has no CORS", "refs": ["E6·Q30"], "files": ["E6"], "y": 1, "green": ["reviewers rate preference, empathy and brand fit", "no CORS configuration"], "answer": "Configure CORS, then a human-based job with both configurations", "red": [{"p": "Human job, bucket unchanged", "w": "Human-based jobs need CORS on the S3 output bucket; without it the job fails."}], "warn": []}, {"id": "E6_Q33", "task": "5.1", "title": "External RAG, stored answers, harm checks + adjuster ratings, 1,350 records", "refs": ["E6·Q33"], "files": ["E6"], "y": 1, "green": ["evaluate retrieval independently from answer quality", "avoid invoking the generator again", "get licensed adjuster ratings"], "answer": "Split under 1,000: retrieve-only, R&G with BYO responses, human job", "red": [{"p": "One R&G job on all records", "w": "One job exceeds the 1,000-record limit and cannot both isolate retrieval and collect human ratings."}], "warn": []}, {"id": "E6_Q51", "task": "5.1", "title": "Unattended CI/CD gate on 2 benchmarks + quarterly human preference review", "refs": ["E6·Q51"], "files": ["E6"], "y": 1, "green": ["never be promoted merely because a job was submitted", "quarterly human preference review", "S3 .jsonl benchmarks"], "answer": "Automated jobs per model and task gated on Completed + a human-worker evaluation", "red": [{"p": "One job with both models, compared at jobArn", "w": "One job takes one model and one task, and jobArn only means submission."}], "warn": []}, {"id": "E1_Q13", "task": "5.2", "title": "Weekly model report + Logs Insights drill-down; some fail before model is known", "refs": ["E1·Q13"], "files": ["E1"], "y": 1, "green": ["fail before Bedrock determines the target model", "open request details by request ID in Logs Insights", "least custom code"], "answer": "Logs to CloudWatch Logs + gen-AI observability; metrics without ModelId", "red": [{"p": "Dashboards filtered by ModelId", "w": "Failures before Bedrock picks a model carry no ModelId, so a ModelId-filtered view undercounts errors; EstimatedTPMQuotaUsage is only an approximation."}], "warn": []}, {"id": "E1_Q62", "task": "5.2", "title": "Weekly quality scores for router, custom model, BYO + production latency/tokens/cost", "refs": ["E1·Q62"], "files": ["E1"], "y": 1, "green": ["production latency, token usage and cost", "weekly automated quality scores", "stored artifacts for audit"], "answer": "Model-as-judge (matched BYO names) + runtime metrics and invocation logs", "red": [{"p": "Evaluation S3 files as the latency/cost source", "w": "Evaluation reports are offline quality evidence; production telemetry comes from runtime metrics and invocation logs."}], "warn": []}, {"id": "E2_Q14", "task": "5.2", "title": "Regression corpus from real production: bodies, IDs, identity, tokens, version tag", "refs": ["E2·Q14"], "files": ["E2"], "y": 1, "green": ["start from real production cases", "prompt bodies, response bodies, model IDs, caller identity, token counts", "least custom code"], "answer": "Invocation logging to same-account, same-Region S3 + requestMetadata", "red": [{"p": "CloudWatch Logs only", "w": "Logs-only works but needs an export step to build a weekly corpus; S3 gives a ready dataset."}], "warn": []}, {"id": "E2_Q42", "task": "5.2", "title": "Test templates, stable production reference, later inspect runtime payloads", "refs": ["E2·Q42"], "files": ["E2"], "y": 1, "green": ["keep a stable production reference", "inspect later runtime prompt and response details"], "answer": "Compare variants + approved versions + invocation logging with requestMetadata", "red": [{"p": "Variants + versions + X-Ray", "w": "X-Ray traces calls but does not keep prompt and response bodies; invocation logging does."}], "warn": []}, {"id": "E2_Q72", "task": "5.2", "title": "8 templates, labeled examples, 3 models; managed rewrite with before/after quality", "refs": ["E2·Q72"], "files": ["E2"], "y": 1, "green": ["a managed process that rewrites prompts", "3 approved models"], "answer": "Advanced Prompt Optimization job", "red": [{"p": "Prompt management variants + Compare", "w": "Variants compare prompts you wrote; they do not rewrite templates across models with labeled samples."}], "warn": []}, {"id": "E3_Q8", "task": "5.2", "title": "More retrieved text: validation failures + answers end mid-sentence; no stored prompts", "refs": ["E3·Q8"], "files": ["E3"], "y": 1, "green": ["without storing full prompts or responses", "some requests fail validation"], "answer": "CountTokens on same model/request, prune context, read usage + stopReason", "red": [{"p": "Invocation logging, then raise maxTokens", "w": "The stem forbids storing prompts, and maxTokens limits output only, so it cannot fix input overflow."}], "warn": []}, {"id": "E3_Q18", "task": "5.2", "title": "400 ValidationError after proxy release; per-model dashboard shows nothing", "refs": ["E3·Q18"], "files": ["E3"], "y": 1, "green": ["The dashboard broken down by model shows no related spike", "headers and bodies handled differently"], "answer": "Proxy error logs + metrics without ModelId; JSON body with Content-Type application/json", "red": [{"p": "Normalize the body only; model-level metrics", "w": "Validation failures happen before a model is known, so per-model metrics miss them, and the header must be fixed too."}], "warn": []}, {"id": "E3_Q40", "task": "5.2", "title": "SageMaker endpoint A/B on live traffic, pinned cohort, managed canary with bake", "refs": ["E3·Q40"], "files": ["E3"], "y": 1, "green": ["keep a test cohort pinned to one version", "managed canary rollout with a bake period"], "answer": "Production variants + TargetVariant; deployment guardrails canary with bake period", "red": [{"p": "Variant weights without TargetVariant", "w": "Weights alone spread the cohort across variants; TargetVariant pins a request to one variant."}], "warn": []}, {"id": "E3_Q42", "task": "5.2", "title": "Hierarchical chunks, fewer than 20 results; expected facts but no full ground truth", "refs": ["E3·Q42"], "files": ["E3"], "y": 1, "green": ["no full ground-truth passages", "show which expected facts were absent", "isolate retrieval"], "answer": "Keep Retrieve, check facts in retrievalResults, 20 is an upper bound", "red": [{"p": "Retrieve-only eval with ContextCoverage", "w": "ContextCoverage needs ground-truth passages, which the team does not have; facts can be checked directly in Retrieve output."}], "warn": []}, {"id": "E3_Q51", "task": "5.2", "title": "Join thumbs up/down with the exact request and response, no customer IDs", "refs": ["E3·Q51"], "files": ["E3"], "y": 1, "green": ["join each rating with the related model request and response", "No managed annotation workforce is needed"], "answer": "Invocation logging + non-sensitive requestMetadata on each Converse call", "red": [{"p": "Recover text from CloudTrail", "w": "CloudTrail records who called which API, never the prompt or response bodies."}], "warn": []}, {"id": "E4_Q2", "task": "5.2", "title": "Managed report by model + cost attribution + incident records, same account/Region", "refs": ["E4·Q2"], "files": ["E4"], "y": 1, "green": ["managed reporting view", "Minimize custom metrics", "keep log destinations within each account and Region"], "answer": "Gen-AI observability dashboards + invocation logging per account and Region", "red": [{"p": "Invocations as the denominator", "w": "Invocations counts successful calls only, so it is not the denominator for errors and throttles."}], "warn": []}, {"id": "E4_Q34", "task": "5.2", "title": "Exact identifiers missed; Hybrid switched on but nothing changed; index has no text field", "refs": ["E4·Q34"], "files": ["E4"], "y": 1, "green": ["with no filterable text field", "Semantic retrieval misses chunks"], "answer": "New vector index with a filterable raw-text field, ingest, Hybrid", "red": [{"p": "Add a reranker", "w": "A reranker only reorders what was retrieved; without a text field Hybrid has no keyword side."}], "warn": []}, {"id": "E4_Q48", "task": "5.2", "title": "Late notes ignored; size by character count; oldest chunks dropped", "refs": ["E4·Q48"], "files": ["E4"], "y": 1, "green": ["estimates input size by character count", "removes the oldest retrieved chunks"], "answer": "CountTokens on the same request + relevance-based chunk selection", "red": [{"p": "Raise maxTokens", "w": "maxTokens caps output; it does not change how much input fits."}], "warn": []}, {"id": "E4_Q57", "task": "5.2", "title": "After chunking change: isolate retrieval, relevance + coverage, per-result data", "refs": ["E4·Q57"], "files": ["E4"], "y": 1, "green": ["isolate retrieval from answer generation", "keep per-result data for ranking and latency analysis"], "answer": "Retrieve-only RAG eval + Retrieve per prompt saving content, score, time", "red": [{"p": "R&G evaluation as retriever signal", "w": "Answer quality mixes generation with retrieval, so it cannot isolate the retriever."}], "warn": []}, {"id": "E5_Q26", "task": "5.2", "title": "Managed prompt via Converse; mixed instructions + wrong JSON shape; need payloads", "refs": ["E5·Q26"], "files": ["E5"], "y": 1, "green": ["actual request and response payloads", "detect response format drift", "versioned managed prompt through Converse"], "answer": "Invocation logging (Logs + S3 large data) + structured outputs", "red": [{"p": "Override system and inferenceConfig", "w": "A managed prompt call takes the ARN and promptVariables; system and inferenceConfig cannot override the template."}], "warn": []}, {"id": "E5_Q31", "task": "5.2", "title": "Two Regions, bodies > 100 KB, correlate by claim, keep logs in source Region", "refs": ["E5·Q31"], "files": ["E5"], "y": 1, "green": ["Some bodies can exceed 100 KB", "keep logs in the workload account and source Region", "inspect inputs and outputs"], "answer": "Invocation logging per Region to same-account S3 + caller metadata", "red": [{"p": "Per-Region CloudWatch Logs", "w": "CloudWatch Logs holds bodies up to 100 KB only; larger bodies need S3."}], "warn": []}, {"id": "E5_Q45", "task": "5.2", "title": "Right documents retrieved, but table values and captions missing from content", "refs": ["E5·Q45"], "files": ["E5"], "y": 1, "green": ["not the table values or captions", "Retrieve returns chunks from the correct documents with reasonable scores"], "answer": "Parse with Bedrock Data Automation or FM parsing, then sync", "red": [{"p": "Hybrid + reranker", "w": "Search and reranking cannot surface text that parsing never extracted."}], "warn": []}, {"id": "E5_Q69", "task": "5.2", "title": "6 templates, SME samples, refine and compare across 3 FMs, no custom service", "refs": ["E5·Q69"], "files": ["E5"], "y": 1, "green": ["compare original and optimized behavior across three candidate FMs", "systematically refine the prompts"], "answer": "Advanced Prompt Optimization job with JSONL, judge rubric, 3 models", "red": [{"p": "Simple OptimizePrompt per template", "w": "Simple optimization takes one short prompt and one model with no evaluation data."}], "warn": []}, {"id": "E6_Q29", "task": "5.2", "title": "What changed vs deployed snapshot + compare 3 drafts with same variables", "refs": ["E6·Q29"], "files": ["E6"], "y": 1, "green": ["identify what changed from the deployed snapshot", "compare the three candidates with the same variable values"], "answer": "Version comparison vs draft JSON + three Prompt builder variants", "red": [{"p": "One builder comparison with production + all three", "w": "Prompt builder compares up to three variants, so four entries do not fit."}], "warn": []}, {"id": "E6_Q37", "task": "5.2", "title": "Fully managed KB, wrong-domain excerpts; larger candidate set + ranking signal", "refs": ["E6·Q37"], "files": ["E6"], "y": 1, "green": ["A fully managed Bedrock KB", "inspect a candidate set larger than the default"], "answer": "Retrieve with managedSearchConfiguration, numberOfResults in range + ContextRelevance", "red": [{"p": "vectorSearchConfiguration with HYBRID", "w": "A fully managed KB uses managedSearchConfiguration (always hybrid); vectorSearchConfiguration does not apply."}], "warn": []}, {"id": "E6_Q38", "task": "5.2", "title": "Weekly comparisons + chargeback + first-token vs completion latency + incident details", "refs": ["E6·Q38"], "files": ["E6"], "y": 1, "green": ["slow first-token behavior apart from slow completion", "weekly model comparisons"], "answer": "Gen-AI observability by ModelId, profile cost view, TTFT for streaming, InvocationLatency, logging", "red": [{"p": "InvocationLatency as first-token latency", "w": "InvocationLatency runs to the last token; first-token latency is TimeToFirstToken, for streaming only."}], "warn": []}, {"id": "E6_Q62", "task": "5.2", "title": "Responses API on bedrock-mantle shows no invocation logs", "refs": ["E6·Q62"], "files": ["E6"], "y": 1, "green": ["Responses API on the bedrock-mantle endpoint", "capture inputs and outputs"], "answer": "Switch the feature to a bedrock-runtime operation such as Converse", "red": [{"p": "Switch the destination to S3", "w": "Invocation logging covers bedrock-runtime only; changing the destination does not log mantle calls."}], "warn": []}], "reject": [{"p": "Retrieve-and-generate scores to judge retrieval", "w": "Generation scores mix retrieval and answer quality.", "x": "—"}, {"p": "One job for everything", "w": "A job takes one model, one task type and at most 1,000 prompts.", "x": "—"}, {"p": "The submit response as the gate", "w": "Submission is not completion; read results after Completed.", "x": "—"}, {"p": "Raising maxTokens to fix context problems", "w": "The input is too long; count tokens and prune.", "x": "—"}], "look": [{"a": "an automatic evaluation", "b": "an LLM-as-a-judge evaluation", "wa": "computed metrics (Accuracy, Robustness, Toxicity) on one model and one task", "wb": "semantic quality such as correctness, completeness or faithfulness scored by an evaluator model"}, {"a": "retrieve-only", "b": "retrieve-and-generate", "wa": "the retrieved context (ContextRelevance, ContextCoverage)", "wb": "the answer, citations and safety"}, {"a": "Faithfulness", "b": "Correctness", "wa": "the prompt and retrieved context (hallucination check)", "wb": "the reference response (ground truth)"}, {"a": "the Retrieve API", "b": "a retrieve-only RAG evaluation", "wa": "look at the actual chunks, scores and metadata for specific queries", "wb": "measure relevance and coverage across a fixed dataset"}, {"a": "Model invocation logging", "b": "CloudTrail", "wa": "the prompt and response bodies, token counts, identity and requestMetadata", "wb": "who called which API and when, with no payloads"}, {"a": "CloudWatch Logs", "b": "S3", "wa": "bodies stay under 100 KB and you need Logs Insights queries", "wb": "bodies exceed 100 KB, include binary data, or you want a regression corpus"}, {"a": "online evaluation", "b": "on-demand evaluation", "wa": "sampled live production traces with scores sent to CloudWatch", "wb": "a few selected traces, one evaluator each"}, {"a": "TrajectoryInOrderMatch", "b": "TrajectoryExactOrderMatch", "wa": "expected tools appear in order, extra tools allowed in between", "wb": "the tool list matches exactly, nothing extra"}, {"a": "Prompt builder variants", "b": "A prompt version", "wa": "comparing up to three candidates with shared test variables", "wb": "a stable snapshot you deploy and compare drafts against"}, {"a": "TimeToFirstToken", "b": "InvocationLatency", "wa": "time until the first token, streaming APIs only", "wb": "time until the last token of the response"}, {"a": "A Guardrails contextual grounding check", "b": "An evaluation job", "wa": "at runtime on every response, before the user sees it", "wb": "offline on a fixed dataset, before a release"}]}</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('cue-data').textContent);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const HY=4;
+const S={q:'',task:'all',hy:false,quiz:false,flipped:new Set()};
+const hay=r=>[r.title,r.answer,r.refs.join(' '),...r.green,...r.red.map(x=>x.p+' '+x.w)].join(' ').toLowerCase();
+D.rows.forEach(r=>r.h=hay(r));
+D.reject.forEach(r=>r.h=(r.p+' '+r.w+' '+r.x).toLowerCase());
+D.look.forEach(r=>r.h=(r.a+' '+r.b+' '+r.wa+' '+r.wb).toLowerCase());
+$('#count').textContent=`${D.rows.length} cue rows · ${D.reject.length} reject phrases · ${D.look.length} look-alikes`;
+
+function card(r){
+ const refs=r.refs.join(' · ');
+ return `<article class="card" data-id="${r.id}" tabindex="0" aria-label="${esc(r.title)}">
+  <div class="corner"><span class="yb${r.y>=HY?' hy':''}" title="Appears in ${r.y} of 6 files">${r.y} file${r.y>1?'s':''}</span></div>
+  <h3>${esc(r.title)}</h3>
+  <div><div class="lab g">✓ See</div><div class="cues">${r.green.map(g=>`<span class="cue">${esc(g)}</span>`).join('')}</div></div>
+  <div class="tap">Tap to reveal the answer and the traps</div>
+  <div class="secret"><div class="lab a">Answer</div><div class="ans">${esc(r.answer)}</div></div>
+  <div class="secret"><div class="lab r">✗ Reject</div><div class="reds">${r.red.map(x=>`<div class="red"><span class="p" title="${esc(x.w)}">${esc(x.p)}</span><span class="w">${esc(x.w)}</span></div>`).join('')}</div></div>
+  ${r.warn.map(w=>`<div class="warn">⚠ ${esc(w.t)} <a href="${esc(w.u)}" target="_blank" rel="noopener">AWS docs</a></div>`).join('')}
+  <div class="refs">Refs: ${esc(refs)}</div>
+ </article>`;
+}
+function build(){
+ $('#chips').innerHTML=[['all','All tasks'],...D.tasks.map(([t])=>[t,'Task '+t])].map(([v,l])=>`<button class="chip-btn" data-t="${v}" aria-pressed="${S.task===v}">${l}</button>`).join('');
+ $('#main').innerHTML=D.tasks.map(([t,name])=>`<section class="task" data-task="${t}"><h2>Task ${t} <small>${esc(name)}</small></h2><div class="grid">${D.rows.filter(r=>r.task===t).map(card).join('')}</div></section>`).join('');
+ $('#rej').innerHTML=D.reject.map((r,i)=>`<tr data-i="${i}"><td>${esc(r.p)}</td><td>${esc(r.w)}<span class="x">Exceptions: ${r.x==='—'?'none in these questions':esc(r.x)}</span></td></tr>`).join('');
+ $('#lk').innerHTML=D.look.map((r,i)=>`<div class="look" data-i="${i}"><h3>${esc(r.a)} <span>vs</span> ${esc(r.b)}</h3><p>Pick <b>${esc(r.a)}</b> when ${esc(r.wa)}.</p><p>Pick <b>${esc(r.b)}</b> when ${esc(r.wb)}.</p></div>`).join('');
+}
+function apply(){
+ const q=S.q.trim().toLowerCase();
+ let shown=0;
+ document.querySelectorAll('.card').forEach(el=>{
+  const r=D.rows.find(x=>x.id===el.dataset.id);
+  const ok=(S.task==='all'||r.task===S.task)&&(!S.hy||r.y>=HY)&&(!q||r.h.includes(q));
+  const was=!el.classList.contains('hid');
+  el.classList.toggle('hid',!ok);
+  if(ok&&!was){el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter');}
+  if(ok)shown++;
+ });
+ document.querySelectorAll('section.task').forEach(s=>s.classList.toggle('hid',!s.querySelector('.card:not(.hid)')));
+ $('#empty').classList.toggle('hid',shown>0);
+ let rj=0;document.querySelectorAll('#rej tr').forEach(tr=>{const ok=!q||D.reject[tr.dataset.i].h.includes(q);tr.classList.toggle('hid',!ok);if(ok)rj++});
+ $('#reject').classList.toggle('hid',S.task!=='all'||S.hy||rj===0);
+ let lk=0;document.querySelectorAll('.look').forEach(el=>{const ok=!q||D.look[el.dataset.i].h.includes(q);el.classList.toggle('hid',!ok);if(ok)lk++});
+ $('#looks').classList.toggle('hid',S.task!=='all'||S.hy||lk===0);
+ document.querySelectorAll('.chip-btn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===S.task)));
+ const quiz=S.quiz?` · Self-test: flipped <b>${S.flipped.size}</b> of <b>${D.rows.length}</b>`:'';
+ $('#status').innerHTML=`Showing <b>${shown}</b> of ${D.rows.length} rows${quiz}`;
+}
+build();apply();
+let t;$('#q').addEventListener('input',e=>{S.q=e.target.value;clearTimeout(t);t=setTimeout(apply,80)});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;S.task=b.dataset.t;apply()});
+$('#hy').addEventListener('click',e=>{S.hy=!S.hy;e.currentTarget.setAttribute('aria-pressed',S.hy);apply()});
+$('#quiz').addEventListener('click',e=>{S.quiz=!S.quiz;e.currentTarget.setAttribute('aria-pressed',S.quiz);document.body.classList.toggle('quiz',S.quiz);
+ if(S.quiz){S.flipped.clear();document.querySelectorAll('.card').forEach(c=>{c.classList.remove('open');c.setAttribute('aria-expanded','false')})}
+ else document.querySelectorAll('.card').forEach(c=>c.removeAttribute('aria-expanded'));apply()});
+function flip(el){if(!S.quiz||!el)return;const open=!el.classList.contains('open');el.classList.toggle('open',open);el.setAttribute('aria-expanded',String(open));if(open)S.flipped.add(el.dataset.id);apply()}
+$('#main').addEventListener('click',e=>{if(e.target.closest('a'))return;flip(e.target.closest('.card'))});
+$('#main').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('card')){e.preventDefault();flip(e.target)}});
+$('#theme').addEventListener('click',()=>{const r=document.documentElement;const dark=r.classList.contains('dark')||(!r.classList.contains('light')&&matchMedia('(prefers-color-scheme: dark)').matches);r.classList.toggle('dark',!dark);r.classList.toggle('light',dark)});
+$('#print').addEventListener('click',()=>{try{window.print()}catch(e){}});
+window.CUES={D,S,apply};
+}
+</script>
+</body>
+</html>

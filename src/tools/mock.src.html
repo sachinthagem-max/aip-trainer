@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIP-C01 mock exam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/*COMMON*/
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:18px}
+.mode{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:16px;border-radius:14px;background:var(--bg);font-weight:500;min-height:150px}
+.mode h3{font-size:18px}.mode .k{font-size:13px;font-weight:700;color:var(--ind)}
+.mode.main{background:var(--indf);border-color:var(--indf);color:#fff}.mode.main .k,.mode.main .mut{color:#fff;opacity:.9}
+.mode select{margin-top:auto}
+.hist{margin-top:10px}.pass{color:var(--ok);font-weight:700}.fail{color:var(--red);font-weight:700}
+.xbar{position:sticky;top:0;z-index:3;background:color-mix(in srgb,var(--bg) 95%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.xbar .in{max-width:980px;margin:0 auto;padding:8px max(4vw,16px);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.xbar .ttl{font-weight:700;margin-right:auto}
+.timer{font:700 20px/1 "Space Grotesk",Inter,sans-serif;font-variant-numeric:tabular-nums;padding:8px 12px;border-radius:10px;background:var(--bg2);border:1px solid var(--line)}
+.timer.low{background:var(--redt);color:var(--red);border-color:var(--red)}
+.xbar button{min-height:40px;padding:6px 12px}
+button[aria-pressed=true].flag{background:color-mix(in srgb,var(--hl) 55%,var(--bg));border-color:#b08d00}
+.qnum{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px}
+.pick2{display:inline-block;margin-top:10px;font-weight:700;color:var(--ind)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-top:12px}
+.grid button{min-height:40px;padding:0;font-variant-numeric:tabular-nums;position:relative}
+.grid button.a{background:var(--indt);border-color:var(--ind)}.grid button.cur{outline:3px solid var(--focus);outline-offset:1px}
+.grid button.f::after{content:"";position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;background:#d4a800}
+.grid button.ok{background:var(--okt);border-color:var(--ok)}.grid button.bad{background:var(--redt);border-color:var(--red)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:10px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--line);vertical-align:-2px;margin-right:5px}
+.score{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+.big{font:700 clamp(52px,9vw,80px)/1 "Space Grotesk",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.scale{position:relative;height:14px;border-radius:99px;background:linear-gradient(90deg,var(--redt) 0 72.2%,var(--okt) 72.2% 100%);margin-top:12px;border:1px solid var(--line)}
+.scale .m{position:absolute;top:-5px;width:4px;height:22px;border-radius:2px;background:var(--ink)}.scale .p{position:absolute;top:-3px;left:72.2%;width:2px;height:18px;background:var(--ok)}
+.rv{border-top:1px solid var(--line);padding:16px 0}
+.rv .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}@media (max-width:760px){.two{grid-template-columns:1fr}.score{grid-template-columns:1fr}}
+.tabs button{min-height:36px;padding:4px 12px;font-size:14px}.tabs button[aria-pressed=true]{background:var(--indt);border-color:var(--ind)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="bank.js"></script>
+<script>
+{
+const B=window.AIPBANK;
+const app=document.getElementById('app');
+if(!B){app.innerHTML='<div class="wrap"><h1>Mock exam</h1><p class="mut" style="margin-top:10px">The question bank did not load. Reload the page to try again.</p></div>';throw new Error('no bank')}
+const h=B.h,BY=B.by,KEY='aip-mock-v1',PASS=750,LET='ABCDE';
+const DN=['FM integration & data','Implementation & integration','Safety, security & governance','Operational efficiency','Testing & troubleshooting'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const MODES={
+ full:{title:'Full mock exam',min:180,s:{1:20,2:17,3:13,4:8,5:7},u:{1:3,2:3,3:2,4:1,5:1}},
+ quick:{title:'Quick mock',min:48,s:{1:6,2:5,3:4,4:3,5:2},u:{}},
+ dom:{title:'Domain drill',min:48},
+ weak:{title:'Weak-spot drill',min:48}};
+let M=h.mock();
+const save=()=>h.put(KEY,JSON.stringify(M));
+const scaled=(ok,n)=>n?Math.round(100+900*ok/n):100;
+const fmt=s=>{s=Math.max(0,Math.round(s));const hh=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;return (hh?hh+':'+String(mm).padStart(2,'0'):mm)+':'+String(ss).padStart(2,'0')};
+const right=(c,q,a)=>{const want=c.o.map((o,i)=>o[1]?i:-1).filter(i=>i>=0);return !!a&&a.length===want.length&&want.every(i=>a.includes(i))};
+
+/* ---------- choosing questions ---------- */
+function pick(pool,n,used){const fresh=shuffle(pool.filter(c=>!used.has(c.g)));fresh.sort((a,b)=>(M.seen[a.g]||'')<(M.seen[b.g]||'')?-1:(M.seen[a.g]||'')>(M.seen[b.g]||'')?1:0);
+ const out=fresh.slice(0,n);out.forEach(c=>used.add(c.g));return out}
+function weakPool(){const st=h.stats(),sv=st.svc.map(s=>s.r+s.w>=3?s.r/(s.r+s.w):0.75);
+ return B.cards.map(c=>{const x=st.card[c.g],acc=x?x.r/(x.r+x.w):null,s=Math.min(...c.v.map(i=>sv[i]));return {c,w:(acc===null?0.6:acc)+s+Math.random()*0.15}}).sort((a,b)=>a.w-b.w).map(x=>x.c)}
+function build(mode,dom){const used=new Set();let qs=[];const m=MODES[mode];
+ if(mode==='full'||mode==='quick'){for(let d=1;d<=5;d++){const pool=B.cards.filter(c=>c.d===d);pick(pool,m.s[d],used).forEach(c=>qs.push({g:c.g,u:0}));pick(pool,m.u[d]||0,used).forEach(c=>qs.push({g:c.g,u:1}))}}
+ else if(mode==='dom')qs=pick(B.cards.filter(c=>c.d===dom),20,used).map(c=>({g:c.g,u:0}));
+ else qs=weakPool().slice(0,20).map(c=>({g:c.g,u:0}));
+ qs=shuffle(qs);qs.forEach(q=>{q.p=shuffle(BY[q.g].o.map((_,i)=>i))});
+ const now=Date.now();M.cur={mode,dom:dom||0,title:mode==='dom'?`Domain ${dom} drill`:m.title,start:now,end:now+m.min*60000,qs,ans:{},fl:{},i:0};save();exam()}
+
+/* ---------- start screen ---------- */
+function home(){stopTick();const cur=M.cur;
+ if(cur&&Date.now()>=cur.end){grade(true);return}
+ const hist=M.hist.slice().reverse(),full=M.hist.filter(x=>x.mode==='full'),best=full.length?Math.max(...full.map(x=>x.scaled)):null;
+ app.innerHTML=`<div class="wrap"><p class="eyebrow">Exam tools</p><h1>Mock exam</h1>
+ <p class="mut" style="margin-top:8px;max-width:68ch">Questions come from your six practice files, mixed across domains by exam weight. The full mock matches the real format: 75 questions, of which 10 are unscored and you won't know which, in 180 minutes. Questions you have seen least recently come first.</p>
+ ${cur?`<div class="panel" style="margin-top:18px;border-color:var(--ind)"><h2>${esc(cur.title)} in progress</h2><p class="mut" style="margin-top:6px">${Object.keys(cur.ans).length} of ${cur.qs.length} answered · ${fmt((cur.end-Date.now())/1000)} left. The clock keeps running while you are away, as in the real exam.</p><div class="row" style="margin-top:12px"><button class="pri" id="resume">Resume</button><button id="drop">Abandon this attempt</button></div></div>`:''}
+ <div class="modes">
+  <button class="mode main" data-m="full"${cur?' disabled':''}><span class="k">75 questions · 180 min</span><h3>Full mock exam</h3><span class="small mut">65 scored + 10 unscored, scaled score out of 1,000, pass at 750.</span></button>
+  <button class="mode" data-m="quick"${cur?' disabled':''}><span class="k">20 questions · 48 min</span><h3>Quick mock</h3><span class="small mut">Same mix by weight, same pace per question.</span></button>
+  <div class="mode panel" style="min-height:150px"><span class="k">20 questions · 48 min</span><h3>Domain drill</h3><span class="small mut">One domain at exam pace.</span><div class="row" style="width:100%;margin-top:auto"><select id="dsel" aria-label="Domain">${DN.map((n,i)=>`<option value="${i+1}">D${i+1} ${esc(n)}</option>`).join('')}</select><button data-m="dom"${cur?' disabled':''}>Start</button></div></div>
+  <button class="mode" data-m="weak"${cur?' disabled':''}><span class="k">20 questions · 48 min</span><h3>Weak-spot drill</h3><span class="small mut">Questions you missed most, in the services where you score lowest.</span></button>
+ </div>
+ <div class="panel" style="margin-top:22px"><div class="row" style="justify-content:space-between"><h2>Past attempts</h2>${best!==null?`<span class="pill">Best full mock: <b>${best}</b></span>`:''}</div>
+ ${hist.length?`<table class="tbl hist"><thead><tr><th>Date</th><th>Mode</th><th class="num">Score</th><th class="num">Correct</th><th class="hidem">Time</th><th></th></tr></thead><tbody>${hist.map((x,j)=>`<tr><td>${new Date(x.at).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</td><td>${esc(x.title)}</td><td class="num"><span class="${x.scaled>=PASS?'pass':'fail'}">${x.scaled}</span></td><td class="num">${x.ok} / ${x.sc}</td><td class="hidem num">${fmt(x.secs)}</td><td><button data-h="${M.hist.length-1-j}" style="min-height:34px;padding:2px 10px">Results</button></td></tr>`).join('')}</tbody></table>`:'<p class="mut" style="margin-top:8px">No attempts yet. Your results and history save here and sync with the rest of your progress.</p>'}
+ <p class="tiny mut" style="margin-top:12px">The scaled score is an estimate: 100 + 900 × your share of scored questions right, so 750 needs about 72%. AWS does not publish its scaling, and real questions differ from practice ones.</p></div></div>`;
+ app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>build(b.dataset.m,+(document.getElementById('dsel')||{}).value||1));
+ app.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>results(M.hist[+b.dataset.h]));
+ const r=document.getElementById('resume');if(r)r.onclick=exam;
+ const d=document.getElementById('drop');if(d){let arm=false;d.onclick=()=>{if(!arm){arm=true;d.textContent='Press again to abandon';setTimeout(()=>{arm=false;d.textContent='Abandon this attempt'},5000);return}M.cur=null;save();home()}}
+ scrollTo(0,0)}
+
+/* ---------- exam ---------- */
+let tick=null,panel=false,armSubmit=false;
+const stopTick=()=>{clearInterval(tick);tick=null};
+function exam(){const cur=M.cur;if(!cur)return home();panel=false;draw();stopTick();tick=setInterval(()=>{const left=(M.cur.end-Date.now())/1000;const t=document.getElementById('timer');
+  if(left<=0){grade(true);return}if(t){t.textContent=fmt(left);t.classList.toggle('low',left<600)}},1000)}
+function draw(){const cur=M.cur,q=cur.qs[cur.i],c=BY[q.g],a=cur.ans[cur.i]||[],n=cur.qs.length,done=Object.keys(cur.ans).length,left=(cur.end-Date.now())/1000;
+ app.innerHTML=`<div class="xbar"><div class="in"><span class="ttl">${esc(cur.title)}</span><span class="small mut hidem">${done} of ${n} answered</span>
+  <span class="timer${left<600?' low':''}" id="timer" role="timer" aria-label="Time left">${fmt(left)}</span>
+  <button class="flag" id="flag" aria-pressed="${!!cur.fl[cur.i]}">${cur.fl[cur.i]?'Flagged':'Flag'}</button><button id="nav" aria-expanded="${panel}">All questions</button></div></div>
+ <div class="wrap">
+  ${panel?navPanel():''}
+  <div class="${panel?'hide':''}">
+  <div class="qnum"><span class="eyebrow">Question ${cur.i+1} of ${n}</span></div>
+  <p class="stem">${esc(c.s)}</p>${c.k>1?`<span class="pick2">Choose ${c.k===2?'two':c.k}.</span>`:''}
+  <div class="opts" role="${c.k>1?'group':'radiogroup'}" aria-label="Answer options">${q.p.map((oi,j)=>`<button class="opt${a.includes(oi)?' sel':''}" data-o="${oi}" role="${c.k>1?'checkbox':'radio'}" aria-checked="${a.includes(oi)}"><span class="l">${LET[j]}</span><span>${esc(c.o[oi][0])}</span></button>`).join('')}</div>
+  <div class="nav"><button id="prev"${cur.i===0?' disabled':''}>← Previous</button>${cur.i<n-1?`<button class="pri" id="next">Next →</button>`:`<button class="pri" id="end">Review and submit</button>`}</div>
+  <p class="tiny mut" style="margin-top:14px">Keys: A–E to choose, ← → to move, F to flag.</p></div></div>`;
+ bind()}
+function navPanel(){const cur=M.cur,n=cur.qs.length,done=Object.keys(cur.ans).length,fl=Object.keys(cur.fl).length;
+ return `<div class="panel"><div class="row" style="justify-content:space-between"><h2>All questions</h2><button id="close">Back to question ${cur.i+1}</button></div>
+ <p class="mut" style="margin-top:6px">${done} answered · ${n-done} unanswered · ${fl} flagged. Unanswered questions count as wrong.</p>
+ <div class="grid">${cur.qs.map((q,i)=>`<button data-j="${i}" class="${cur.ans[i]&&cur.ans[i].length?'a':''}${cur.fl[i]?' f':''}${i===cur.i?' cur':''}" aria-label="Question ${i+1}${cur.ans[i]?', answered':''}${cur.fl[i]?', flagged':''}">${i+1}</button>`).join('')}</div>
+ <div class="legend"><span><i style="background:var(--indt);border-color:var(--ind)"></i>Answered</span><span><i></i>Not answered</span><span><i style="background:#d4a800;border-radius:50%"></i>Flagged</span></div>
+ <div class="row" style="margin-top:16px"><button class="pri" id="submit">Submit exam</button><span class="small mut" id="smsg"></span></div></div>`}
+function setAns(oi){const cur=M.cur,c=BY[cur.qs[cur.i].g];let a=(cur.ans[cur.i]||[]).slice();
+ if(c.k>1){if(a.includes(oi))a=a.filter(x=>x!==oi);else{a.push(oi);if(a.length>c.k)a.shift()}}else a=[oi];
+ if(a.length)cur.ans[cur.i]=a;else delete cur.ans[cur.i];save();draw()}
+function move(d){const cur=M.cur,j=cur.i+d;if(j<0||j>=cur.qs.length)return;cur.i=j;save();draw();scrollTo(0,0)}
+function bind(){const g=id=>document.getElementById(id),cur=M.cur;
+ app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>setAns(+b.dataset.o));
+ g('prev')&&(g('prev').onclick=()=>move(-1));g('next')&&(g('next').onclick=()=>move(1));
+ g('end')&&(g('end').onclick=()=>{panel=true;draw()});
+ g('flag').onclick=()=>{if(cur.fl[cur.i])delete cur.fl[cur.i];else cur.fl[cur.i]=1;save();draw()};
+ g('nav').onclick=()=>{panel=!panel;draw()};g('close')&&(g('close').onclick=()=>{panel=false;draw()});
+ app.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{cur.i=+b.dataset.j;panel=false;save();draw();scrollTo(0,0)});
+ const s=g('submit');if(s)s.onclick=()=>{const un=cur.qs.length-Object.keys(cur.ans).length;
+  if(!armSubmit){armSubmit=true;s.textContent='Press again to submit';g('smsg').textContent=un?`${un} unanswered will count as wrong.`:'You can still go back and change answers.';setTimeout(()=>{armSubmit=false;if(document.body.contains(s)){s.textContent='Submit exam';g('smsg').textContent=''}},6000);return}
+  armSubmit=false;grade(false)}}
+document.addEventListener('keydown',e=>{if(!M.cur||!tick||e.altKey||e.ctrlKey||e.metaKey)return;const k=e.key;
+ if(panel)return;const q=M.cur.qs[M.cur.i];
+ const L=k.length===1?'ABCDE'.indexOf(k.toUpperCase()):-1,N='12345'.indexOf(k);const j=L>=0?L:N;
+ if(j>=0&&j<q.p.length){e.preventDefault();setAns(q.p[j])}else if(k==='ArrowRight')move(1);else if(k==='ArrowLeft')move(-1);
+ else if(k==='f'||k==='F'){if(M.cur.fl[M.cur.i])delete M.cur.fl[M.cur.i];else M.cur.fl[M.cur.i]=1;save();draw()}});
+
+/* ---------- grading ---------- */
+function grade(timeUp){stopTick();const cur=M.cur;if(!cur)return home();
+ const res=cur.qs.map((q,i)=>[q.g,right(BY[q.g],q,cur.ans[i])?1:0,q.u,cur.ans[i]||[],cur.fl[i]?1:0,q.p]);
+ const sc=res.filter(r=>!r[2]),ok=sc.filter(r=>r[1]).length,s=scaled(ok,sc.length),at=Date.now();
+ const x={at,mode:cur.mode,title:cur.title,n:res.length,sc:sc.length,ok,scaled:s,pass:s>=PASS,secs:Math.min(cur.end,at)-cur.start>0?Math.round((Math.min(cur.end,at)-cur.start)/1000):0,timeUp:!!timeUp,res};
+ const day=h.today();res.forEach(r=>M.seen[r[0]]=day);
+ M.hist.push(x);if(M.hist.length>30)M.hist=M.hist.slice(-30);M.hist.forEach((y,i)=>{if(i<M.hist.length-10)y.res=y.res.map(r=>[r[0],r[1],r[2],[],r[4]])});M.cur=null;save();results(x,true)}
+
+/* ---------- results ---------- */
+function results(x,fresh){stopTick();let filter=x.res.some(r=>!r[1])?'miss':'all';
+ const per={};x.res.filter(r=>!r[2]).forEach(r=>{const d=BY[r[0]]?BY[r[0]].d:0;const p=per[d]||(per[d]={ok:0,n:0});p.n++;if(r[1])p.ok++});
+ const sv={};x.res.filter(r=>!r[2]).forEach(r=>{const c=BY[r[0]];if(!c)return;c.v.forEach(i=>{const p=sv[i]||(sv[i]={ok:0,n:0});p.n++;if(r[1])p.ok++})});
+ const weak=Object.entries(sv).filter(([,p])=>p.n>=2).map(([i,p])=>({n:B.svc[i],ok:p.ok,t:p.n,a:p.ok/p.n})).sort((a,b)=>a.a-b.a||b.t-a.t).slice(0,6);
+ const un=x.res.filter(r=>r[2]),missed=x.res.filter(r=>!r[1]);
+ function list(){const rs=x.res.map((r,i)=>[r,i]).filter(([r])=>filter==='all'||(filter==='miss'?!r[1]:r[4]));
+  return rs.length?rs.map(([r,i])=>{const c=BY[r[0]];if(!c)return '';const p=r[5]||c.o.map((_,j)=>j);
+   return `<div class="rv"><div class="meta"><b>Question ${i+1}</b><span class="dchip" style="--dc:var(--d${c.d})"><i></i>D${c.d} · ${esc(B.rooms[c.d][c.r]||'')}</span>${r[1]?'<span class="pill" style="color:var(--ok)">Correct</span>':'<span class="pill" style="color:var(--red)">'+((r[3]||[]).length?'Wrong':'Not answered')+'</span>'}${r[2]?'<span class="pill">Unscored</span>':''}${r[4]?'<span class="pill">Flagged</span>':''}<span class="tiny mut">${esc(c.f.join(', '))}</span></div>
+   <p class="stem" style="font-size:16px">${esc(c.s)}</p><div class="opts">${p.map((oi,j)=>{const o=c.o[oi],mine=(r[3]||[]).includes(oi);return `<div class="opt${o[1]?' ok':mine?' bad':''}"><span class="l">${LET[j]}</span><span>${esc(o[0])}${mine?' <b class="tiny">(your answer)</b>':''}${o[2]?`<span class="why">${esc(o[2])}</span>`:''}</span></div>`}).join('')}</div>
+   ${c.x?`<p class="expl"><b>Why:</b> ${esc(c.x)}</p>`:''}</div>`}).join(''):'<p class="mut" style="margin-top:12px">Nothing to show here.</p>'}
+ const pos=Math.max(0,Math.min(100,(x.scaled-100)/9));
+ app.innerHTML=`<div class="wrap"><p class="eyebrow">${esc(x.title)} · ${new Date(x.at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</p>
+ <div class="panel" style="margin-top:10px"><div class="score"><div><div class="big">${x.scaled}</div><div class="small mut">estimated scaled score</div></div>
+  <div><h2 class="${x.pass?'pass':'fail'}">${x.pass?'Pass':'Below the pass mark'}</h2><p style="margin-top:6px">${x.ok} of ${x.sc} scored questions right (${Math.round(100*x.ok/Math.max(1,x.sc))}%)${x.timeUp?' · time ran out':''} · ${fmt(x.secs)} used</p>
+  <div class="scale" aria-hidden="true"><span class="p"></span><span class="m" style="left:calc(${pos}% - 2px)"></span></div><div class="row tiny mut" style="justify-content:space-between;margin-top:4px"><span>100</span><span>750 to pass</span><span>1,000</span></div></div></div>
+  ${un.length?`<p class="small mut" style="margin-top:12px">${un.length} questions were unscored, as on the real exam. You got ${un.filter(r=>r[1]).length} of them right; they don't count toward the score.</p>`:''}</div>
+ <div class="two"><div class="panel"><h2>By domain</h2><table class="tbl" style="margin-top:8px"><tbody>${[1,2,3,4,5].filter(d=>per[d]).map(d=>{const p=per[d],a=p.ok/p.n;return `<tr><td><span class="dchip" style="--dc:var(--d${d})"><i></i>D${d}</span> ${esc(DN[d-1])}</td><td class="num" style="white-space:nowrap">${p.ok} / ${p.n}</td><td style="width:30%"><div class="bar"><span style="width:${(a*100).toFixed(0)}%;background:${a<0.72?'var(--red)':'var(--ok)'}"></span></div></td></tr>`}).join('')}</tbody></table></div>
+  <div class="panel"><h2>Weakest services</h2>${weak.length?`<table class="tbl" style="margin-top:8px"><tbody>${weak.map(w=>`<tr><td>${esc(w.n)}</td><td class="num">${w.ok} / ${w.t}</td><td style="width:30%"><div class="bar"><span style="width:${(w.a*100).toFixed(0)}%;background:${w.a<0.72?'var(--red)':'var(--ok)'}"></span></div></td></tr>`).join('')}</tbody></table>`:'<p class="mut" style="margin-top:8px">Not enough questions per service in this attempt.</p>'}</div></div>
+ <div class="panel" style="margin-top:16px"><div class="row" style="justify-content:space-between"><h2>Answers</h2>
+  ${missed.length?`<button class="pri" id="addrev"${x.added?' disabled':''}>${x.added?'Added to your review queue':`Add ${missed.length} missed to review`}</button>`:''}</div>
+  <p class="small mut" id="addmsg" style="margin-top:6px">${missed.length?'Adding puts each missed question back in box 1 of its palace, due today, so it shows up in the review queue.':''}</p>
+  <div class="row tabs" role="group" aria-label="Show" style="margin-top:10px"><button data-t="miss" aria-pressed="${filter==='miss'}">Missed (${missed.length})</button><button data-t="flag" aria-pressed="${filter==='flag'}">Flagged (${x.res.filter(r=>r[4]).length})</button><button data-t="all" aria-pressed="${filter==='all'}">All (${x.res.length})</button></div>
+  <div id="rlist">${list()}</div></div>
+ <div class="row" style="margin-top:18px"><button id="home">← Mock exams</button></div></div>`;
+ app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{filter=b.dataset.t;app.querySelectorAll('[data-t]').forEach(z=>z.setAttribute('aria-pressed',z===b));document.getElementById('rlist').innerHTML=list()});
+ document.getElementById('home').onclick=home;
+ const ad=document.getElementById('addrev');if(ad)ad.onclick=()=>{const day=h.today();let n=0,skip=0;const byD={};missed.forEach(r=>{const c=BY[r[0]];if(c)(byD[c.d]=byD[c.d]||[]).push(c)});
+  for(const d in byD){const okd=h.apply(+d,st=>{byD[d].forEach(c=>{const o=st.cards[c.id]||{seen:0,right:0,wrong:0};st.cards[c.id]=Object.assign({},o,{box:1,due:o.due&&o.due<day?o.due:day,last:o.last||day});n++})});if(!okd)skip+=byD[d].length}
+  x.added=true;save();ad.disabled=true;ad.textContent='Added to your review queue';document.getElementById('addmsg').textContent=`${n} question${n===1?'':'s'} added${skip?`. ${skip} were skipped: open that domain's palace once first so it can carry over older progress`:''}.`};
+ scrollTo(0,0)}
+
+home();
+window.MOCK={get M(){return M},build,grade,home};
+}
+</script>
+</body>
+</html>

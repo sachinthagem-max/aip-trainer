@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIP-C01 practice</title>
+<meta name="claude:search" content="A study site for the AWS Certified Generative AI Developer Professional exam that gathers memory palaces, 80/20 cram guides, cue sheets and quizzes for all five domains. It tracks active practice time each day, a daily streak and per-domain readiness. It looks like an architect's floor plan of the exam, with rooms sized by domain weight, plus a practice calendar and a library of guides.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm study desk that keeps score quietly; numbers you earned, never cheerleading
+   IDEA: the exam as an architect's building plan: five rooms sized by exam weight, filled as cards are mastered
+   PICTURE: the five-room plan with fill levels, beside today's ring and streak
+   COLOUR and TYPE: white paper, ink #0d0f1a, indigo #3a1fd1 like the palaces, red pen #e0261b, highlighter yellow #ffe14d; Space Grotesk + Inter
+   LAYOUT: top bar; today + plan first; calendar and today's log; library by domain; archive; backup. Guides open full-screen under a slim bar */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1117);--bg2:light-dark(#f4f4f8,#171a24);--bg3:light-dark(#ebebf3,#1f2330);--ink:light-dark(#0d0f1a,#eceef6);--mut:light-dark(#4f5468,#a6abbf);
+--line:light-dark(#d9dae4,#2d3142);--ind:light-dark(#3a1fd1,#9d8cff);--indf:light-dark(#3a1fd1,#5a43f0);--indt:light-dark(#e9e5ff,#262046);
+--red:light-dark(#e0261b,#ff6a5f);--hl:light-dark(#ffe14d,#6b5b00);--ok:light-dark(#0b7a4b,#53d49c);--focus:light-dark(#3a1fd1,#c2b8ff);
+--c0:light-dark(#ebebf2,#1d2030);--c1:light-dark(#cfc7ff,#322a66);--c2:light-dark(#9c8cf5,#4b3ba6);--c3:light-dark(#6a52e8,#7663e6);--c4:light-dark(#3a1fd1,#a898ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Space Grotesk",Inter,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px);font-weight:700}h2{font-size:clamp(22px,2.6vw,28px);font-weight:700}h3{font-size:18px;font-weight:600}
+p{margin:0}a{color:var(--ind)}
+button,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:8px 14px;font-weight:600}
+button:hover{border-color:var(--ind)}
+button.pri{background:var(--indf);border-color:var(--indf);color:#fff}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.mut{color:var(--mut)}.small{font-size:14px}.tiny{font-size:13px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.band{padding:clamp(22px,3.4vw,44px) 0}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:58px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:"Space Grotesk";font-weight:700;font-size:18px;margin-right:auto}
+.brand svg{width:28px;height:28px}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mut)}.dot.ok{background:var(--ok)}.dot.busy{background:var(--hl)}.dot.bad{background:var(--red)}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(18px,3vw,40px);align-items:stretch}
+.panel{border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.2vw,26px);background:var(--bg)}
+.today{display:flex;flex-direction:column;gap:16px}
+.ringrow{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.ring{width:132px;height:132px;flex:none;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .v{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .v b{font:700 34px/1 "Space Grotesk"}.ring .v span{font-size:13px;color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex:1}
+.stat{background:var(--bg2);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font:700 26px/1.1 "Space Grotesk"}.stat span{font-size:13px;color:var(--mut)}
+.stat.fire b{color:var(--red)}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.note{font-size:14px;color:var(--mut)}
+/* plan */
+.plan{display:flex;flex-direction:column;gap:12px}
+.planhd>div:first-child{flex:1 1 260px}.planhd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.big{font:700 clamp(40px,6vw,58px)/1 "Space Grotesk";color:var(--ind)}
+.rooms{display:flex;gap:0;height:clamp(200px,26vw,260px);border:3px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--bg)}
+.room{position:relative;border-right:3px solid var(--ink);display:flex;flex-direction:column;justify-content:space-between;padding:10px;text-align:left;border-radius:0;border-top:0;border-bottom:0;border-left:0;background:transparent;min-height:0;cursor:pointer;overflow:hidden}
+.room:last-child{border-right:0}
+.room .lv{position:absolute;left:0;right:0;bottom:0;transition:height .9s cubic-bezier(.2,.7,.2,1)}
+.room .seen{background:var(--indt)}.room .mast{background:repeating-linear-gradient(135deg,var(--c3) 0 6px,var(--c2) 6px 12px);opacity:.9}
+.room .door{position:absolute;bottom:-3px;left:18%;width:28px;height:6px;background:var(--bg)}
+.room .t{position:relative;font:700 15px/1.1 "Space Grotesk"}.room .w{position:relative;font-size:12px;color:var(--mut)}
+.room .pc{position:relative;font:700 20px/1 "Space Grotesk";background:var(--bg);align-self:flex-start;padding:2px 6px;border-radius:6px}
+.room .due{position:relative;font-size:12px;background:var(--hl);color:#0d0f1a;border-radius:6px;padding:1px 6px;align-self:flex-start;margin-top:4px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+/* calendar + log */
+.two{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(18px,3vw,40px);align-items:start}
+.cal{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:4px;overflow-x:auto;padding-bottom:4px}
+.cal i{width:16px;height:16px;border-radius:4px;background:var(--c0);display:block}
+.cal i.l1{background:var(--c1)}.cal i.l2{background:var(--c2)}.cal i.l3{background:var(--c3)}.cal i.l4{background:var(--c4)}
+.cal i.today{outline:2px solid var(--red);outline-offset:1px}.cal i.fut{background:transparent}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.log li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:8px 0}
+.log li b{font-weight:600}.log .r{white-space:nowrap;color:var(--mut);font-size:14px}
+.empty{color:var(--mut);font-size:15px;padding:10px 0}
+/* library */
+.dom{border-top:1px solid var(--line);padding:22px 0}
+.domhd{display:flex;gap:12px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+.domhd .bar{flex:1 1 180px;max-width:280px;height:8px;border-radius:99px;background:var(--bg3);overflow:hidden}
+.domhd .bar span{display:block;height:100%;background:var(--indf)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.g{display:flex;flex-direction:column;gap:8px;text-align:left;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);font-weight:400;min-height:0}
+.g:hover{border-color:var(--ind);box-shadow:0 2px 0 var(--ind)}
+.g .k{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+.g .k svg{width:22px;height:22px;flex:none;color:var(--ind)}
+.g h3{font-size:17px}
+.g .meta{font-size:13px;color:var(--mut);margin-top:auto}
+.g .prog{font-size:14px;font-weight:600}
+.filebtn{display:inline-flex;align-items:center;min-height:44px;border-radius:10px;border:1px solid var(--line);padding:8px 14px;font-weight:600;cursor:pointer}.filebtn:hover{border-color:var(--ind)}.filebtn:focus-within{outline:3px solid var(--focus);outline-offset:2px}.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
+.tools .g{border-color:color-mix(in srgb,var(--ind) 40%,var(--line))}.tools .g h3{font-size:19px}
+.acc{display:grid;grid-template-columns:minmax(0,1fr) 92px 56px;gap:6px 12px;align-items:center;margin-top:12px;font-size:15px}
+.acc .b{height:10px;border-radius:99px;background:var(--bg3);overflow:hidden}.acc .b span{display:block;height:100%;border-radius:99px}
+.acc .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}.acc .n{grid-column:1/-1;margin:-4px 0 4px;font-size:12px;color:var(--mut)}
+details.arch{margin-top:14px}details.arch summary{cursor:pointer;color:var(--mut);font-size:14px;min-height:32px}
+.arch .grid{margin-top:10px}
+textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);padding:10px;font-size:13px}
+select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:6px 10px;font-size:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px;padding:22px 0 40px}
+/* reader */
+.reader{display:none}
+body.reading{overflow:hidden}
+body.reading .home{display:none}
+body.reading .reader{display:flex;flex-direction:column;position:fixed;inset:0;z-index:10;background:var(--bg)}
+.rbar{display:flex;align-items:center;gap:10px;padding:6px max(2vw,10px);border-bottom:1px solid var(--line);min-height:56px;flex-wrap:wrap}
+.rbar .ttl{font:600 16px/1.2 "Space Grotesk";margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+.rbar .ttl small{display:block;font:500 12px Inter;color:var(--mut)}
+.rbar button{min-height:40px;padding:6px 12px}
+.mini{display:flex;align-items:center;gap:8px;font-size:13px;white-space:nowrap}
+.mini .track{width:70px;height:6px;border-radius:9px;background:var(--bg3);overflow:hidden}.mini .track span{display:block;height:100%;background:var(--indf)}
+.idle{color:var(--mut)}.idle.on{color:var(--red)}
+.banner{display:none;background:var(--hl);color:#0d0f1a;padding:8px 14px;font-size:14px;align-items:center;gap:10px;flex-wrap:wrap}.banner.on{display:flex}
+.banner button{min-height:34px;padding:4px 10px;background:#fff;color:#0d0f1a}
+iframe{flex:1;border:0;width:100%;background:var(--bg)}
+@media(max-width:900px){.hero,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.room{padding:6px}.room .t{font-size:13px}.room .w{display:none}.room .pc{font-size:15px}.ring{width:112px;height:112px}.rbar .ttl{max-width:60vw}.mini .track{display:none}.hidem{display:none}}
+@media(prefers-reduced-motion:reduce){.room .lv{transition:none}}
+@media print{.top,.reader{display:none}}
+</style>
+</head>
+<body>
+<div class="home">
+ <header class="top"><div class="wrap">
+  <div class="brand"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="5" width="22" height="18" rx="2"/><path d="M12 5v18M3 13h9M17 5v8h8"/></svg>AIP-C01 practice</div>
+  <span class="pill" id="sync" role="status"><span class="dot"></span><span>Saved in this browser</span></span>
+ </div></header>
+
+ <main>
+ <section class="band"><div class="wrap hero">
+  <div class="panel today">
+   <div><h1 id="greet">Practise today</h1><p class="note" id="sub" style="margin-top:6px">Every guide you open here counts toward today.</p></div>
+   <div class="ringrow">
+    <div class="ring" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="var(--bg3)" stroke-width="12" fill="none"/><circle id="arc" cx="60" cy="60" r="52" stroke="var(--indf)" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="0 400"/></svg><div class="v"><b id="tmin">0</b><span id="tgoal">of 20 min</span></div></div>
+    <div class="stats">
+     <div class="stat fire"><b id="streak">0</b><span id="streakl">day streak</span></div>
+     <div class="stat"><b id="best">0</b><span>best streak</span></div>
+     <div class="stat"><b id="trev">0</b><span>cards today</span></div>
+     <div class="stat"><b id="tdays">0</b><span>days practised</span></div>
+    </div>
+   </div>
+   <p class="note" id="streaknote"></p>
+   <div class="cta" id="cta"></div>
+  </div>
+  <div class="panel plan">
+   <div class="planhd"><div><h2>The exam, room by room</h2><p class="note">Room width is the domain's share of the exam. The fill rises as you master palace cards.</p></div><div style="text-align:right"><div class="big" id="ready">0%</div><div class="tiny mut">weighted readiness</div></div></div>
+   <div class="rooms" id="rooms"></div>
+   <div class="legend"><span><i class="sw" style="background:var(--c3)"></i>Mastered (box 4–5)</span><span><i class="sw" style="background:var(--indt)"></i>Seen</span><span><i class="sw" style="background:var(--hl)"></i>Cards due</span></div>
+  </div>
+ </div></section>
+
+ <section class="band" style="padding-top:0" id="toolsband"><div class="wrap">
+  <h2>Exam tools</h2><p class="note" style="margin-top:6px">Mixed questions from every domain at exam pace, one review queue for all five palaces, and a map of the official skills.</p>
+  <div class="grid tools" id="tools" style="margin-top:12px"></div>
+ </div></section>
+
+ <section class="band" style="padding-top:0"><div class="wrap two">
+  <div class="panel"><div class="planhd" style="margin-bottom:2px"><h2>Accuracy by domain</h2><span class="tiny mut">palace answers + mock exams</span></div><div id="wdom"><p class="mut small" style="margin-top:10px">Loading…</p></div></div>
+  <div class="panel"><div class="planhd" style="margin-bottom:2px"><h2>Weak spots</h2><span class="tiny mut">by service</span></div><div id="wsvc"><p class="mut small" style="margin-top:10px">Loading…</p></div></div>
+ </div></section>
+
+ <section class="band" style="padding-top:0"><div class="wrap two">
+  <div class="panel"><div class="planhd" style="margin-bottom:12px"><h2>Practice calendar</h2><span class="tiny mut" id="calsum"></span></div><div class="cal" id="cal" role="img" aria-label="Minutes practised per day over the last 20 weeks"></div>
+   <div class="legend" style="margin-top:10px"><span>Less</span><i class="sw" style="background:var(--c0)"></i><i class="sw" style="background:var(--c1)"></i><i class="sw" style="background:var(--c2)"></i><i class="sw" style="background:var(--c3)"></i><i class="sw" style="background:var(--c4)"></i><span>More</span><span><i class="sw" style="outline:2px solid var(--red)"></i>Today</span></div></div>
+  <div class="panel"><div class="planhd" style="margin-bottom:6px"><h2>Today's practice</h2><span class="tiny mut" id="logsum"></span></div><ul class="log" id="log"></ul></div>
+ </div></section>
+
+ <section class="band" style="padding-top:0" id="library"><div class="wrap">
+  <h2>Library</h2><p class="note" style="margin-top:6px">Open any guide. Your answers, marks and scores save as you go, and active time counts toward today.</p>
+  <div id="lib" style="margin-top:8px"></div>
+ </div></section>
+
+ <section class="band" style="padding-top:0"><div class="wrap two">
+  <div class="panel">
+   <h2>Settings</h2>
+   <div class="row" style="margin-top:14px"><label for="goal">Daily goal</label><select id="goal"><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">60 minutes</option><option value="90">90 minutes</option></select></div>
+   <p class="note" style="margin-top:12px">A day counts toward your streak once you practise 5 active minutes or review at least one palace card. Time stops counting after 90 seconds without a click, key press or scroll.</p>
+   <p class="note" style="margin-top:8px" id="syncnote">Progress is saved in this browser.</p>
+  </div>
+  <div class="panel">
+   <h2>Backup</h2>
+   <p class="note" style="margin-top:8px">Copy everything (streak, calendar and every guide's progress) as text, or paste a backup to restore it.</p>
+   <div class="row" style="margin-top:12px"><button id="bcopy">Copy backup</button><button id="bload">Restore from text</button><button id="bsave">Download backup file</button><label class="filebtn"><input type="file" id="bfile" accept=".json,application/json,text/plain">Load backup file</label><span class="tiny mut" id="bmsg" role="status"></span></div>
+   <textarea id="btext" aria-label="Backup text" style="margin-top:10px" placeholder="Paste a backup here, then press Restore from text."></textarea>
+  </div>
+ </div></section>
+ </main>
+ <footer><div class="wrap">Built from six AIP-C01 practice files. Domain weights from the AWS exam guide: D1 31%, D2 26%, D3 20%, D4 12%, D5 11%.</div></footer>
+</div>
+
+<div class="reader" id="reader">
+ <div class="rbar">
+  <button id="back" aria-label="Back to the dashboard">← Dashboard</button>
+  <div class="ttl" id="rttl"></div>
+  <div class="mini"><span class="hidem" id="rmin">0 / 20 min</span><span class="track"><span id="rtrack" style="width:0"></span></span></div>
+  <span class="pill"><span id="rstreak">0</span>&nbsp;day streak</span>
+  <span class="idle tiny" id="ridle" aria-live="polite"></span>
+ </div>
+ <div class="banner" id="banner"><span>Newer progress for this guide arrived from another device.</span><button id="reload">Reload guide</button></div>
+</div>
+
+<script>
+{
+const C={"cat": [{"id": "d1-palace", "d": 1, "kind": "palace", "title": "Memory palace", "key": "aip-d1-palace-v1", "cur": true, "blurb": "121 cards in 12 rooms, with spaced review, room primers and lessons.", "size": 1029686}, {"id": "d1-cram", "d": 1, "kind": "cram", "title": "80/20 cram guide", "key": "aip-d1-8020-v1", "cur": true, "blurb": "The ideas that decide most questions, tie-breakers, traps and a 20-question test.", "size": 311853}, {"id": "d1-recall", "d": 1, "kind": "recall", "title": "Quick recall drills", "key": "aip-d1-recall-v1", "cur": true, "blurb": "Fast pick and reject rounds that keep your best score.", "size": 122728}, {"id": "d2-palace", "d": 2, "kind": "palace", "title": "Memory palace", "key": "aip-d2-palace-v1", "cur": true, "blurb": "112 cards in 12 rooms, with spaced review, room primers and why ladders.", "size": 713065}, {"id": "d2-cram", "d": 2, "kind": "cram", "title": "80/20 cram guide", "key": "aip-d2-8020-v1", "cur": true, "blurb": "17 ideas cover 81% of the questions, plus tie-breakers, traps and a test.", "size": 268974}, {"id": "d2-cue", "d": 2, "kind": "cue", "title": "Cue sheet", "key": null, "cur": true, "blurb": "See these words, pick this answer, reject that one. Searchable.", "size": 43208}, {"id": "d3-palace", "d": 3, "kind": "palace", "title": "Memory palace", "key": "aip-d3-palace-v2", "cur": true, "blurb": "70 cards in 10 rooms, with spaced review, primers and lane mechanisms.", "size": 471978}, {"id": "d3-cram", "d": 3, "kind": "cram", "title": "80/20 cram guide", "key": "aip-d3-8020-v1", "cur": true, "blurb": "15 ideas cover 81% of the questions, plus tie-breakers, traps and a test.", "size": 246338}, {"id": "d3-cue", "d": 3, "kind": "cue", "title": "Cue sheet", "key": null, "cur": true, "blurb": "See these words, pick this answer, reject that one. Searchable.", "size": 48969}, {"id": "d3-crash", "d": 3, "kind": "study", "title": "Crash guide", "key": null, "cur": true, "blurb": "The whole domain on one long page.", "size": 90152}, {"id": "d4-palace", "d": 4, "kind": "palace", "title": "Memory palace", "key": "aip-d4-palace-v2", "cur": true, "blurb": "45 cards in 12 rooms, with spaced review, primers and 30 contrast pairs.", "size": 313590}, {"id": "d4-cram", "d": 4, "kind": "cram", "title": "80/20 cram guide", "key": "aip-d4-8020-v1", "cur": true, "blurb": "9 ideas cover 81% of the questions, plus tie-breakers, traps and a test.", "size": 157132}, {"id": "d4-cue", "d": 4, "kind": "cue", "title": "Cue sheet", "key": null, "cur": true, "blurb": "Every question as a cue row: words to spot, answer, trap.", "size": 52268}, {"id": "d5-palace", "d": 5, "kind": "palace", "title": "Memory palace", "key": "aip-d5-palace-v1", "cur": true, "blurb": "48 cards in 13 rooms, with spaced review, primers and lane mechanisms.", "size": 239167}, {"id": "d5-cram", "d": 5, "kind": "cram", "title": "80/20 cram guide", "key": "aip-d5-8020-v1", "cur": true, "blurb": "9 ideas cover 81% of the questions, plus tie-breakers, traps and a test.", "size": 124174}, {"id": "d5-cue", "d": 5, "kind": "cue", "title": "Cue sheet", "key": null, "cur": true, "blurb": "Every question as a cue row: words to spot, answer, trap.", "size": 44729}, {"id": "d5-study", "d": 5, "kind": "study", "title": "Study guide and quiz", "key": null, "cur": true, "blurb": "All 48 questions as a quiz, keywords, traps and flashcards.", "size": 141543}, {"id": "d1-palace-orig", "d": 1, "kind": "palace", "title": "Original memory palace", "key": "aip-d1-palace-orig", "cur": false, "blurb": "The first version, kept as it was.", "size": 990982}, {"id": "d2-palace-orig", "d": 2, "kind": "palace", "title": "Original memory palace", "key": "aip-d2-palace-orig", "cur": false, "blurb": "The first version, kept as it was.", "size": 636808}, {"id": "d3-palace-orig", "d": 3, "kind": "palace", "title": "Original memory palace", "key": "aip-d3-palace-orig", "cur": false, "blurb": "The first version, kept as it was.", "size": 427469}, {"id": "d4-palace-orig", "d": 4, "kind": "palace", "title": "Original memory palace", "key": "aip-d4-palace-orig", "cur": false, "blurb": "The first version, kept as it was.", "size": 274095}, {"id": "d4-8020-orig", "d": 4, "kind": "cram", "title": "Original 80/20 guide", "key": "aip-d4-80-20", "cur": false, "blurb": "The first 80/20 guide, in its own style.", "size": 67595}, {"id": "d5-8020-orig", "d": 5, "kind": "cram", "title": "Original 80/20 guide", "key": null, "cur": false, "blurb": "The 13-rule guide, in its own style.", "size": 38196}, {"id": "mock", "d": 0, "kind": "mock", "title": "Mock exam", "key": "aip-mock-v1", "cur": true, "blurb": "75 questions in 180 minutes with a scaled score, or 20-question drills by domain or weak spot.", "size": 27271}, {"id": "review", "d": 0, "kind": "review", "title": "Review queue", "key": "aip-review-v1", "cur": true, "blurb": "Every due palace card in one queue, plus new cards each day.", "size": 17141, "keys": ["aip-review-v1", "aip-d1-palace-v1", "aip-d2-palace-v1", "aip-d3-palace-v2", "aip-d4-palace-v2", "aip-d5-palace-v1"]}, {"id": "coverage", "d": 0, "kind": "map", "title": "Coverage map", "key": null, "cur": true, "blurb": "All 98 official skills, checked against your questions, with notes on the thin ones.", "size": 37210}], "cards": {"1": 121, "2": 112, "3": 70, "4": 45, "5": 48}, "cov": [91, 98]};
+const CAT=C.cat,BY={};CAT.forEach(g=>BY[g.id]=g);
+const DOM=[{n:1,name:'Foundation model integration, data management and compliance',short:'FM & data',w:31},{n:2,name:'Implementation and integration',short:'Build',w:26},{n:3,name:'AI safety, security and governance',short:'Safety',w:20},{n:4,name:'Operational efficiency and optimization',short:'Ops',w:12},{n:5,name:'Testing, validation and troubleshooting',short:'Testing',w:11}];
+const KIND={palace:'Memory palace',cram:'80/20 cram',cue:'Cue sheet',recall:'Quick recall',study:'Study guide',mock:'Timed exam',review:'Spaced repetition',map:'Official exam guide'};
+const ICON={mock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>',review:'<rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/>',map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',palace:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-6h6v6"/>',cram:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',cue:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',recall:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',study:'<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-4a2 2 0 0 0-2 2"/><path d="M20 4v14h-6"/>'};
+const $=s=>document.querySelector(s);
+const where=g=>g.d?`Domain ${g.d} · ${DOM[g.d-1].name}`:'Exam tools';
+const short=g=>g.d?`Domain ${g.d} ${g.title.toLowerCase()}`:g.title.toLowerCase();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);return true}catch(e){return false}},keys(){try{return Object.keys(localStorage)}catch(e){return[]}}};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today=()=>iso(new Date());
+const shift=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return iso(new Date(y,m-1,d+n))};
+const HK='aip-hub-v1',TK='aip-hub-ts',STREAK_SEC=300,STREAK_REV=1,IDLE=90000;
+const blank=()=>({v:1,goal:20,goalT:0,days:{},opened:{},last:null});
+function loadHub(){try{const o=JSON.parse(LS.get(HK)||'null');if(o&&o.v===1&&o.days&&typeof o.days==='object')return Object.assign(blank(),o)}catch(e){}return blank()}
+let H=loadHub(),TS={};try{TS=JSON.parse(LS.get(TK)||'{}')||{}}catch(e){TS={}}
+let dirty=false;
+const saveHub=()=>{LS.set(HK,JSON.stringify(H));dirty=true};
+const saveTs=()=>LS.set(TK,JSON.stringify(TS));
+const isTracked=k=>/^aip-/.test(k)&&k!==HK&&k!==TK;
+
+/* ---------- activity ---------- */
+let cur=null,lastPing=0;const lastAct={};
+function add(id,sec,act){const d=today(),x=H.days[d]||(H.days[d]={p:{}}),p=x.p[id]||(x.p[id]=[0,0]);p[0]+=sec;p[1]+=act}
+const ping=()=>{lastPing=Date.now()};
+function saved(k,v){if(!isTracked(k))return;TS[k]=Date.now();saveTs();queue(k);ping();
+ if(cur){const t=Date.now();if(!lastAct[k]||t-lastAct[k]>1500){add(cur,0,1);saveHub()}lastAct[k]=t}}
+window.__aipHub=Object.freeze({saved,ping,home:()=>go('')});
+['pointerdown','keydown','wheel','touchstart'].forEach(t=>addEventListener(t,ping,{passive:true}));
+let ticks=0;
+setInterval(()=>{if(!cur||document.hidden)return;const idle=Date.now()-lastPing>IDLE;$('#ridle').textContent=idle?'Paused: no activity':'';$('#ridle').classList.toggle('on',idle);
+ if(idle)return;add(cur,1,0);ticks++;if(ticks%5===0){renderBar()}if(ticks%10===0)saveHub();if(ticks%30===0)queue('__hub')},1000);
+
+/* ---------- stats ---------- */
+function palaceState(n){const g=BY['d'+n+'-palace'];try{const o=JSON.parse(LS.get(g.key)||'null');return o&&typeof o==='object'?o:null}catch(e){return null}}
+function revOn(d,states){let r=0;states.forEach(s=>{if(s&&s.days&&typeof s.days[d]==='number')r+=s.days[d]});return r}
+function dayStat(d,states){const x=H.days[d];let sec=0,act=0;if(x&&x.p)for(const id in x.p){sec+=x.p[id][0]||0;act+=x.p[id][1]||0}return {sec,act,rev:revOn(d,states)}}
+const met=s=>s.sec>=STREAK_SEC||s.rev>=STREAK_REV;
+function streakInfo(states){const t=today();const allDays=new Set(Object.keys(H.days));states.forEach(s=>s&&s.days&&Object.keys(s.days).forEach(d=>allDays.add(d)));
+ const isMet=d=>met(dayStat(d,states));let d=t,n=0;const todayMet=isMet(t);if(!todayMet)d=shift(t,-1);while(isMet(d)){n++;d=shift(d,-1)}
+ const sorted=[...allDays].filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)&&isMet(d)).sort();let best=0,run=0,prev=null;sorted.forEach(x=>{run=prev&&shift(prev,1)===x?run+1:1;best=Math.max(best,run);prev=x});
+ return {n,todayMet,best:Math.max(best,n),days:sorted.length}}
+function readiness(n,st){const total=C.cards[n],cards=st&&st.cards&&typeof st.cards==='object'?Object.values(st.cards):[],t=today();
+ const seen=cards.length,mast=cards.filter(c=>(c.box||0)>=4).length,due=cards.filter(c=>c.due&&c.due<=t).length;return {total,seen:Math.min(seen,total),mast:Math.min(mast,total),due}}
+const fmtMin=s=>{const m=Math.floor(s/60);return m<60?`${m} min`:`${Math.floor(m/60)} h ${m%60} min`};
+function totals(id){let s=0;for(const d in H.days){const p=H.days[d].p&&H.days[d].p[id];if(p)s+=p[0]}return s}
+function ago(t){if(!t)return 'Not opened yet';const d=Math.round((Date.now()-t)/86400000);return d<=0?'Opened today':d===1?'Opened yesterday':`Opened ${d} days ago`}
+function guideProg(g){if(g.kind==='map')return C.cov?`${C.cov[0]} of ${C.cov[1]} official skills covered`:'';if(g.kind==='review'){const n=[1,2,3,4,5].reduce((a,n)=>a+readiness(n,palaceState(n)).due,0);return n?`${n} card${n===1?'':'s'} due now`:'Nothing due now'}
+ if(!g.key)return '';let o=null;try{o=JSON.parse(LS.get(g.key)||'null')}catch(e){}if(!o)return '';
+ if(g.kind==='mock'){const L=Array.isArray(o.hist)?o.hist:[];if(o.cur)return 'Attempt in progress';if(!L.length)return '';const F=L.filter(x=>x.mode==='full');return `Last ${L[L.length-1].scaled}${F.length?` · best full mock ${Math.max(...F.map(x=>x.scaled))}`:''} · ${L.length} taken`}
+ if(g.kind==='palace'&&g.cur){const r=readiness(g.d,o);return `${r.mast} of ${r.total} mastered · ${r.due} due`}
+ if(g.kind==='cram'&&Array.isArray(o.shaky))return `Best test ${o.best??'—'} · ${o.shaky.length} marked shaky`;
+ if(g.kind==='recall')return `Best: pick ${o.pick??'—'} · reject ${o.reject??'—'}`;
+ if(g.kind==='palace'&&o.cards)return `${Object.keys(o.cards).length} cards started`;return ''}
+
+/* ---------- render ---------- */
+function render(){const states=[1,2,3,4,5].map(palaceState),t=today(),ts=dayStat(t,states),si=streakInfo(states);
+ const min=Math.floor(ts.sec/60),goal=H.goal||20,frac=Math.min(1,ts.sec/(goal*60));
+ $('#tmin').textContent=min;$('#tgoal').textContent=`of ${goal} min`;$('#arc').setAttribute('stroke-dasharray',`${(frac*326.7).toFixed(1)} 400`);
+ $('#streak').textContent=si.n;$('#streakl').textContent=si.n===1?'day streak':'day streak';$('#best').textContent=si.best;$('#trev').textContent=ts.rev;$('#tdays').textContent=si.days;
+ const h=new Date().getHours();$('#greet').textContent=frac>=1?'Goal reached today':h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+ $('#sub').textContent=frac>=1?`You practised ${fmtMin(ts.sec)} today. Anything more is a bonus.`:`${Math.max(0,goal-min)} more minutes reach today's goal.`;
+ $('#streaknote').textContent=si.todayMet?`Today counts toward your streak.`:si.n?`Practise 5 minutes or review a palace card today to keep your ${si.n}-day streak.`:`Practise 5 minutes or review a palace card to start a streak.`;
+ /* call to action */
+ const due=[1,2,3,4,5].map(n=>({n,r:readiness(n,states[n-1])})).filter(x=>x.r.due>0).sort((a,b)=>b.r.due-a.r.due);
+ let cta='';const last=H.last&&BY[H.last.id];if(last)cta+=`<button class="pri" data-open="${esc(last.id)}">Continue: ${esc(short(last))}</button>`;
+ const dueAll=due.reduce((a,x)=>a+x.r.due,0);if(dueAll)cta+=`<button data-open="review"${last?'':' class="pri"'}>Review ${dueAll} due card${dueAll===1?'':'s'}</button>`;
+ if(!last&&!due.length)cta+=`<button class="pri" data-open="d1-palace">Start with the Domain 1 palace</button><button data-open="d1-cram">Or the Domain 1 cram guide</button>`;
+ if(last&&!H.opened.mock)cta+=`<button data-open="mock">Take a mock exam</button>`;$('#cta').innerHTML=cta;
+ $('#tools').innerHTML=CAT.filter(g=>!g.d).map(card).join('');renderWeak();
+ /* plan */
+ let ready=0;$('#rooms').innerHTML=DOM.map((D,i)=>{const r=readiness(D.n,states[i]),m=r.total?r.mast/r.total:0,s=r.total?r.seen/r.total:0;ready+=D.w*m;
+  return `<button class="room" style="flex:${D.w} 1 0" data-dom="${D.n}" aria-label="Domain ${D.n}, ${D.w}% of the exam, ${Math.round(m*100)}% mastered, ${r.due} cards due"><span class="lv seen" style="height:${(s*100).toFixed(1)}%"></span><span class="lv mast" style="height:${(m*100).toFixed(1)}%"></span>
+  <span><span class="t" style="display:block">D${D.n}<span class="hidem"> ${esc(D.short)}</span></span><span class="w" style="display:block">${D.w}% of exam</span></span><span style="display:flex;flex-direction:column"><span class="pc">${Math.round(m*100)}%</span>${r.due?`<span class="due">${r.due} due</span>`:''}</span></button>`}).join('');
+ $('#ready').textContent=Math.round(ready)+'%';
+ /* calendar: 20 weeks ending this week, Monday first */
+ const now=new Date(),dow=(now.getDay()+6)%7,start=shift(t,-(19*7+dow));let cells='',d=start,act=0,sum=0;
+ for(let i=0;i<140;i++){const fut=d>t,s=fut?{sec:0,rev:0}:dayStat(d,states),m=s.sec/60;if(!fut&&met(s)){act++}sum+=s.sec;
+  const lv=fut?'fut':m<=0&&!s.rev?'':m<5?'l1':m<15?'l2':m<30?'l3':'l4';cells+=`<i class="${lv}${d===t?' today':''}" title="${d}: ${Math.round(m)} min${s.rev?`, ${s.rev} cards`:''}"></i>`;d=shift(d,1)}
+ $('#cal').innerHTML=cells;$('#calsum').textContent=`${act} streak days · ${fmtMin(sum)} in 20 weeks`;
+ /* today's log */
+ const tp=(H.days[t]&&H.days[t].p)||{};const ids=Object.keys(tp).filter(id=>BY[id]&&(tp[id][0]>=30||tp[id][1]>0)).sort((a,b)=>tp[b][0]-tp[a][0]||tp[b][1]-tp[a][1]);
+ $('#log').innerHTML=ids.length?ids.map(id=>{const g=BY[id];return `<li><span><b>${g.d?`Domain ${g.d} · `:''}${esc(g.title)}</b></span><span class="r">${tp[id][0]<60?'<1 min':fmtMin(tp[id][0])}${tp[id][1]?` · ${tp[id][1]} saved step${tp[id][1]===1?'':'s'}`:''}</span></li>`}).join(''):`<li class="empty">Nothing yet today. Open a guide below; time counts while you click, type or scroll.</li>`;
+ $('#logsum').textContent=ts.rev?`${ts.rev} palace cards reviewed`:'';
+ /* library */
+ $('#lib').innerHTML=DOM.map((D,i)=>{const r=readiness(D.n,states[i]),gs=CAT.filter(g=>g.d===D.n),cur=gs.filter(g=>g.cur),old=gs.filter(g=>!g.cur);
+  return `<div class="dom" id="dom${D.n}"><div class="domhd"><div><h3>Domain ${D.n} · ${esc(D.name)}</h3><p class="tiny mut">${D.w}% of scored content · ${r.mast} of ${r.total} palace cards mastered</p></div><div class="bar" aria-hidden="true"><span style="width:${r.total?(100*r.mast/r.total).toFixed(1):0}%"></span></div></div>
+  <div class="grid">${cur.map(card).join('')}</div>${old.length?`<details class="arch"><summary>Original versions (${old.length})</summary><div class="grid">${old.map(card).join('')}</div></details>`:''}</div>`}).join('');
+ renderBar()}
+function card(g){const sec=totals(g.id),p=guideProg(g);return `<button class="g" data-open="${esc(g.id)}"><span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">${ICON[g.kind]}</svg>${esc(KIND[g.kind])}</span><h3>${esc(g.title)}</h3><span class="small mut">${esc(g.blurb)}</span>${p?`<span class="prog">${esc(p)}</span>`:''}<span class="meta">${ago(H.opened[g.id])}${sec>=60?` · ${fmtMin(sec)} total`:''}</span></button>`}
+function renderBar(){if(!cur)return;const states=[1,2,3,4,5].map(palaceState),ts=dayStat(today(),states),goal=H.goal||20;
+ $('#rmin').textContent=`${Math.floor(ts.sec/60)} / ${goal} min today`;$('#rtrack').style.width=Math.min(100,100*ts.sec/(goal*60)).toFixed(1)+'%';$('#rstreak').textContent=streakInfo(states).n}
+
+/* ---------- weak spots (needs the question bank) ---------- */
+let BANK=null;
+function loadBank(){if(BANK||document.getElementById('bankjs'))return;const sc=document.createElement('script');sc.id='bankjs';sc.src='g/bank.js';
+ sc.onload=()=>{BANK=window.AIPBANK||null;if(!cur)renderWeak()};sc.onerror=()=>{$('#wdom').innerHTML=$('#wsvc').innerHTML='<p class="mut small" style="margin-top:10px">Could not load the question bank. Reload the page to try again.</p>'};document.head.appendChild(sc)}
+const accCol=a=>a<0.6?'var(--red)':a<0.72?'#d08a00':'var(--ok)';
+function renderWeak(){if(!BANK){loadBank();return}const st=BANK.h.stats();
+ const doms=DOM.map(D=>{const x=st.dom[D.n]||{r:0,w:0,pr:0,pw:0,mr:0,mw:0};return {D,x,t:x.r+x.w,a:x.r+x.w?x.r/(x.r+x.w):null}});
+ $('#wdom').innerHTML=doms.some(d=>d.t)?`<div class="acc">${doms.map(({D,x,t,a})=>`<span>D${D.n} · ${esc(D.short)}</span><span class="b">${a===null?'':`<span style="width:${(a*100).toFixed(0)}%;background:${accCol(a)}"></span>`}</span><span class="v">${a===null?'—':Math.round(a*100)+'%'}</span><span class="n">${t?`${t} answers${x.pr+x.pw?` · palace ${Math.round(100*x.pr/(x.pr+x.pw))}%`:''}${x.mr+x.mw?` · mock ${Math.round(100*x.mr/(x.mr+x.mw))}%`:''}`:'No answers yet'}</span>`).join('')}</div><p class="tiny mut" style="margin-top:8px">The pass mark works out to about 72% right.</p>`
+  :'<p class="mut small" style="margin-top:10px">Review palace cards or take a mock exam, and your accuracy per domain shows here.</p>';
+ const sv=st.svc.filter(s=>s.r+s.w>=4&&s.name!=='Other').map(s=>({n:s.name,t:s.r+s.w,a:s.r/(s.r+s.w)})).sort((a,b)=>a.a-b.a||b.t-a.t).slice(0,8);
+ $('#wsvc').innerHTML=sv.length?`<div class="acc">${sv.map(s=>`<span>${esc(s.n)}</span><span class="b"><span style="width:${(s.a*100).toFixed(0)}%;background:${accCol(s.a)}"></span></span><span class="v">${Math.round(s.a*100)}%</span><span class="n">${s.t} answers</span>`).join('')}</div><div class="row" style="margin-top:12px"><button data-open="review">Drill weak spots in the review queue</button></div>`
+  :'<p class="mut small" style="margin-top:10px">Services show here once you have at least 4 answers on questions about them.</p>'}
+
+/* ---------- routing ---------- */
+let frame=null;
+function openGuide(id){const g=BY[id];if(!g)return go('');cur=id;H.opened[id]=Date.now();H.last={id,t:Date.now()};saveHub();queue('__hub');
+ document.body.classList.add('reading');$('#banner').classList.remove('on');
+ $('#rttl').innerHTML=`${esc(g.title)}<small>${esc(where(g))}</small>`;
+ if(!frame||frame.dataset.id!==id){if(frame)frame.remove();frame=document.createElement('iframe');frame.title=g.d?`Domain ${g.d} ${g.title}`:g.title;frame.dataset.id=id;frame.src='g/'+id+'.html';$('#reader').appendChild(frame)}
+ ping();renderBar();document.title=`${g.d?`D${g.d} `:''}${g.title} · AIP-C01 practice`;setTimeout(()=>{try{frame.focus()}catch(e){}},50)}
+function showHome(){if(cur){saveHub();queue('__hub')}cur=null;document.body.classList.remove('reading');if(frame){frame.remove();frame=null}document.title='AIP-C01 practice';render()}
+function route(){const h=location.hash.slice(1);if(h.startsWith('g-')&&BY[h.slice(2)])openGuide(h.slice(2));else showHome()}
+function go(h){const want=h?'#'+h:'';if(location.hash!==want){try{location.hash=want}catch(e){}if(location.hash!==want)route()}else route()}
+addEventListener('hashchange',route);
+document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){go('g-'+o.dataset.open);return}
+ const r=e.target.closest('[data-dom]');if(r){const el=$('#dom'+r.dataset.dom);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}});
+$('#back').onclick=()=>go('');
+$('#reload').onclick=()=>{if(frame){frame.src=frame.src}$('#banner').classList.remove('on')};
+$('#goal').onchange=e=>{H.goal=+e.target.value;H.goalT=Date.now();saveHub();queue('__hub');render()};
+
+/* ---------- backup ---------- */
+function backup(){const ls={};LS.keys().filter(isTracked).forEach(k=>ls[k]=LS.get(k));return JSON.stringify({aipBackup:1,at:new Date().toISOString(),hub:H,ls})}
+$('#bcopy').onclick=async()=>{const t=backup();$('#btext').value=t;try{await navigator.clipboard.writeText(t);$('#bmsg').textContent='Copied. Keep it somewhere safe.'}catch(e){$('#bmsg').textContent='Select the text below and copy it.';$('#btext').select()}};
+$('#bsave').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([backup()],{type:'application/json'}));a.download='aip-practice-backup-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);$('#bmsg').textContent='Backup file saved to your downloads.'}catch(e){$('#bmsg').textContent='Could not save a file here. Use Copy backup instead.'}};
+$('#bfile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('#btext').value=String(r.result||'');e.target.value='';$('#bmsg').textContent='Backup loaded below. Press Restore from text to use it.'};r.readAsText(f)};
+let arm=false;
+$('#bload').onclick=()=>{let o;try{o=JSON.parse($('#btext').value);if(!o||o.aipBackup!==1||!o.hub||!o.ls)throw 0}catch(e){$('#bmsg').textContent='That text is not a backup from this site.';return}
+ if(!arm){arm=true;$('#bload').textContent='Press again to replace my progress';$('#bmsg').textContent='This replaces the progress saved here.';setTimeout(()=>{arm=false;$('#bload').textContent='Restore from text'},6000);return}
+ arm=false;$('#bload').textContent='Restore from text';const t=Date.now();H=Object.assign(blank(),o.hub);saveHub();
+ for(const k in o.ls)if(isTracked(k)&&typeof o.ls[k]==='string'){LS.set(k,o.ls[k]);TS[k]=t;queue(k)}saveTs();H.restoredT=t;queue('__hub');$('#bmsg').textContent='Restored.';render()};
+
+/* ---------- sync with the account (db), when the viewer offers it ---------- */
+const SY={db:null,col:null,fresh:false,q:new Set(),busy:false,t:null};
+function setSync(s,msg){const m={local:['','Saved in this browser'],wait:['busy','Connecting…'],sync:['busy','Syncing…'],ok:['ok','Synced to your account'],bad:['bad','Sync paused, saved here']}[s];
+ $('#sync').innerHTML=`<span class="dot ${m[0]}"></span><span>${m[1]}</span>`;$('#syncnote').textContent=msg||(s==='ok'?'Progress is saved to your account, so it follows you to any device where you open this page.':s==='bad'?'Could not reach your account just now. Progress is safe in this browser and will sync again.':'Progress is saved in this browser.')}
+const docId=k=>k==='__hub'?'hub':'ls_'+k.replace(/[^a-z0-9_-]/gi,'_');
+function queue(k){SY.q.add(k);clearTimeout(SY.t);SY.t=setTimeout(flush,2500)}
+async function flush(){if(!SY.db||!SY.fresh||SY.busy||!SY.q.size)return;SY.busy=true;setSync('sync');let fail=false;
+ for(const k of [...SY.q]){SY.q.delete(k);try{const ref=SY.db.collection(SY.col).doc(docId(k));
+   if(k==='__hub')await ref.set({kind:'hub',h:JSON.stringify(H),t:Date.now()});else await ref.set({kind:'ls',k,v:LS.get(k),t:TS[k]||Date.now()})}catch(e){fail=true;SY.q.add(k);break}}
+ SY.busy=false;dirty=false;setSync(fail?'bad':'ok');if(SY.q.size){clearTimeout(SY.t);SY.t=setTimeout(flush,fail?20000:2500)}}
+function mergeHub(r){if(!r||typeof r!=='object'||!r.days)return;
+ for(const d in r.days){const rp=r.days[d]&&r.days[d].p;if(!rp)continue;const x=H.days[d]||(H.days[d]={p:{}});for(const id in rp){const a=x.p[id]||[0,0],b=rp[id]||[0,0];x.p[id]=[Math.max(a[0],b[0]||0),Math.max(a[1],b[1]||0)]}}
+ if((r.goalT||0)>(H.goalT||0)){H.goal=r.goal;H.goalT=r.goalT}for(const id in r.opened||{})H.opened[id]=Math.max(H.opened[id]||0,r.opened[id]);
+ if(r.last&&(!H.last||r.last.t>H.last.t))H.last=r.last;LS.set(HK,JSON.stringify(H))}
+async function pull(){const snap=await Promise.race([SY.db.collection(SY.col).get(),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),12000))]);
+ const remote={};let rhub=null;(snap.docs||[]).forEach(s=>{const x=s.data();if(!x)return;if(x.kind==='ls'&&typeof x.k==='string')remote[x.k]=x;else if(x.kind==='hub')rhub=x});
+ let reload=false;for(const k in remote){const r=remote[k];if(!isTracked(k))continue;if(!(TS[k]>=r.t)){LS.set(k,typeof r.v==='string'?r.v:null);TS[k]=r.t;if(cur&&(BY[cur].keys||[BY[cur].key]).includes(k))reload=true}}
+ saveTs();if(rhub){try{mergeHub(JSON.parse(rhub.h))}catch(e){}}
+ if(!(snap.metadata&&snap.metadata.fromCache)){SY.fresh=true;for(const k in TS)if(isTracked(k)&&(!remote[k]||TS[k]>remote[k].t))SY.q.add(k);SY.q.add('__hub')}
+ if(reload)$('#banner').classList.add('on');if(!cur)render();else renderBar()}
+async function startSync(){let tries=0;let embedded=true;try{embedded=window.top!==window}catch(e){}if(!embedded&&!window.claude)return setSync('local','Progress is saved in this browser. To move it to another device, download a backup file and load it there.');while(!(window.claude&&typeof window.claude.use==='function')&&tries<20){await new Promise(r=>setTimeout(r,500));tries++}
+ if(!(window.claude&&typeof window.claude.use==='function'))return setSync('local');
+ setSync('wait');try{const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);if(!db||!user)return setSync('local','Progress is saved in this browser. Sign in to claude.ai to keep it in your account.');
+  const id=await user.id();if(!id)return setSync('local');SY.db=db;SY.col='data/users/'+id;setSync('sync');await pull();setSync(SY.fresh?'ok':'sync');flush()}catch(e){setSync(SY.db?'bad':'local')}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){saveHub();if(dirty)queue('__hub');flush()}else if(SY.db){pull().then(flush).catch(()=>setSync('bad'))}});
+setInterval(()=>{if(dirty&&!cur)queue('__hub')},30000);
+
+/* ---------- start ---------- */
+$('#goal').value=String(H.goal||20);if(!$('#goal').value){$('#goal').value='20'}
+route();startSync();
+window.HUB={get H(){return H},get TS(){return TS},render,go,SY,streakInfo,dayStat,palaceState,shift};
+}
+</script>
+</body>
+</html>

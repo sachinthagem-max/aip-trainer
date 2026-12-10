@@ -1,0 +1,39 @@
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1117);--bg2:light-dark(#f4f4f8,#171a24);--bg3:light-dark(#ebebf3,#1f2330);--ink:light-dark(#0d0f1a,#eceef6);--mut:light-dark(#4f5468,#a6abbf);
+--line:light-dark(#d9dae4,#2d3142);--ind:light-dark(#3a1fd1,#9d8cff);--indf:light-dark(#3a1fd1,#5a43f0);--indt:light-dark(#e9e5ff,#262046);
+--red:light-dark(#c81e14,#ff6a5f);--redt:light-dark(#fde8e6,#3a1d1d);--hl:light-dark(#ffe14d,#6b5b00);--ok:light-dark(#0b7a4b,#53d49c);--okt:light-dark(#e3f5ec,#15302a);--focus:light-dark(#3a1fd1,#c2b8ff);
+--d1:light-dark(#3a1fd1,#9d8cff);--d2:light-dark(#0072b2,#56b4e9);--d3:light-dark(#b35a00,#f0a050);--d4:light-dark(#0b7a4b,#53d49c);--d5:light-dark(#a2156b,#f08cc8)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Space Grotesk",Inter,system-ui,sans-serif;line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(26px,3.6vw,38px);font-weight:700}h2{font-size:clamp(20px,2.4vw,24px);font-weight:700}h3{font-size:17px;font-weight:600}
+p{margin:0}a{color:var(--ind)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:8px 14px;font-weight:600}
+button:hover:not(:disabled){border-color:var(--ind)}button:disabled{opacity:.5;cursor:default}
+button.pri{background:var(--indf);border-color:var(--indf);color:#fff}
+select{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:6px 10px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.mut{color:var(--mut)}.small{font-size:14px}.tiny{font-size:13px}
+.wrap{max-width:980px;margin:0 auto;padding:clamp(18px,3vw,32px) max(4vw,16px) 48px}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,24px)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;white-space:nowrap;background:var(--bg)}
+.dchip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--bg);border:1px solid var(--line)}
+.dchip i{width:9px;height:9px;border-radius:50%;background:var(--dc,var(--ind))}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.stem{font-size:17px;line-height:1.6;white-space:pre-wrap}
+.opts{display:grid;gap:8px;margin-top:14px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;font-weight:500;padding:12px 14px;border-radius:12px;width:100%;background:var(--bg)}
+.opt .l{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:14px}
+.opt.sel{border-color:var(--ind);background:var(--indt)}.opt.sel .l{background:var(--indf);border-color:var(--indf);color:#fff}
+.opt.ok{border-color:var(--ok);background:var(--okt)}.opt.ok .l{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.bad{border-color:var(--red);background:var(--redt)}.opt.bad .l{background:var(--red);border-color:var(--red);color:#fff}
+.opt .why{display:block;font-size:14px;color:var(--mut);margin-top:6px;font-weight:400}
+.bar{height:8px;border-radius:99px;background:var(--bg3);overflow:hidden}.bar span{display:block;height:100%;background:var(--indf);border-radius:99px}
+.verdict{border-radius:12px;padding:12px 14px;margin-top:14px;font-weight:600}.verdict.ok{background:var(--okt);color:var(--ok)}.verdict.bad{background:var(--redt);color:var(--red)}
+.expl{margin-top:12px;font-size:15px;line-height:1.6}
+.hide{display:none!important}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th,.tbl td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}.tbl th{font-weight:600;color:var(--mut);font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+@media (max-width:600px){.hidem{display:none}}

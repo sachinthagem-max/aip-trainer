@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>/* practice-site bridge: reports saves and activity to the dashboard */(function(){try{var H=window.parent!==window&&window.parent.__aipHub;if(!H)return;var P=Storage.prototype,si=P.setItem,ri=P.removeItem;P.setItem=function(k,v){si.call(this,k,v);try{if(this===window.localStorage)H.saved(String(k),String(v))}catch(e){}};P.removeItem=function(k){ri.call(this,k);try{if(this===window.localStorage)H.saved(String(k),null)}catch(e){}};["pointerdown","keydown","wheel","touchstart","scroll","input"].forEach(function(t){addEventListener(t,function(){try{H.ping()}catch(e){}},{passive:true,capture:true})});addEventListener("keydown",function(e){if(e.key==="Escape"&&e.altKey){try{H.home()}catch(x){}}});}catch(e){}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIP-C01 Domain 2 cue sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --paper:light-dark(#ffffff,#12141f);--paper2:light-dark(#f5f5f8,#1b1e2c);--line:light-dark(#e3e3ea,#2c3042);
+ --ink:light-dark(#0d0f1a,#eceef6);--mut:light-dark(#5b5f72,#a3a8bd);
+ --ind:light-dark(#3a1fd1,#a99bff);--indbg:light-dark(#eeeaff,#25204a);
+ --red:light-dark(#e0261b,#ff7b72);--redbg:light-dark(#fff0ef,#3a1715);
+ --grn:light-dark(#0b5d1e,#9be3a8);--grnbg:light-dark(#dcf5df,#123a1c);
+ --hl:light-dark(#ffe14d,#6b5a00);--warn:light-dark(#8a4b00,#ffc777);--warnbg:light-dark(#fff6e0,#3a2a07)}
+:root.light{color-scheme:light}:root.dark{color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;line-height:1.2;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+header h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.01em}
+header p{margin:6px 0 0;color:var(--mut)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;font-size:14px;color:var(--mut)}
+/* toolbar */
+.bar{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);padding:12px 0;margin-top:16px}
+.bar .in{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.search{flex:1 1 260px;min-width:0;display:flex}
+.search input{width:100%;min-height:44px;font:inherit;font-size:16px;color:var(--ink);background:var(--paper2);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.search input:focus-visible,button:focus-visible,.card:focus-visible,a:focus-visible{outline:3px solid var(--ind);outline-offset:2px}
+button{font:inherit;color:inherit}
+.chip-btn,.tog,.btn{min-height:44px;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;cursor:pointer;font-size:15px;font-weight:500}
+.chip-btn[aria-pressed="true"],.tog[aria-pressed="true"]{background:var(--ind);border-color:var(--ind);color:light-dark(#fff,#12141f)}
+.tog[aria-pressed="true"]::before{content:"✓ "}
+.btn{border-radius:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.status{font-size:14px;color:var(--mut);width:100%}
+.status b{color:var(--ink)}
+/* sections */
+section.task{margin-top:28px}
+section.task>h2{font-size:22px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+section.task>h2 small{font:500 15px Inter,sans-serif;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;margin-top:12px}
+.card{min-width:0;overflow-wrap:anywhere;position:relative;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:10px}
+.card h3{font-size:17px;padding-right:72px}
+.corner{position:absolute;top:12px;right:12px;display:flex;gap:6px;align-items:center}
+.yb{font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--paper2);color:var(--mut);white-space:nowrap}
+.yb.hy{background:var(--hl);color:#0d0f1a}
+.lab{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
+.lab.g{color:var(--grn)}.lab.r{color:var(--red)}.lab.a{color:var(--ind)}
+.cues{display:flex;flex-wrap:wrap;gap:6px}
+.cue{background:var(--grnbg);color:var(--grn);border-radius:6px;padding:3px 8px;font-size:14px;font-weight:500}
+.cue::before{content:"✓ ";font-weight:700}
+.ans{font-weight:700;color:var(--ind);font-size:16px;background:var(--indbg);border-radius:8px;padding:8px 10px}
+.ans::before{content:"→ "}
+.reds{display:flex;flex-direction:column;gap:6px}
+.red{display:flex;flex-direction:column;gap:2px}
+.red .p{align-self:flex-start;background:var(--redbg);color:var(--red);border-radius:6px;padding:3px 8px;font-size:14px;font-weight:600;text-decoration:line-through;text-decoration-thickness:2px}
+.red .p::before{content:"✗ ";display:inline-block;text-decoration:none}
+.red .w{font-size:13.5px;color:var(--mut);padding-left:2px}
+.refs{font-size:12.5px;color:var(--mut)}
+.warn{font-size:13.5px;background:var(--warnbg);color:var(--warn);border-radius:8px;padding:8px 10px}
+.warn a{color:inherit}
+.hid{display:none}
+/* self-test mode */
+.secret{transition:opacity .2s ease-out,transform .2s ease-out} /* FLIP: reveal fades/lifts in, <=250ms */
+body.quiz .card{cursor:pointer}
+body.quiz .card:not(.open) .secret{opacity:.08;transform:translateY(4px);filter:blur(5px);user-select:none}
+body.quiz .card:not(.open) .tap{display:block}
+.tap{display:none;font-size:13px;color:var(--mut);font-weight:500}
+body.quiz .card.open{border-color:var(--ind)}
+.card.enter{animation:in .18s ease-out} /* FILTER: rows that come back fade in */
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.secret{transition:none}.card.enter{animation:none}}
+.empty{margin:28px 0;padding:18px;border:1px dashed var(--line);border-radius:12px;color:var(--mut)}
+/* reject table */
+.tbl{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px;table-layout:fixed}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.tbl th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.tbl td:first-child{width:38%;font-weight:600;color:var(--red)}
+.tbl td:first-child::before{content:"✗ "}
+.tbl .x{display:block;font-size:13.5px;color:var(--mut);margin-top:3px}
+/* look-alikes */
+.looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin-top:12px}
+.look{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--paper2)}
+.look h3{font-size:16px;margin-bottom:6px}
+.look h3 span{color:var(--mut);font-weight:500}
+.look p{margin:4px 0;font-size:14.5px}
+.look b{color:var(--ind)}
+footer{margin-top:40px;font-size:13.5px;color:var(--mut)}
+@media (max-width:520px){.card h3{padding-right:0;padding-top:22px}.corner{top:10px;right:10px}}
+@media print{
+ :root{color-scheme:light}
+ body{font-size:10.5pt}
+ .bar,.noprint{display:none!important}
+ .wrap{max-width:none;padding:0}
+ header{margin-bottom:6pt}
+ section.task,section.extra{break-before:page}
+ .grid{display:block;font-size:0}
+ .grid .card{display:inline-flex;vertical-align:top;width:calc(33.33% - 4pt);margin:0 4pt 4pt 0;font-size:10.5pt}
+ .grid .card.hid{display:none}
+ main section.task:first-of-type{break-before:auto}
+ .wrap>header{margin-bottom:0}
+ section.task>h2{font-size:14pt}
+ .card{break-inside:avoid;padding:3pt 5pt;gap:2pt;border-color:#bbb;border-radius:6pt}
+ body.quiz .card:not(.open) .secret,.secret{opacity:1!important;transform:none!important;filter:none!important;transition:none!important}
+ @page{size:A4;margin:7mm}
+ .tap{display:none!important}
+ .cue,.red .p,.ans,.yb.hy,.warn{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .red{flex-direction:row;flex-wrap:wrap;gap:0 4pt;align-items:baseline}.reds{gap:2pt}.cues{gap:2pt}
+ body{font-size:8pt}.grid .card{font-size:8pt}
+ .card h3{font-size:9pt;padding-right:34pt}.lab{display:none}.cue,.red .p{font-size:7pt;padding:0 3pt}.red .w,.refs,.warn{font-size:6.8pt}.warn{padding:3pt 5pt}.ans{font-size:8.5pt;padding:2pt 5pt}.yb{font-size:7pt}
+ .tbl{font-size:8.5pt}.tbl th,.tbl td{padding:3pt 4pt}.look p{font-size:8.5pt;margin:2pt 0}.looks{grid-template-columns:1fr 1fr 1fr}
+ a{color:inherit}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <h1>Domain 2 cue sheet</h1>
+ <p>AIP-C01 · Implementation and integration · <span id="count"></span></p>
+ <div class="legend" aria-label="How to read a card">
+  <span><b style="color:var(--grn)">✓ See</b> these words in the question → pick the answer</span>
+  <span><b style="color:var(--red)">✗ Reject</b> options with these words, for the reason given</span>
+  <span><b>⚠</b> AWS docs have moved on; the exam key still holds</span>
+ </div>
+</header>
+
+<div class="bar" role="search">
+ <div class="in">
+  <label class="search"><span class="hid">Search cues</span><input id="q" type="search" placeholder="Search: callback, STREAM, 256 KiB, F3.Q47…" autocomplete="off"></label>
+  <button class="tog" id="hy" aria-pressed="false" title="Rows whose pattern appears in at least 4 of the 6 practice files">High-yield only (4+ files)</button>
+  <button class="tog" id="quiz" aria-pressed="false">Hide answers</button>
+  <button class="btn" id="theme" aria-label="Switch light or dark theme">Light / dark</button>
+  <button class="btn" id="print">Print</button>
+ </div>
+ <div class="in" style="margin-top:8px">
+  <div class="chips" id="chips" role="group" aria-label="Filter by task"></div>
+ </div>
+ <div class="in" style="margin-top:6px"><div class="status" id="status" aria-live="polite"></div></div>
+</div>
+
+<main id="main"></main>
+<div class="empty hid" id="empty">No rows match. Clear the search or pick another task.</div>
+
+<section class="extra" id="reject">
+ <h2 style="margin-top:36px;font-size:22px">Global reject list</h2>
+ <p class="refs" style="font-size:14px">Options with these phrases were wrong in almost every Domain 2 question where they appeared.</p>
+ <table class="tbl"><thead><tr><th scope="col">If an option says…</th><th scope="col">Why it's wrong · exceptions</th></tr></thead><tbody id="rej"></tbody></table>
+</section>
+
+<section class="extra" id="looks">
+ <h2 style="margin-top:36px;font-size:22px">Look-alikes</h2>
+ <div class="looks" id="lk"></div>
+</section>
+
+<footer>Built only from the questions, answers and explanations in your 6 practice files (Domain 2). ⚠ notes were checked against current AWS documentation (December 2026). Refs: F = file, Q = question number.</footer>
+</div>
+
+<script type="application/json" id="cue-data">{"tasks":[["2.1","Implement agentic AI solutions and tool integrations"],["2.2","Implement model deployment strategies"],["2.3","Design and implement enterprise integration architectures"],["2.4","Implement FM API integrations"],["2.5","Implement application integration patterns and development tools"]],"rows":[{"id":"callback","task":"2.1","title":"Human approval inside a workflow","refs":["F1.Q35","F4.Q10","F5.Q58","F6.Q8","F6.Q31","F5.Q50","F6.Q45","F1.Q42"],"files":["F1","F4","F5","F6"],"y":4,"green":["Reviews can take several days","without keeping compute resources idle","avoid custom polling loops","up to 4 hours for approval"],"answer":"Standard workflow + .waitForTaskToken; callback calls SendTaskSuccess","red":[{"p":"Express","w":"5-minute max and no task-token callbacks"},{"p":"cross-account","w":"SendTaskSuccess must come from the workflow's own account"},{"p":"private","w":"the reviewer portal must reach a Regional API, not a private one"}],"warn":[]},{"id":"standard","task":"2.1","title":"Standard vs Express for long or audited runs","refs":["F1.Q14","F3.Q37","F2.Q31"],"files":["F1","F2","F3"],"y":3,"green":["Some investigations run for 20 minutes","auditors must inspect execution history","can continue for 12 minutes","payloads can exceed 256 KiB"],"answer":"Standard workflow; S3Uri Input/Output for big payloads","red":[{"p":"Express child workflows","w":"Express stops at 5 minutes and keeps no history"},{"p":"Body","w":"Body and Input S3Uri cannot be combined"}],"warn":[]},{"id":"react","task":"2.1","title":"ReAct loop: dependent tool calls","refs":["F4.Q15","F6.Q45","F1.Q14"],"files":["F1","F4","F6"],"y":3,"green":["depend on the previous tool result","reaches six tool calls","retries transient tool failures","bounded workflow"],"answer":"Standard loop: Invoke FM → Choice → Lambda tool → counter","red":[{"p":"Parallel state","w":"parallel branches can't feed one result into the next call"}],"warn":[]},{"id":"timeout","task":"2.1","title":"Stopping a stalled model call","refs":["F1.Q52","F5.Q14","F4.Q38","F6.Q63"],"files":["F1","F4","F5","F6"],"y":4,"green":["hard 45-second stopping control","take up to 90 seconds","stop stalled model calls predictably"],"answer":"TimeoutSeconds + Catch States.Timeout, inside each Map item","red":[{"p":"States.TaskFailed","w":"TaskFailed does not match States.Timeout"},{"p":"HTTP Task","w":"HTTP Task requests time out after 60 seconds"}],"warn":[]},{"id":"guard","task":"2.1","title":"Enforcing a guardrail on every call","refs":["F4.Q38","F6.Q63","F5.Q14","F3.Q20","F5.Q8"],"files":["F3","F4","F5","F6"],"y":4,"green":["before any model invocation","one client omitted the required guardrail","newer clients use Converse and ConverseStream"],"answer":"ApplyGuardrail INPUT + OUTPUT; deny unless bedrock:GuardrailIdentifier matches","red":[{"p":"only after inference with source set to OUTPUT","w":"bad input would already have reached the model"},{"p":"blocks InvokeModel unless","w":"misses streaming calls via InvokeModelWithResponseStream"}],"warn":[]},{"id":"parallel","task":"2.1","title":"Two FMs plus a deterministic rule","refs":["F5.Q35","F6.Q21","F4.Q74"],"files":["F4","F5","F6"],"y":3,"green":["two different FMs in parallel","deterministic business rule","deterministic policy check","checked by an independent model"],"answer":"Lambda aggregates; Parallel state, or Flow if PMs edit","red":[{"p":"Bedrock Flow that uses condition nodes after triage","w":"lacks explicit retries, timeouts and durable execution history"}],"warn":[]},{"id":"action","task":"2.1","title":"Agent sends bad tool parameters","refs":["F5.Q18","F6.Q18","F4.Q31"],"files":["F4","F5","F6"],"y":3,"green":["keep managed agent orchestration","make invalid tool calls fail predictably","reusable for future agents"],"answer":"OpenAPI schema in S3 + validating action-group Lambda","red":[{"p":"prompt instructions","w":"not a deterministic validation boundary"},{"p":"CloudWatch Logs","w":"detects bad calls after they already happened"}],"warn":[{"t":"Bedrock Agents ('Agents Classic') has been closed to new customers since July 30, 2026; AWS points new builds to AgentCore. The keyed action-group answer still holds for the exam.","u":"https://docs.aws.amazon.com/bedrock/latest/userguide/agents-classic-maintenance-mode.html"}]},{"id":"gateway","task":"2.1","title":"Exposing tools through AgentCore Gateway","refs":["F2.Q10","F4.Q24","F6.Q34"],"files":["F2","F4","F6"],"y":3,"green":["already run in AWS Lambda","a consolidated tool list","discover a merged tool catalog","minimal infrastructure"],"answer":"Gateway: Lambda targets with ToolDefinition, or MCP targets","red":[{"p":"HTTP target","w":"forwards traffic; no aggregation into one tools/list"},{"p":"Function URLs","w":"path routing loses the consolidated MCP tool list"}],"warn":[{"t":"Docs describe the target-name prefix with a single underscore, but the sample code splits on three; check your gateway's delimiter.","u":"https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-add-target-lambda.html"}]},{"id":"mcphost","task":"2.1","title":"Hosting a stateful MCP server yourself","refs":["F5.Q70"],"files":["F5"],"y":1,"green":["behind existing ALB, WAF","progress notifications","native GIS libraries"],"answer":"ECS Fargate service behind the existing ALB + WAF","red":[{"p":"Gateway Lambda targets","w":"Lambda targets get tool inputs, not MCP JSON-RPC payloads"},{"p":"Gateway HTTP target","w":"HTTP targets forward traffic; no aggregation or translation"}],"warn":[]},{"id":"memory","task":"2.1","title":"AgentCore Memory: session vs long-term","refs":["F1.Q1","F2.Q49","F3.Q36"],"files":["F1","F2","F3"],"y":3,"green":["preferences retained across future sessions","strict tenant isolation","must honor a new preference immediately","must not build patient preferences"],"answer":"Short-term events per session; LTM strategies + actorId/ namespaces","red":[{"p":"wait for","w":"long-term extraction is asynchronous; apply from app state now"}],"warn":[]},{"id":"multiagent","task":"2.1","title":"Coordinating several agents","refs":["F2.Q22","F6.Q20"],"files":["F2","F6"],"y":2,"green":["own the routing code in Lambda","use open-source agent code","preserve case context"],"answer":"Agent Squad in Lambda; Strands on Runtime, same runtimeSessionId","red":[{"p":"new runtimeSessionId","w":"a new session ID drops the case context"},{"p":"multi-agent collaboration","w":"routing would live in Bedrock, not team-owned Lambda"}],"warn":[]},{"id":"lmi","task":"2.2","title":"LMI container tuning","refs":["F1.Q44","F3.Q3","F6.Q50"],"files":["F1","F3","F6"],"y":3,"green":["different rolling batch limits","not a SageMaker multi-model endpoint","only from fp16 model-weight size","token throughput for concurrent requests"],"answer":"Per-model serving.properties; size KV cache; TP + continuous batching","red":[{"p":"environment variables","w":"apply to every model in the process"},{"p":"autoscaling","w":"adds copies; doesn't fix per-request GPU memory"}],"warn":[]},{"id":"lmistart","task":"2.2","title":"Big model will not start, or endpoint choice","refs":["F2.Q51","F5.Q20","F2.Q56"],"files":["F2","F5"],"y":2,"green":["makes startup slow","does not provide local instance storage","container health check expiring","consistently low latency"],"answer":"Uncompressed S3 prefix; bigger volume; longer timeouts; real-time endpoint","red":[{"p":"tar.gz","w":"one compressed archive makes startup slow"},{"p":"Serverless Inference","w":"cold starts break consistent low latency"}],"warn":[]},{"id":"capacity","task":"2.2","title":"Throttling: dedicated vs burst capacity","refs":["F3.Q68","F4.Q44","F5.Q57","F6.Q19"],"files":["F3","F4","F5","F6"],"y":4,"green":["predictable higher invocation capacity","approved a one-month commitment","avoid long-term capacity commitments","committed dedicated capacity"],"answer":"Steady → PT via provisionedModelArn; spiky → cross-Region profile","red":[{"p":"base model ID","w":"PT is used only when you invoke its ARN"},{"p":"when the ARN is returned","w":"wait until the provisioned model is InService"},{"p":"with a OneMonth commitment","w":"GovCloud PT is no-commitment, custom models only"}],"warn":[]},{"id":"cost","task":"2.2","title":"Cutting cost without routing code","refs":["F2.Q41","F3.Q26","F1.Q67"],"files":["F1","F2","F3"],"y":3,"green":["production invocation logs","avoid request-time routing logic","repeated input tokens dominate cost","Processing must stay in that geography"],"answer":"Distill a stable task; prompt caching; geographic profile","red":[{"p":"latency","w":"latency-optimized keeps the same model; doesn't cut cost"},{"p":"prompt router","w":"adds request-time routing the team wants to avoid"}],"warn":[{"t":"Distillation is not currently available for Anthropic models, and latency-optimized inference is still in preview.","u":"https://docs.aws.amazon.com/bedrock/latest/userguide/latency-optimized-inference.html"}]},{"id":"resilience","task":"2.2","title":"Retries, breakers and kill switches","refs":["F1.Q30","F5.Q54","F6.Q4","F2.Q8"],"files":["F1","F2","F5","F6"],"y":4,"green":["one shared Bedrock Runtime SDK client","without slowing unaffected tenants","degrade gracefully","stop all invocation paths within minutes"],"answer":"Standard retries, per-tenant admission, circuit breaker, cache; concurrency 0","red":[{"p":"adaptive","w":"client-side limiter delays initial requests for every tenant"},{"p":"source IP","w":"tenants share IPs; throttle per tenant instead"},{"p":"event source mapping","w":"stops only the SQS path"}],"warn":[{"t":"Newer SDK retry behavior is opt-in via AWS_NEW_RETRIES_2026 until it becomes the default; standard mode is still the default.","u":"https://docs.aws.amazon.com/sdkref/latest/guide/feature-retry-behavior.html"}]},{"id":"webhook","task":"2.3","title":"Webhooks that must answer fast","refs":["F5.Q28","F4.Q56","F3.Q54"],"files":["F3","F4","F5"],"y":3,"green":["acknowledgment within 2 seconds","retain failed requests for later inspection","rotated shared secret","preserve the complete request body"],"answer":"Validate fast → SQS with DLQ (or EventBridge bus) → worker","red":[{"p":"$request.body.prompt","w":"JSON path truncates the body at 100 KB"},{"p":"SNS","w":"push delivery; no buffering for spikes or failed-request inspection"}],"warn":[]},{"id":"events","task":"2.3","title":"Filter, enrich, or fan out events","refs":["F2.Q18","F6.Q39","F4.Q56","F6.Q12"],"files":["F2","F4","F6"],"y":3,"green":["point-to-point integration","customer-facing flag","without changing the curator application","must not back pressure"],"answer":"Pipes for point-to-point; bus rules for fan-out; AppFlow for SaaS","red":[{"p":"Call each downstream application from the summarizer","w":"couples the summarizer to every consumer"},{"p":"invoke Bedrock inside each subscriber","w":"each consumer calls Bedrock; generation isn't centralized"}],"warn":[]},{"id":"bda","task":"2.3","title":"Documents, images and calls → fields","refs":["F2.Q34","F1.Q42","F4.Q75","F5.Q47","F6.Q69"],"files":["F1","F2","F4","F5","F6"],"y":5,"green":["managed extraction workflow","minimize custom extraction logic","minimize custom ML extraction code","per-package workflow history"],"answer":"BDA project/blueprints (async) inside a Standard workflow","red":[{"p":"Textract","w":"stitching several services adds custom extraction code"},{"p":"Express","w":"can't wait for approvals or keep history"}],"warn":[]},{"id":"iam","task":"2.3","title":"IAM actions for Bedrock calls","refs":["F1.Q46","F6.Q73","F2.Q61","F5.Q8"],"files":["F1","F2","F5","F6"],"y":4,"green":["calls the Converse API","Some clients use streaming responses","non-streaming Amazon Bedrock Converse API","stream Amazon Bedrock responses"],"answer":"Converse = bedrock:InvokeModel; streaming = InvokeModelWithResponseStream","red":[{"p":"bedrock:Converse","w":"IAM uses bedrock:InvokeModel for Converse"},{"p":"aws-marketplace:Subscribe","w":"does not stop a model's first invocation"}],"warn":[]},{"id":"access","task":"2.3","title":"Human access and MCP-forwarded calls","refs":["F1.Q46","F4.Q42","F6.Q73","F1.Q22"],"files":["F1","F4","F6"],"y":3,"green":["short-term credentials","enterprise SAML identity provider","centrally managed short-term access","direct calls must continue to work"],"answer":"IAM Identity Center; MCP condition keys only in audit rules","red":[{"p":"IAM users","w":"long-lived keys instead of short-term access"},{"p":"aws:CalledViaAWSMCP","w":"requiring it would break direct calls"}],"warn":[]},{"id":"residency","task":"2.3","title":"Keeping processing inside a geography","refs":["F1.Q15","F3.Q75","F2.Q52","F3.Q26"],"files":["F1","F2","F3"],"y":3,"green":["prompt processing only in EU Regions","document allowed Bedrock processing locations","per-request audit record","Raw contracts must stay"],"answer":"Geographic profile + GetInferenceProfile; inferenceRegion in source CloudTrail","red":[{"p":"global","w":"a global profile can route outside the geography"},{"p":"each allowed destination Region","w":"the event is logged in the source Region"}],"warn":[]},{"id":"private","task":"2.3","title":"Private paths to Bedrock","refs":["F4.Q59","F5.Q46","F3.Q75","F5.Q59"],"files":["F3","F4","F5"],"y":3,"green":["over the public internet","private IP connectivity","reachable only from the VPC","minimize custom networking components"],"answer":"bedrock-runtime interface endpoint + private DNS + Resolver inbound","red":[{"p":"public virtual interfaces","w":"still uses public service endpoints"},{"p":"control plane","w":"model invocation goes to the runtime endpoint"}],"warn":[]},{"id":"stream","task":"2.4","title":"Streaming tokens to a browser","refs":["F1.Q21","F4.Q25","F1.Q47","F2.Q7","F6.Q66","F1.Q70"],"files":["F1","F2","F4","F6"],"y":4,"green":["45-second gaps between chunks","keep the existing REST endpoint","avoid client connection state","as soon as each chunk arrives"],"answer":"Regional REST STREAM + Lambda proxy + ConverseStream","red":[{"p":"edge-optimized","w":"edge endpoints drop streams idle over 30 seconds"},{"p":"mapping template","w":"VTL transforms don't work in STREAM mode"},{"p":"messageStop","w":"buffering until the end defeats streaming"}],"warn":[{"t":"StartAsyncInvoke works only with specific models (e.g. Nova Reel), not most chat models. F6.Q66 stipulates support, so the key stands.","u":"https://docs.aws.amazon.com/bedrock/latest/userguide/models-api-compatibility.html"}]},{"id":"converse","task":"2.4","title":"Portable chat vs native bodies","refs":["F2.Q65","F4.Q68","F5.Q44","F3.Q11","F6.Q57","F4.Q50"],"files":["F2","F3","F4","F5","F6"],"y":5,"green":["without changing their payload format","model-native JSON request bodies","consistent Amazon Bedrock chat abstraction","one chat interface across supported models"],"answer":"Converse for portable chat; native body for InvokeModel/CountTokens","red":[{"p":"Converse messages payload","w":"CountTokens must use the same native body"}],"warn":[]},{"id":"validate","task":"2.4","title":"Rejecting bad requests at API Gateway","refs":["F3.Q47","F4.Q68","F5.Q44","F5.Q16"],"files":["F3","F4","F5"],"y":3,"green":["integers from 1 through 5","different JSON Content-Type values","nonnumeric generation settings","malformed request bodies must be rejected"],"answer":"Body model ($default) + parameter validator; range checks in Lambda","red":[{"p":"application/json","w":"other JSON Content-Types skip that model; use $default"}],"warn":[]},{"id":"async","task":"2.4","title":"Long jobs and at-least-once delivery","refs":["F2.Q65","F4.Q68","F5.Q44","F5.Q28"],"files":["F2","F4","F5"],"y":3,"green":["longer than 30 seconds","delivered more than once","if the same work item"],"answer":"SQS + idempotent workers; visibility timeout covers processing","red":[{"p":"retention","w":"retention is storage time, not processing time"},{"p":"treat the visibility timeout","w":"expiry means redelivery, not success"}],"warn":[]},{"id":"contract","task":"2.4","title":"API contract and per-client throttling","refs":["F3.Q4","F5.Q16","F3.Q63","F5.Q59"],"files":["F3","F5"],"y":2,"green":["reject imports that produce warnings","publish a versioned machine-readable contract","source IPs can be shared","apply per-client throttling"],"answer":"OpenAPI 3.0 import (failOnWarnings) + API keys on usage plans","red":[{"p":"OpenAPI 3.1","w":"REST import supports OpenAPI 2.0 and 3.0"},{"p":"AWS WAF","w":"IP-based rules can't separate partners sharing IPs"}],"warn":[]},{"id":"mapping","task":"2.4","title":"Payload format and request mapping","refs":["F1.Q28","F3.Q49"],"files":["F1","F3"],"y":2,"green":["maps the API under /genai","repeated query parameters","only the API Gateway integration request"],"answer":"Payload 1.0 for path and multi-value; VTL builds new body","red":[{"p":"rawPath","w":"omits the custom-domain mapping prefix"},{"p":"parameter mapping","w":"can't construct a new JSON body"}],"warn":[]},{"id":"router","task":"2.4","title":"Managed prompt router","refs":["F1.Q67","F2.Q55","F2.Q62"],"files":["F1","F2"],"y":2,"green":["from the same model family","application code to classify","All prompts are in English","which FM handled each request"],"answer":"Configured prompt router; read trace.promptRouter.invokedModelId","red":[{"p":"satisfaction scores","w":"router can't learn from application-specific data"},{"p":"default Bedrock prompt router","w":"uses AWS's model pair, not the approved two"}],"warn":[{"t":"Current docs list only Amazon Nova and Meta Llama families for configured prompt routers; questions that name Anthropic pairs reflect older support. The rule (two models, one family) is unchanged.","u":"https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-routing.html"}]},{"id":"custom","task":"2.4","title":"Custom routing and cascades","refs":["F1.Q53","F4.Q71","F6.Q65","F4.Q70","F5.Q41","F4.Q74"],"files":["F1","F4","F5","F6"],"y":4,"green":["different model families","visible branch path","every 5 minutes","adjust confidence thresholds","median latency"],"answer":"Choice/Lambda router; AppConfig thresholds; small FM first","red":[{"p":"environment-variable thresholds","w":"changing them needs a deployment"},{"p":"prompt router","w":"only two models from one family"}],"warn":[]},{"id":"flows","task":"2.5","title":"When Bedrock Flows fits","refs":["F4.Q28","F4.Q45","F1.Q8","F6.Q21"],"files":["F1","F4","F6"],"y":3,"green":["without waiting for application releases","avoid having an autonomous planner","deterministic weighted score","LEAST custom orchestration code"],"answer":"Flow: Prompt, Condition, KB nodes + Lambda node for math","red":[{"p":"Step Functions","w":"developers maintain Lambda prompt code; curators can't edit"},{"p":"final Prompt node","w":"a model is not a deterministic calculator"}],"warn":[]},{"id":"flowrun","task":"2.5","title":"Invoking and branching a Flow","refs":["F2.Q60","F1.Q56","F3.Q1","F3.Q50"],"files":["F1","F2","F3"],"y":3,"green":["approved production version","include trace details during rollout","ask for missing risk details","safety reviews must take precedence"],"answer":"InvokeFlow on alias + enableTrace; same executionId; first true wins","red":[{"p":"draft","w":"the working draft isn't the approved version"},{"p":"before the safety","w":"Condition nodes take the first true condition"}],"warn":[]},{"id":"logging","task":"2.5","title":"Seeing prompts and responses","refs":["F1.Q50","F4.Q33","F5.Q68","F6.Q2"],"files":["F1","F4","F5","F6"],"y":4,"green":["ad hoc searches during incidents","searching prompt text, response text","application session IDs","shows only some production requests"],"answer":"Invocation logging → CloudWatch Logs; requestMetadata; Logs Insights","red":[{"p":"CloudTrail","w":"records who called, not prompt and response bodies"},{"p":"Athena","w":"not a quick console search during incidents"},{"p":"bedrock-mantle","w":"those calls aren't captured by invocation logging"}],"warn":[]},{"id":"trail","task":"2.5","title":"Who called agents and from where","refs":["F3.Q2","F2.Q52"],"files":["F2","F3"],"y":2,"green":["Auditors cannot find agent runtime invocations","caller identity","already collects AWS CloudTrail"],"answer":"CloudTrail data events for InvokeAgent; inferenceRegion in source","red":[{"p":"management events","w":"InvokeAgent is a data event"}],"warn":[]},{"id":"trace","task":"2.5","title":"Traces, metrics and fast queries","refs":["F2.Q4","F3.Q14","F3.Q43","F2.Q57"],"files":["F2","F3"],"y":2,"green":["filter traces before opening them","per-call latency","substring matching","first-token delay","without storing prompt or response text"],"answer":"Subsegments + annotations; = or IN on indexes; TTFT; OTPS math","red":[{"p":"like","w":"substring matching can't use the field index"},{"p":"InvocationLatency","w":"includes generation time, not just first token"},{"p":"store downstream timing as metadata","w":"no subsegments, so no per-call latency in the trace"}],"warn":[]},{"id":"qdev","task":"2.5","title":"Amazon Q Developer choices","refs":["F4.Q66","F6.Q54","F5.Q12","F3.Q32","F2.Q9","F5.Q67","F1.Q25"],"files":["F1","F2","F3","F4","F5","F6"],"y":6,"green":["cannot build a custom assistant","selected private repositories","entire checked-out release branch","move the service to Java 17","no new review appeared"],"answer":"Project rules; Pro customization; workspace review; transform; new /q review","red":[{"p":"Developer customization from shared repositories","w":"needs an admin rollout the team can't wait for"},{"p":"Free Tier","w":"no organization-managed customization"},{"p":"review comment","w":"a review comment doesn't trigger a new review"}],"warn":[{"t":"Amazon Q Developer is winding down: new sign-ups blocked from May 15, 2026; IDE plugins lose support April 30, 2027. Learn the keyed answers anyway.","u":"https://aws.amazon.com/blogs/devops/amazon-q-developer-end-of-support-announcement/"},{"t":"The Q Developer GitHub App ends support January 30, 2027; new installs stopped November 18, 2026.","u":"https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/github-code-reviews.html"}]},{"id":"cicd","task":"2.5","title":"Pipelines, tests and scans","refs":["F4.Q50","F6.Q57","F3.Q12"],"files":["F3","F4","F6"],"y":3,"green":["native CodeBuild test reports","without polling CodePipeline","fail releases at configured severity thresholds","keep build secrets out of logs"],"answer":"JUnit report groups; EventBridge pipeline events; InspectorScan; Secrets Manager","red":[{"p":"generic JSON prompt test files","w":"CodeBuild reports read JUnit XML, not generic JSON"},{"p":"guardrailConfig","w":"only checks one model call, not tools"}],"warn":[]}],"reject":[{"p":"Express workflow for waits, long runs or audits","w":"Max 5 minutes, no task-token callbacks, no execution history","x":"Fine for high-volume runs under 5 minutes"},{"p":"Poll a table or flag in a loop for approvals","w":"Wastes compute and lags; use a task-token callback","x":"—"},{"p":"Cross-account SendTaskSuccess","w":"The token must be completed from the workflow's account","x":"—"},{"p":"Rely on prompt instructions to validate","w":"Not a deterministic validation boundary","x":"Guidance helps alongside real validation"},{"p":"IAM action bedrock:Converse","w":"Converse is authorized by bedrock:InvokeModel","x":"—"},{"p":"Deny only bedrock:InvokeModel","w":"Streaming uses InvokeModelWithResponseStream; deny both","x":"—"},{"p":"Deny aws-marketplace:Subscribe to block models","w":"Doesn't stop a model's first invocation","x":"—"},{"p":"Catch States.TaskFailed for timeouts","w":"Timeouts raise States.Timeout","x":"—"},{"p":"HTTP Task for long model calls","w":"Hard 60-second limit","x":"Short HTTP calls are fine"},{"p":"Edge-optimized REST API for long streams","w":"Streams idle over 30 s are cut","x":"Fine if chunks never pause 30 s"},{"p":"Mapping template (VTL) in STREAM mode","w":"Response transforms aren't supported when streaming","x":"Use VTL on buffered APIs"},{"p":"Import OpenAPI 3.1","w":"REST import supports OpenAPI 2.0 and 3.0","x":"—"},{"p":"CloudTrail to read prompts and responses","w":"CloudTrail records calls, not bodies","x":"Right for who-called and inferenceRegion"},{"p":"Prompt router across model families or with custom data","w":"Two same-family models; no app-specific signals","x":"—"},{"p":"Keep invoking the base model ID after buying PT","w":"PT is used only via provisionedModelArn","x":"—"},{"p":"Global inference profile for data residency","w":"Can route outside the geography","x":"Fine when residency isn't required"},{"p":"Control-plane endpoint to invoke models privately","w":"Invocations go to the bedrock-runtime endpoint","x":"—"},{"p":"like on an indexed Logs Insights field","w":"Field indexes help = and IN only","x":"—"},{"p":"New runtimeSessionId every turn","w":"Loses the session's context","x":"Start a new ID for a new case"},{"p":"Identifiers in Memory event metadata","w":"Event metadata isn't encrypted with your CMK","x":"Non-sensitive labels are fine"}],"look":[{"a":"Standard workflow","b":"Express workflow","wa":"runs last minutes to days, wait on callbacks or need history","wb":"runs finish within 5 minutes at high volume"},{"a":"Bedrock Flows","b":"Step Functions","wa":"non-developers edit prompts and branches on a known path","wb":"you need retries, timeouts, parallel FMs and per-item history"},{"a":"Converse","b":"InvokeModel","wa":"one messages format across chat models","wb":"you need the model's native body (e.g. CountTokens)"},{"a":"Provisioned Throughput","b":"Cross-Region profile","wa":"steady in-Region load and a commitment is OK","wb":"spiky traffic, no commitment, geography can move"},{"a":"Prompt router","b":"AppConfig + Lambda router","wa":"two same-family models, managed quality vs cost","wb":"any models and thresholds you change at run time"},{"a":"Gateway MCP target","b":"Gateway HTTP target","wa":"existing MCP servers merged into one tools/list","wb":"traffic forwarded as-is, no aggregation"},{"a":"ApplyGuardrail","b":"Converse guardrailConfig","wa":"checks before the model, after it, or around tools","wb":"a guardrail inline in one model call"},{"a":"Invocation logging","b":"CloudTrail","wa":"prompt and response bodies, tokens, requestMetadata","wb":"who called which API; InvokeAgent as data events"},{"a":"Q project rules","b":"Q customization","wa":"repo conventions in the IDE this sprint","wb":"admin-built assistant from private repos (Pro)"},{"a":"SQS","b":"EventBridge bus","wa":"one worker pool at its own pace with a DLQ","wb":"route one event to many consumers you add later"}]}</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('cue-data').textContent);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const HY=4;
+const S={q:'',task:'all',hy:false,quiz:false,flipped:new Set()};
+const hay=r=>[r.title,r.answer,r.refs.join(' '),...r.green,...r.red.map(x=>x.p+' '+x.w)].join(' ').toLowerCase();
+D.rows.forEach(r=>r.h=hay(r));
+D.reject.forEach(r=>r.h=(r.p+' '+r.w+' '+r.x).toLowerCase());
+D.look.forEach(r=>r.h=(r.a+' '+r.b+' '+r.wa+' '+r.wb).toLowerCase());
+$('#count').textContent=`${D.rows.length} cue rows · ${D.reject.length} reject phrases · ${D.look.length} look-alikes`;
+
+function card(r){
+ const refs=r.refs.join(' · ');
+ return `<article class="card" data-id="${r.id}" tabindex="0" aria-label="${esc(r.title)}">
+  <div class="corner"><span class="yb${r.y>=HY?' hy':''}" title="Appears in ${r.y} of 6 files">${r.y} file${r.y>1?'s':''}</span></div>
+  <h3>${esc(r.title)}</h3>
+  <div><div class="lab g">✓ See</div><div class="cues">${r.green.map(g=>`<span class="cue">${esc(g)}</span>`).join('')}</div></div>
+  <div class="tap">Tap to reveal the answer and the traps</div>
+  <div class="secret"><div class="lab a">Answer</div><div class="ans">${esc(r.answer)}</div></div>
+  <div class="secret"><div class="lab r">✗ Reject</div><div class="reds">${r.red.map(x=>`<div class="red"><span class="p" title="${esc(x.w)}">${esc(x.p)}</span><span class="w">${esc(x.w)}</span></div>`).join('')}</div></div>
+  ${r.warn.map(w=>`<div class="warn">⚠ ${esc(w.t)} <a href="${esc(w.u)}" target="_blank" rel="noopener">AWS docs</a></div>`).join('')}
+  <div class="refs">Refs: ${esc(refs)}</div>
+ </article>`;
+}
+function build(){
+ $('#chips').innerHTML=[['all','All tasks'],...D.tasks.map(([t])=>[t,'Task '+t])].map(([v,l])=>`<button class="chip-btn" data-t="${v}" aria-pressed="${S.task===v}">${l}</button>`).join('');
+ $('#main').innerHTML=D.tasks.map(([t,name])=>`<section class="task" data-task="${t}"><h2>Task ${t} <small>${esc(name)}</small></h2><div class="grid">${D.rows.filter(r=>r.task===t).map(card).join('')}</div></section>`).join('');
+ $('#rej').innerHTML=D.reject.map((r,i)=>`<tr data-i="${i}"><td>${esc(r.p)}</td><td>${esc(r.w)}<span class="x">Exceptions: ${r.x==='—'?'none in these questions':esc(r.x)}</span></td></tr>`).join('');
+ $('#lk').innerHTML=D.look.map((r,i)=>`<div class="look" data-i="${i}"><h3>${esc(r.a)} <span>vs</span> ${esc(r.b)}</h3><p>Pick <b>${esc(r.a)}</b> when ${esc(r.wa)}.</p><p>Pick <b>${esc(r.b)}</b> when ${esc(r.wb)}.</p></div>`).join('');
+}
+function apply(){
+ const q=S.q.trim().toLowerCase();
+ let shown=0;
+ document.querySelectorAll('.card').forEach(el=>{
+  const r=D.rows.find(x=>x.id===el.dataset.id);
+  const ok=(S.task==='all'||r.task===S.task)&&(!S.hy||r.y>=HY)&&(!q||r.h.includes(q));
+  const was=!el.classList.contains('hid');
+  el.classList.toggle('hid',!ok);
+  if(ok&&!was){el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter');}
+  if(ok)shown++;
+ });
+ document.querySelectorAll('section.task').forEach(s=>s.classList.toggle('hid',!s.querySelector('.card:not(.hid)')));
+ $('#empty').classList.toggle('hid',shown>0);
+ let rj=0;document.querySelectorAll('#rej tr').forEach(tr=>{const ok=!q||D.reject[tr.dataset.i].h.includes(q);tr.classList.toggle('hid',!ok);if(ok)rj++});
+ $('#reject').classList.toggle('hid',S.task!=='all'||S.hy||rj===0);
+ let lk=0;document.querySelectorAll('.look').forEach(el=>{const ok=!q||D.look[el.dataset.i].h.includes(q);el.classList.toggle('hid',!ok);if(ok)lk++});
+ $('#looks').classList.toggle('hid',S.task!=='all'||S.hy||lk===0);
+ document.querySelectorAll('.chip-btn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===S.task)));
+ const quiz=S.quiz?` · Self-test: flipped <b>${S.flipped.size}</b> of <b>${D.rows.length}</b>`:'';
+ $('#status').innerHTML=`Showing <b>${shown}</b> of ${D.rows.length} rows${quiz}`;
+}
+build();apply();
+let t;$('#q').addEventListener('input',e=>{S.q=e.target.value;clearTimeout(t);t=setTimeout(apply,80)});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;S.task=b.dataset.t;apply()});
+$('#hy').addEventListener('click',e=>{S.hy=!S.hy;e.currentTarget.setAttribute('aria-pressed',S.hy);apply()});
+$('#quiz').addEventListener('click',e=>{S.quiz=!S.quiz;e.currentTarget.setAttribute('aria-pressed',S.quiz);document.body.classList.toggle('quiz',S.quiz);
+ if(S.quiz){S.flipped.clear();document.querySelectorAll('.card').forEach(c=>{c.classList.remove('open');c.setAttribute('aria-expanded','false')})}
+ else document.querySelectorAll('.card').forEach(c=>c.removeAttribute('aria-expanded'));apply()});
+function flip(el){if(!S.quiz||!el)return;const open=!el.classList.contains('open');el.classList.toggle('open',open);el.setAttribute('aria-expanded',String(open));if(open)S.flipped.add(el.dataset.id);apply()}
+$('#main').addEventListener('click',e=>{if(e.target.closest('a'))return;flip(e.target.closest('.card'))});
+$('#main').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('card')){e.preventDefault();flip(e.target)}});
+$('#theme').addEventListener('click',()=>{const r=document.documentElement;const dark=r.classList.contains('dark')||(!r.classList.contains('light')&&matchMedia('(prefers-color-scheme: dark)').matches);r.classList.toggle('dark',!dark);r.classList.toggle('light',dark)});
+$('#print').addEventListener('click',()=>{try{window.print()}catch(e){}});
+window.CUES={D,S,apply};
+}
+</script>
+</body>
+</html>
