@@ -21,6 +21,13 @@
 .top .bar{flex:1;min-width:120px}
 .tag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--bg3)}
 .tag.new{background:var(--indt);color:var(--ind)}.tag.again{background:var(--redt);color:var(--red)}
+.mq{border-top:1px solid var(--line);padding:16px 0}.mq:first-of-type{border-top:0}
+.mrow{display:grid;grid-template-columns:130px 1fr;gap:10px;padding:8px 10px;border-radius:8px;margin:6px 0;font-size:15px}
+.mrow.bad{background:var(--redt)}.mrow.good{background:var(--okt)}
+.mrow .k{font-size:13px;font-weight:700;color:var(--mut)}
+.hl{max-height:520px;overflow:auto;margin-top:10px}
+.tabs button{min-height:36px;padding:4px 12px;font-size:14px}.tabs button[aria-pressed=true]{background:var(--indt);border-color:var(--ind)}
+@media (max-width:600px){.mrow{grid-template-columns:1fr;gap:2px}}
 .trap{margin-top:12px;border-left:4px solid var(--red);padding:8px 12px;background:var(--bg2);border-radius:0 10px 10px 0;font-size:15px}
 @media (max-width:600px){.hero{grid-template-columns:1fr}}
 </style>
@@ -56,8 +63,29 @@ function weakQueue(){const st=h.stats(),sv=st.svc.map(s=>s.r+s.w>=3?s.r/(s.r+s.w
  return B.cards.filter(c=>ds.includes(c.d)).map(c=>{const x=st.card[c.g],acc=x?x.r/(x.r+x.w):0.6;return {c,w:acc+Math.min(...c.v.map(i=>sv[i]))+Math.random()*0.1}})
   .sort((a,b)=>a.w-b.w).slice(0,15).map(x=>({g:x.c.g,kind:'weak'}))}
 
+/* ---------- missed questions ---------- */
+const ansText=(c,idx)=>idx.map(i=>c.o[i][0]);
+const rightIdx=c=>c.o.map((o,i)=>o[1]?i:-1).filter(i=>i>=0);
+function missCard(c,yours,extra){return `<div class="mq"><div class="row" style="margin-bottom:6px"><span class="dchip" style="--dc:var(--d${c.d})"><i></i>D${c.d} · ${esc(B.rooms[c.d][c.r]||'')}</span><span class="tiny mut">${esc(c.f.join(', '))}</span>${extra||''}</div>
+ <p class="stem" style="font-size:16px">${esc(c.s)}</p>
+ <div class="mrow bad"><span class="k">Your answer</span><span>${yours&&yours.length?yours.map(esc).join('<br>'):'<i>not answered</i>'}</span></div>
+ <div class="mrow good"><span class="k">Correct answer</span><span>${ansText(c,rightIdx(c)).map(esc).join('<br>')}</span></div>
+ ${c.x?`<p class="expl"><b>Why:</b> ${esc(c.x)}</p>`:''}${c.tw?`<details style="margin-top:8px"><summary class="small">The trap: ${esc(c.tr)}</summary><p class="small" style="margin-top:6px">${esc(c.tw)}</p></details>`:''}</div>`}
+const FROM={palace:'palace session',review:'review queue',mock:'mock exam'};
+let MF='open',MSHOW=30;
+function missPanel(){const L=h.missLog().items,all=Object.entries(L).filter(([g])=>BY[g]).sort((a,b)=>(b[1].last||'').localeCompare(a[1].last||'')||(b[1].n-a[1].n));
+ const open=all.filter(([,x])=>x.open),rows=(MF==='open'?open:all);
+ return `<div class="panel" style="margin-top:16px" id="misspanel"><div class="row" style="justify-content:space-between"><h2>Missed questions</h2><button class="pri" id="retryall"${open.length?'':' disabled'}>${open.length?`Retry ${Math.min(open.length,40)} open miss${open.length===1?'':'es'}`:'Nothing to retry'}</button></div>
+ <p class="small mut" style="margin-top:6px">Every wrong answer from palace sessions, this queue and mock exams lands here. It stays open until you get it right.</p>
+ <div class="row tabs" role="group" aria-label="Show" style="margin-top:10px"><button data-mf="open" aria-pressed="${MF==='open'}">Open (${open.length})</button><button data-mf="all" aria-pressed="${MF==='all'}">All history (${all.length})</button></div>
+ <div class="hl">${rows.length?rows.slice(0,MSHOW).map(([g,x])=>{const c=BY[g];return missCard(c,x.yours?String(x.yours).split(' + '):[],`<span class="pill">${x.open?'<b style="color:var(--red)">Open</b>':'Fixed '+esc(x.fixed||'')}</span><span class="tiny mut">missed ${x.n}× · last ${esc(x.last)} in ${esc(FROM[x.from]||x.from||'')}</span>`)}).join('')+(rows.length>MSHOW?`<div class="row" style="margin-top:10px"><button id="more">Show ${Math.min(30,rows.length-MSHOW)} more</button></div>`:''):'<p class="mut" style="margin-top:8px">No missed questions yet.</p>'}</div></div>`}
+function bindMiss(){const L=h.missLog().items;
+ app.querySelectorAll('[data-mf]').forEach(b=>b.onclick=()=>{MF=b.dataset.mf;MSHOW=30;home(true)});
+ const m=document.getElementById('more');if(m)m.onclick=()=>{MSHOW+=30;home(true)};
+ const r=document.getElementById('retryall');if(r)r.onclick=()=>start(shuffle(Object.entries(L).filter(([g,x])=>x.open&&BY[g]).map(([g])=>({g,kind:'retry'}))).slice(0,40),'Retry missed')}
+
 /* ---------- home ---------- */
-function home(){const s=scan(),t=h.today(),q=queue(),dueN=q.filter(x=>x.kind==='due').length,newN=q.length-dueN,max=Math.max(1,...s.fc);
+function home(keep){const s=scan(),t=h.today(),q=queue(),dueN=q.filter(x=>x.kind==='due').length,newN=q.length-dueN,max=Math.max(1,...s.fc);
  const st=h.stats(),weakS=st.svc.filter(x=>x.r+x.w>=3).map(x=>({n:x.name,a:x.r/(x.r+x.w)})).sort((a,b)=>a.a-b.a).slice(0,3);
  app.innerHTML=`<div class="wrap"><p class="eyebrow">Exam tools</p><h1>Review queue</h1>
  <p class="mut" style="margin-top:8px;max-width:68ch">One queue for all five palaces. It uses the palaces' own spaced repetition (boxes 1–5, back after 0, 1, 3, 7 and 16 days), so a card you review here is reviewed in its palace too, and counts toward your streak.</p>
@@ -69,18 +97,19 @@ function home(){const s=scan(),t=h.today(),q=queue(),dueN=q.filter(x=>x.kind==='
   <div class="doms" role="group" aria-label="Domains">${[1,2,3,4,5].map(d=>`<button data-d="${d}" aria-pressed="${R.doms.includes(d)}" style="--dc:var(--d${d})"><i></i>D${d} <span class="hidem">${esc(DN[d-1])}</span> <b>${s.due[d].length}</b></button>`).join('')}</div>
   ${s.blocked.length?`<p class="small" style="margin-top:10px">Open the Domain ${s.blocked.join(' and ')} palace once first: it carries over progress from its older version, then its cards join this queue.</p>`:''}
   <div class="row" style="margin-top:14px"><label for="np">New cards per day</label><select id="np">${[0,5,10,15,20,30].map(n=>`<option value="${n}"${n===R.newPer?' selected':''}>${n}</option>`).join('')}</select><span class="tiny mut">${R.newOn[t]||0} new today</span></div></div>
+ ${missPanel()}
  <div class="panel" style="margin-top:16px"><h2>Coming up</h2><div class="fc" role="img" aria-label="Cards due in each of the next 7 days">${s.fc.map((n,i)=>{const d=new Date(h.addDays(t,i+1)+'T12:00:00');return `<div><span>${n}</span><span class="b" style="height:${(60*n/max).toFixed(0)}px"></span><span>${d.toLocaleDateString(undefined,{weekday:'short'})}</span></div>`}).join('')}</div></div></div>`;
  app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=+b.dataset.d;R.doms=R.doms.includes(d)?R.doms.filter(x=>x!==d):R.doms.concat(d).sort();if(!R.doms.length)R.doms=[d];saveR();home()});
  document.getElementById('np').onchange=e=>{R.newPer=+e.target.value;saveR();home()};
- document.getElementById('go').onclick=()=>start(queue());document.getElementById('weak').onclick=()=>start(weakQueue());scrollTo(0,0)}
+ document.getElementById('go').onclick=()=>start(queue());document.getElementById('weak').onclick=()=>start(weakQueue(),'Weak spots');bindMiss();if(!keep)scrollTo(0,0)}
 
 /* ---------- session ---------- */
-let Q=[],I=0,sel=[],checked=false,tally={ok:0,n:0},perm=[],again=new Set();
-function start(q){Q=q;I=0;tally={ok:0,n:0};again=new Set();if(!Q.length)return home();show()}
+let Q=[],I=0,sel=[],checked=false,tally={ok:0,n:0},perm=[],again=new Set(),missed=[],label='';
+function start(q,lab){Q=q;I=0;tally={ok:0,n:0};again=new Set();missed=[];label=lab||'';if(!Q.length)return home();show()}
 function show(){const it=Q[I],c=BY[it.g];sel=[];checked=false;perm=shuffle(c.o.map((_,i)=>i));draw()}
 function draw(){const it=Q[I],c=BY[it.g];
- app.innerHTML=`<div class="wrap"><div class="top"><button id="stop" style="min-height:38px">← Queue</button><div class="bar" aria-hidden="true"><span style="width:${(100*I/Q.length).toFixed(1)}%"></span></div><span class="small mut num">${I+1} / ${Q.length}</span></div>
- <div class="panel"><div class="row" style="margin-bottom:12px"><span class="dchip" style="--dc:var(--d${c.d})"><i></i>D${c.d} · ${esc(B.rooms[c.d][c.r]||'')}</span><span class="tag ${it.kind==='new'?'new':it.kind==='again'?'again':''}">${it.kind==='new'?'New':it.kind==='again'?'Again':it.kind==='weak'?'Weak spot':'Due'}</span><span class="tiny mut">${esc(c.f.join(', '))}</span></div>
+ app.innerHTML=`<div class="wrap"><div class="top"><button id="stop" style="min-height:38px">← Queue</button><div class="bar" aria-hidden="true"><span style="width:${(100*I/Q.length).toFixed(1)}%"></span></div><span class="small mut num">${label?esc(label)+' · ':''}${I+1} / ${Q.length}</span></div>
+ <div class="panel"><div class="row" style="margin-bottom:12px"><span class="dchip" style="--dc:var(--d${c.d})"><i></i>D${c.d} · ${esc(B.rooms[c.d][c.r]||'')}</span><span class="tag ${it.kind==='new'?'new':it.kind==='again'?'again':''}">${it.kind==='new'?'New':it.kind==='again'?'Again':it.kind==='weak'?'Weak spot':it.kind==='retry'?'Missed before':'Due'}</span><span class="tiny mut">${esc(c.f.join(', '))}</span></div>
  <p class="stem">${esc(c.s)}</p>${c.k>1?`<p style="margin-top:8px;font-weight:700;color:var(--ind)">Choose ${c.k===2?'two':c.k}.</p>`:''}
  <div class="opts">${perm.map((oi,j)=>{const o=c.o[oi],m=sel.includes(oi);let cl='';if(checked)cl=o[1]?' ok':m?' bad':'';else if(m)cl=' sel';
   return `<button class="opt${cl}" data-o="${oi}"${checked?' disabled style="opacity:1;cursor:default"':''} aria-pressed="${m}"><span class="l">${LET[j]}</span><span>${esc(o[0])}${checked&&o[2]?`<span class="why">${esc(o[2])}</span>`:''}</span></button>`}).join('')}</div>
@@ -88,7 +117,7 @@ function draw(){const it=Q[I],c=BY[it.g];
  <div class="row" style="margin-top:16px;justify-content:flex-end">${checked?`<button class="pri" id="next">${I<Q.length-1?'Next card →':'Finish'}</button>`:`<button class="pri" id="check"${sel.length===c.k?'':' disabled'}>Check</button>`}</div></div>
  <p class="tiny mut" style="margin-top:10px">Keys: A–E to choose, Enter to check and go on.</p></div>`;
  app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>pickO(+b.dataset.o));
- const g=id=>document.getElementById(id);g('stop').onclick=home;g('check')&&(g('check').onclick=check);g('next')&&(g('next').onclick=next)}
+ const g=id=>document.getElementById(id);g('stop').onclick=()=>home();g('check')&&(g('check').onclick=check);g('next')&&(g('next').onclick=next)}
 function verdict(c){const ok=isRight(c);const st=h.load(c.d),s=st&&st.cards[c.id];
  return `<div class="verdict ${ok?'ok':'bad'}">${ok?'Right.':'Not quite.'} ${s?`Box ${s.box}, back ${s.due===h.today()?'later today':'on '+new Date(s.due+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}.`:''}</div>
  ${c.x?`<p class="expl"><b>Why:</b> ${esc(c.x)}</p>`:''}${!ok&&c.tw?`<div class="trap"><b>The trap:</b> ${esc(c.tr)}. ${esc(c.tw)}</div>`:''}`}
@@ -98,14 +127,16 @@ function check(){const it=Q[I],c=BY[it.g];if(sel.length!==c.k)return;checked=tru
  const wrote=h.apply(c.d,st=>h.review(st,c.id,ok,day));
  if(wrote&&it.kind==='new'){R=cfg();R.newOn[day]=(R.newOn[day]||0)+1;saveR()}
  tally.n++;if(ok)tally.ok++;
+ const yours=sel.map(i=>c.o[i][0]).join(' + ');h.logAns(c.g,ok,yours,'review');if(!ok&&!missed.some(m=>m.g===c.g))missed.push({g:c.g,sel:sel.slice()});
  if(!ok&&!again.has(it.g)){again.add(it.g);Q.push({g:it.g,kind:'again'})}
  draw()}
 function next(){if(I<Q.length-1){I++;show();scrollTo(0,0)}else done()}
 function done(){const s=scan(),t=h.today();let nd=null;for(let d=1;d<=5;d++){const st=h.load(d);if(!st)continue;for(const id in st.cards){const du=st.cards[id].due;if(du&&du>t&&(!nd||du<nd))nd=du}}
  app.innerHTML=`<div class="wrap"><div class="panel" style="margin-top:20px;text-align:center"><p class="eyebrow">Session done</p><div class="big" style="margin-top:10px">${tally.ok}/${tally.n}</div><p class="mut" style="margin-top:6px">answers right, retries included</p>
  <p style="margin-top:14px">${nd?`Next cards are due ${new Date(nd+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}.`:''}</p>
- <div class="row" style="justify-content:center;margin-top:16px"><button class="pri" id="back">Back to the queue</button></div></div></div>`;
- document.getElementById('back').onclick=home}
+ <div class="row" style="justify-content:center;margin-top:16px">${missed.length?`<button class="pri" id="retrym">Retry the ${missed.length} missed now</button>`:''}<button id="back"${missed.length?'':' class="pri"'}>Back to the queue</button></div></div>
+ ${missed.length?`<div class="panel" style="margin-top:16px"><h2>Questions you missed (${missed.length})</h2><p class="small mut" style="margin-top:4px">Also saved to your missed-questions history.</p>${missed.map(m=>missCard(BY[m.g],ansText(BY[m.g],m.sel))).join('')}</div>`:'<p class="mut" style="text-align:center;margin-top:14px">No misses this session.</p>'}</div>`;
+ document.getElementById('back').onclick=()=>home();const rm=document.getElementById('retrym');if(rm)rm.onclick=()=>start(shuffle(missed.map(m=>({g:m.g,kind:'retry'}))),'Retry missed')}
 document.addEventListener('keydown',e=>{if(!Q.length||!document.getElementById('stop')||e.altKey||e.ctrlKey||e.metaKey)return;const k=e.key;
  if(k==='Enter'){const b=document.getElementById(checked?'next':'check');if(b&&!b.disabled){e.preventDefault();b.click()}return}
  const L=k.length===1?'ABCDE'.indexOf(k.toUpperCase()):-1,N='12345'.indexOf(k),j=L>=0?L:N;if(j>=0&&j<perm.length&&!checked){e.preventDefault();pickO(perm[j])}});

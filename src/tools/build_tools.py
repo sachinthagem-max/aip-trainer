@@ -56,7 +56,13 @@ function stats(){var card={},dom={},svc=B.svc.map(function(n){return {name:n,r:0
   for(var n=1;n<=5;n++){var st=load(n);if(!st)continue;for(var id in st.cards){var s=st.cards[id];addc(n+':'+id,s.right||0,s.wrong||0);var D=dom[n];if(D){D.pr+=s.right||0;D.pw+=s.wrong||0}}}
   mock().hist.forEach(function(h){(h.res||[]).forEach(function(x){addc(x[0],x[1]?1:0,x[1]?0:1);var c=BY[x[0]];if(c&&dom[c.d]){if(x[1])dom[c.d].mr++;else dom[c.d].mw++}})});
   return {card:card,dom:dom,svc:svc}}
-B.h={iso:iso,today:today,addDays:addDays,load:load,save:save,review:review,apply:apply,mock:mock,stats:stats,get:get,put:put};
+var MKEY='aip-missed-v1';
+function missLog(){var o=null;try{o=JSON.parse(get(MKEY)||'null')}catch(e){}if(!o||o.v!==1||typeof o.items!=='object'||!o.items)o={v:1,items:{}};return o}
+/* record an answer in the shared missed-question log: a miss opens the entry, a later right answer closes it */
+function logAns(g,ok,yours,from){var o=missLog(),x=o.items[g],d=today();
+  if(!ok)o.items[g]={n:(x?x.n||0:0)+1,first:x&&x.first||d,last:d,yours:String(yours||'').slice(0,400),from:from,open:1};
+  else if(x&&x.open){x.open=0;x.fixed=d}else return;put(MKEY,JSON.stringify(o))}
+B.h={missLog:missLog,logAns:logAns,iso:iso,today:today,addDays:addDays,load:load,save:save,review:review,apply:apply,mock:mock,stats:stats,get:get,put:put};
 })();
 """
 open(f'{OUT}/bank.js', 'w', encoding='utf-8').write('/* AIP-C01 practice: question bank built from the six practice files, plus shared helpers */\nwindow.AIPBANK=' + jdump(BANK) + ';\n' + HELP)

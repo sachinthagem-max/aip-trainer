@@ -261,6 +261,13 @@ pre.code{background:var(--bg2);border:1.5px solid var(--line);border-radius:12px
 .ttable td,.ttable th{vertical-align:top}
 @media(prefers-reduced-motion:reduce){.node,.arr{opacity:1;transform:none}}
 .flowl{margin:10px 0}
+
+.missed{margin-top:22px;display:grid;gap:12px}.missed>h2{margin:0}
+.mq{border:1px solid var(--line);border-left:5px solid var(--rc);border-radius:12px;padding:14px 16px;background:var(--bg)}
+.mq .hd{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.mq .mtrig{font-weight:600;margin:10px 0}
+.mq .mrow{display:grid;grid-template-columns:130px 1fr;gap:10px;padding:8px 10px;border-radius:8px;margin:6px 0}
+.mq .mrow.bad{background:color-mix(in srgb,#e0261b 10%,transparent)}.mq .mrow.good{background:color-mix(in srgb,#0b7a4b 12%,transparent)}
+@media(max-width:600px){.mq .mrow{grid-template-columns:1fr;gap:2px}}
 </style>
 </head>
 <body>
@@ -349,6 +356,14 @@ const addDays=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);r
 
 /* ---------- Leitner: boxes 1-5 at 0/1/3/7/16 days ---------- */
 const IV=[0,0,1,3,7,16];
+/* shared log of missed questions (key aip-missed-v1); the practice site's review queue reads it for history and retries */
+const MKEY='aip-missed-v1';
+function logAnswer(c,ok,yours,undo){try{let o=null;try{o=JSON.parse(localStorage.getItem(MKEY)||'null')}catch(e){}if(!o||o.v!==1||typeof o.items!=='object')o={v:1,items:{}};
+  const g=META.domain+':'+c.id,x=o.items[g],d=today();
+  if(undo){if(!x)return;x.n=Math.max(0,(x.n||1)-1);if(!x.n)delete o.items[g];else x.open=x.prevOpen??0}
+  else if(!ok){o.items[g]={n:(x?x.n||0:0)+1,first:x&&x.first||d,last:d,yours:String(yours||'').slice(0,400),from:'palace',open:1,prevOpen:x?x.open||0:0}}
+  else if(x&&x.open){x.open=0;x.fixed=d}else return;
+  localStorage.setItem(MKEY,JSON.stringify(o))}catch(e){}}
 function review(st,id,right,day){
   const c=st.cards[id]||{box:0,seen:0,right:0,wrong:0};
   const b=Math.max(1,c.box), nb=right?Math.min(5,b+1):1;
@@ -423,9 +438,9 @@ function grade(typed,ans){const A=[...new Set(toks(ans))],T=toks(typed);if(!A.le
 const jac=(a,b)=>{const A=new Set(toks(a)),B=new Set(toks(b));let i=0;A.forEach(w=>{if(B.has(w))i++});return i/(A.size+B.size-i||1)};
 function choicesFor(c){const pool=shuffle(CARDS.filter(x=>x.room===c.room&&x.id!==c.id&&x.answer!==c.answer&&x.answer!==c.trap&&jac(x.answer,c.answer)<.3));
   const out=[c.answer,c.trap];for(const x of pool){if(out.length>=4)break;if(!out.includes(x.answer))out.push(x.answer)}return shuffle(out)}
-function startCustom(q,label){if(!q.length)return;SES={q,i:0,n:0,right:0,sureWrong:0,label};nextCard(true);show('session');renderToday()}
+function startCustom(q,label){if(!q.length)return;SES={q,i:0,n:0,right:0,sureWrong:0,label,missed:[]};nextCard(true);show('session');renderToday()}
 function startSession(){const q=buildSession(S,today());if(!q.length){renderToday();return}
-  SES={q,i:0,n:0,right:0,sureWrong:0};nextCard(true);show('session');renderToday()}
+  SES={q,i:0,n:0,right:0,sureWrong:0,missed:[]};nextCard(true);show('session');renderToday()}
 function nextCard(first){if(!first)SES.i++;if(SES.i>=SES.q.length){SES.done=true;renderSession();renderToday();renderPlan();return}
   const c=SES.q[SES.i];Object.assign(SES,{phase:'answer',pick:null,typed:'',sure:null,isRight:null,prev:null,opts:choicesFor(c)});
   renderSession()}
@@ -434,8 +449,15 @@ function renderSession(){
   if(!SES){const day=today(),n=buildSession(S,day).length;
     P.innerHTML=n?`<div class="empty"><h2>Ready when you are</h2><p>Today’s queue has ${n} cards. Press <b>Start session</b> above. Keys: <kbd>1</kbd>–<kbd>4</kbd> choose, <kbd>S</kbd>/<kbd>U</kbd> sure or unsure, <kbd>Space</kbd> reveal, <kbd>→</kbd> next.</p><p class="mut">Each card gives you the deciding constraints of a real practice question. Produce the answer before you see it.</p></div>`
       :`<div class="empty"><h2>${esc(caughtUp())}</h2><p class="mut">Use Learn, Stem scan, Contrast drill or Mechanisms while you wait.</p></div>`;return}
-  if(SES.done){P.innerHTML=`<div class="empty"><h2>Session done</h2><p>${SES.n} reviewed · ${SES.right} right · ${SES.sureWrong} sure-but-wrong.</p><p class="mut">${esc(caughtUp())}. Sure-but-wrong cards went back to box 1 and return today.</p><button class="pri" id="again">Start another session</button></div>`;
-    $('#again').onclick=()=>{SES=null;startSession()};return}
+  if(SES.done){const M=SES.missed||[];P.innerHTML=`<div class="empty"><h2>Session done</h2><p>${SES.n} reviewed · ${SES.right} right · ${SES.sureWrong} sure-but-wrong.</p><p class="mut">${esc(caughtUp())}. Missed cards went back to box 1 and return today.</p>
+    <div class="row" style="justify-content:center">${M.length?`<button class="pri" id="retrym">Retry the ${M.length} missed now</button>`:''}<button ${M.length?'':'class="pri" '}id="again">Start another session</button></div></div>
+    ${M.length?`<section class="missed" aria-labelledby="mh"><h2 id="mh">Questions you missed (${M.length})</h2>${M.map((m,i)=>`<article class="mq" style="--rc:${RBY[m.c.room].color}"><div class="hd">${chip(m.c.room)}<span class="small mut">${m.c.refs.map(esc).join(', ')}${m.sure?' · you were sure':''}</span></div>
+     <p class="mtrig">${esc(m.c.trigger)}</p>
+     <div class="mrow bad"><span class="lbl">Your answer</span><span>${m.yours?esc(m.yours):'<i>nothing typed</i>'}</span></div>
+     <div class="mrow good"><span class="lbl">Correct answer</span><span>${esc(m.c.answer)}</span></div>
+     <p class="small"><b>Why:</b> ${esc(m.c.trapWhy)}</p>
+     <details><summary>Full question</summary><p class="qstem">${esc(m.c.stem)}</p><ol class="qopts" type="A">${m.c.options.map(o=>`<li class="${o.correct?'ok':''}">${o.correct?'✓ ':''}${esc(o.text)}</li>`).join('')}</ol><p class="small">${esc(m.c.explanation)}</p></details></article>`).join('')}</section>`:`<p class="mut" style="text-align:center">No misses this session.</p>`}`;
+    $('#again').onclick=()=>{SES=null;startSession()};const rm=$('#retrym');if(rm)rm.onclick=()=>startCustom(shuffle(M.map(m=>m.c)),'Retry missed');return}
   renderCard();
 }
 function renderCard(){
@@ -465,12 +487,14 @@ function reveal(){if(!canReveal()||SES.phase==='back')return;const c=SES.q[SES.i
   SES.isRight=S.mode==='choose'?SES.opts[SES.pick]===c.answer:grade(SES.typed,c.answer);
   SES.prev=S.cards[c.id]?JSON.parse(JSON.stringify(S.cards[c.id])):null;SES.prevDay=S.days[today()]||0;
   review(S,c.id,SES.isRight,today());SES.n++;if(SES.isRight)SES.right++;if(SES.sure&&!SES.isRight)SES.sureWrong++;
+  SES.yours=S.mode==='choose'?SES.opts[SES.pick]:SES.typed.trim();if(!SES.isRight)SES.missed.push({c,yours:SES.yours,sure:SES.sure});logAnswer(c,SES.isRight,SES.yours);
   if(c.keynote&&!S.kn.includes(c.id))S.kn.push(c.id);save();SES.phase='back';renderCard();renderBack(true);renderToday();renderPlan();moveWalker(c.room);
   /* JOB: PROGRESS — the session bar advances only after the learner commits */
   anim($('#pbar'),[{transform:`scaleX(${SES.i/SES.q.length})`},{transform:`scaleX(${(SES.i+1)/SES.q.length})`}],{duration:350},'PROGRESS');}
 function regrade(v){const c=SES.q[SES.i];if(SES.isRight===v)return;
   if(SES.prev)S.cards[c.id]=SES.prev;else delete S.cards[c.id];S.days[today()]=SES.prevDay;
   if(SES.isRight)SES.right--;if(SES.sure&&!SES.isRight)SES.sureWrong--;
+  if(!SES.isRight){SES.missed=SES.missed.filter(m=>m.c!==c);logAnswer(c,false,'',true)}else logAnswer(c,false,SES.yours);if(!v)SES.missed.push({c,yours:SES.yours,sure:SES.sure});
   SES.isRight=v;review(S,c.id,v,today());if(v)SES.right++;if(SES.sure&&!v)SES.sureWrong++;save();renderCard();renderBack(false);renderToday();renderPlan()}
 function renderBack(fresh){
   const c=SES.q[SES.i],ok=SES.isRight,sw=SES.sure&&!ok,sr=SES.sure&&ok,box=S.cards[c.id].box;

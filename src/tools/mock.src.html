@@ -146,7 +146,7 @@ function grade(timeUp){stopTick();const cur=M.cur;if(!cur)return home();
  const res=cur.qs.map((q,i)=>[q.g,right(BY[q.g],q,cur.ans[i])?1:0,q.u,cur.ans[i]||[],cur.fl[i]?1:0,q.p]);
  const sc=res.filter(r=>!r[2]),ok=sc.filter(r=>r[1]).length,s=scaled(ok,sc.length),at=Date.now();
  const x={at,mode:cur.mode,title:cur.title,n:res.length,sc:sc.length,ok,scaled:s,pass:s>=PASS,secs:Math.min(cur.end,at)-cur.start>0?Math.round((Math.min(cur.end,at)-cur.start)/1000):0,timeUp:!!timeUp,res};
- const day=h.today();res.forEach(r=>M.seen[r[0]]=day);
+ const day=h.today();res.forEach(r=>{M.seen[r[0]]=day;const c=BY[r[0]];if(c)h.logAns(r[0],!!r[1],r[3].length?r[3].map(i=>c.o[i][0]).join(' + '):'(not answered)','mock')});
  M.hist.push(x);if(M.hist.length>30)M.hist=M.hist.slice(-30);M.hist.forEach((y,i)=>{if(i<M.hist.length-10)y.res=y.res.map(r=>[r[0],r[1],r[2],[],r[4]])});M.cur=null;save();results(x,true)}
 
 /* ---------- results ---------- */

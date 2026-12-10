@@ -31,10 +31,10 @@ CAT = [
 T = '/tmp/site/tools/out/'
 CAT += [
  ('mock', 0, 'mock', 'Mock exam', T + 'mock.html', 'aip-mock-v1', True, '75 questions in 180 minutes with a scaled score, or 20-question drills by domain or weak spot.'),
- ('review', 0, 'review', 'Review queue', T + 'review.html', 'aip-review-v1', True, 'Every due palace card in one queue, plus new cards each day.'),
+ ('review', 0, 'review', 'Review queue', T + 'review.html', 'aip-review-v1', True, 'Every due palace card in one queue, new cards each day, and every question you missed with one-click retry.'),
  ('coverage', 0, 'map', 'Coverage map', T + 'coverage.html', None, True, 'All 98 official skills, checked against your questions, with notes on the thin ones.'),
 ]
-KEYS = {'review': ['aip-review-v1', 'aip-d1-palace-v1', 'aip-d2-palace-v1', 'aip-d3-palace-v2', 'aip-d4-palace-v2', 'aip-d5-palace-v1']}
+KEYS = {'review': ['aip-review-v1', 'aip-missed-v1', 'aip-d1-palace-v1', 'aip-d2-palace-v1', 'aip-d3-palace-v2', 'aip-d4-palace-v2', 'aip-d5-palace-v1']}
 RENAME = {'d1-palace-orig': ('aip-d1-palace-v1', 'aip-d1-palace-orig'), 'd2-palace-orig': ('aip-d2-palace-v1', 'aip-d2-palace-orig'),
           'd3-palace-orig': ('aip-d3-palace-v1', 'aip-d3-palace-orig'), 'd4-palace-orig': ('aip-d4-palace-v1', 'aip-d4-palace-orig')}
 BRIDGE = ('<script>/* practice-site bridge: reports saves and activity to the dashboard */(function(){try{var H=window.parent!==window&&window.parent.__aipHub;'
