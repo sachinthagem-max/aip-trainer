@@ -332,6 +332,7 @@ $('#goal').onchange=e=>{H.goal=+e.target.value;H.goalT=Date.now();saveHub();queu
 /* ---------- backup ---------- */
 function backup(){const ls={};LS.keys().filter(isTracked).forEach(k=>ls[k]=LS.get(k));return JSON.stringify({aipBackup:1,at:new Date().toISOString(),hub:H,ls})}
 $('#bcopy').onclick=async()=>{const t=backup();$('#btext').value=t;try{await navigator.clipboard.writeText(t);$('#bmsg').textContent='Copied. Keep it somewhere safe.'}catch(e){$('#bmsg').textContent='Select the text below and copy it.';$('#btext').select()}};
+if(window.claude||(()=>{try{return window.top!==window}catch(e){return true}})())$('#bsave').hidden=true;/* the Claude viewer does not allow downloads; Copy backup works there */
 $('#bsave').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([backup()],{type:'application/json'}));a.download='aip-practice-backup-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);$('#bmsg').textContent='Backup file saved to your downloads.'}catch(e){$('#bmsg').textContent='Could not save a file here. Use Copy backup instead.'}};
 $('#bfile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('#btext').value=String(r.result||'');e.target.value='';$('#bmsg').textContent='Backup loaded below. Press Restore from text to use it.'};r.readAsText(f)};
 let arm=false;

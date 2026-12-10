@@ -54,6 +54,7 @@ R(".g .prog{font-size:14px;font-weight:600}",".g .prog{font-size:14px;font-weigh
 R("let arm=false;","""$('#bsave').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([backup()],{type:'application/json'}));a.download='aip-practice-backup-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);$('#bmsg').textContent='Backup file saved to your downloads.'}catch(e){$('#bmsg').textContent='Could not save a file here. Use Copy backup instead.'}};
 $('#bfile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('#btext').value=String(r.result||'');e.target.value='';$('#bmsg').textContent='Backup loaded below. Press Restore from text to use it.'};r.readAsText(f)};
 let arm=false;""")
+R("$('#bsave').onclick=","if(window.claude||(()=>{try{return window.top!==window}catch(e){return true}})())$('#bsave').hidden=true;/* the Claude viewer does not allow downloads; Copy backup works there */\n$('#bsave').onclick=")
 R("async function startSync(){let tries=0;","async function startSync(){let tries=0;let embedded=true;try{embedded=window.top!==window}catch(e){}if(!embedded&&!window.claude)return setSync('local','Progress is saved in this browser. To move it to another device, download a backup file and load it there.');")
 open(p,'w',encoding='utf-8').write(s)
 print('ok2')
