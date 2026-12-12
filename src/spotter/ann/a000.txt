@@ -1,0 +1,213 @@
+@1:F1.Q3 #share-not-copy #version-alias
+K avoid extra GPU capacity for each product line
+R select an adapter per request
+R promote only approved versions
+R roll back automatically when health metrics breach limits
++C reference the base inference component >0
++C invoke the selected component by name >1
++E update ModelApprovalStatus >2
++E configure guardrails with CloudWatch alarms >3
+-A with ComputeResourceRequirements :: Adapter components share the base component's compute; giving each its own adds GPU.
+-B change Rejected versions back to Approved :: A new group per run breaks lineage, and guardrail rollback needs CloudWatch alarms.
+-D separate real-time endpoint :: One endpoint per product line adds exactly the GPU capacity the stem rules out.
+
+@1:F1.Q7 #enforce-schema #managed-over-custom
+R often include extra text
+R 80 labeled examples
+R prompt edits have no objective comparison
+K avoid building a separate review and scoring workflow
+K least custom code
++B Advanced Prompt Optimization with the labeled examples >1
++B compare original and optimized prompt scores >2
++D outputConfig.textFormat to a supported JSON schema >0
+-A Pass inferenceConfig with additionalModelRequestFields :: A prompt version ARN used as modelId can't also take inferenceConfig or extra model fields.
+-C query captured payloads to compare prompt variants :: Logging records traffic but scores nothing, so you'd build the scoring workflow yourself.
+-E instruct the model to emit only the remediation schema :: Instructions and examples guide the format but don't enforce a schema.
+
+@1:F1.Q10 #managed-over-custom
+R starting a new knowledge base after September 30, 2026
+R AWS-managed connectors for both systems
+K avoid scheduled file exports
+K LEAST custom development
+B customer-managed knowledge base type
++D Amazon Bedrock Managed Knowledge Base >0
++D managed connectors for Microsoft SharePoint Online and Salesforce >1
+-A Create a customer-managed Bedrock Knowledge Base, and add data sources for Microsoft SharePoint >4 :: New SharePoint and Salesforce connectors aren't offered on new customer-managed KBs.
+-B Web Crawler data sources :: New Web Crawler connectors are also closed to customer-managed KBs, and a crawler isn't a managed connector.
+-C configure both sources as MANAGED_KNOWLEDGE_BASE_CONNECTOR :: That connector type belongs to the managed KB API, not customer-managed KBs.
+
+@1:F1.Q17 #pre-not-post
+R inconsistent spelling and date formats
+R already expects normalized JSON input
+R auditors review those fields before model invocation
+R UTF-8 text under 100 KB
+K least custom code
++C Amazon Comprehend DetectEntities with Text and LanguageCode >0
++C normalize entity fields into JSON, and pass the JSON to Bedrock >1
+-A store the generated JSON after Bedrock responds :: Structured outputs shape the response; the stem needs clean input before the call.
+-B with Text only :: DetectEntities needs a LanguageCode for the built-in languages.
+-D pass the raw note to Bedrock :: A saved prompt normalizes nothing; raw notes reach the model before auditors can review fields.
+
+@1:F1.Q18 #converse-stateless
+R multiple chat sessions active at the same time
+R exact earlier turns
+R pause until a support employee adds the missing detail
+R expire after 30 days
+K no requirement for immediate deletion
++B by sessionId >0
++B send prior messages to Converse >1
++B .waitForTaskToken >2
++B with a TTL attribute >3
+-A send a rolling summary to Converse :: A summary loses the exact earlier turns that follow-ups depend on.
+-C by userId :: One user runs several sessions at once; keying by user mixes them.
+-D without a TTL attribute :: Without TTL the history never expires after 30 days.
+
+@1:F1.Q19 #circuit-breaker
+R repeated retries increase latency and consume quotas
+R all new requests to receive a controlled response until a short cooldown expires
+K without manual changes
++D Check a DynamoDB cooldown record before invocation >1
++D write a TTL-backed record when retries fail >2
+-A without storing circuit state :: No shared open circuit, so every new request still calls Bedrock.
+-B Store retry counts in execution input :: State inside one execution isn't shared with concurrent requests.
+-C Invoke Bedrock before checking a DynamoDB cooldown record :: Checks the circuit too late; requests still hit Bedrock.
+
+@1:F1.Q20 #enforce-schema
+R accepts only JSON with fixed fields
+R supply the schema at invocation time
+R best improve output consistency
++C outputConfig.textFormat set to json_schema >0
++C send each clause in messages >1
+-A JSON schema in additionalModelRequestFields :: The structured-output field is outputConfig.textFormat, not model-specific fields.
+-B pass the target object fields through promptVariables :: Variables fill a template; they don't enforce a schema.
+-D gives JSON-format instructions :: Instructions are weaker than schema enforcement, and a saved prompt can't vary the schema per call.
+
+@1:F1.Q23 #converse-portable #converse-stateless
+R compare two message-capable models with the same client code
+R multi-turn chats
+R test case tags for later log filtering
+R monitoring of latency and token usage
++D Converse on bedrock-runtime with a variable modelId >0
++D send prior messages on each turn >1
++D put test tags in requestMetadata >2
++D monitor invocation logs and runtime metrics >3
+-A omit prior messages between turns :: Bedrock keeps no chat history; dropping prior messages breaks multi-turn.
+-B Prompt management prompts for each candidate model, pass inferenceConfig and toolConfig :: A managed prompt ARN as modelId can't take inferenceConfig or toolConfig overrides.
+-C model-specific payloads :: Per-model payloads break the same-client-code requirement.
+
+@1:F1.Q33 #audit-split #version-alias
+R source prompt files in an Amazon S3 bucket
+R reviewed prompt snapshots for production use
+R traceability for prompt API activity
+R searchable logs of model inputs and outputs
++A CloudTrail Bedrock management events and Prompt data events >2
++A Bedrock model invocation logging to CloudWatch Logs or S3 >3
++E Enable S3 Versioning for the template bucket >0
++E publish reviewed Prompt Management drafts as versioned prompts >1
+-B without Prompt data event selectors :: Rendering prompts is a data event; without data selectors that activity isn't traced.
+-C Use Prompt Management drafts for production prompts :: Drafts are mutable working copies, not reviewed snapshots.
+-D pass those S3 version IDs with Converse requests :: Converse calls managed prompts by ARN and version, not S3 version IDs.
+
+@1:F1.Q34 #hybrid-rerank
+R custom Amazon Bedrock Knowledge Base backed by Amazon OpenSearch Serverless
+R filterable raw text field
+R often miss exact IDs
+R not always ranked first
+K LEAST custom code
++C overrideSearchType HYBRID >2
++C Knowledge Bases reranking with a supported text reranker model >3
+-A call Rerank with two paraphrased queries per request :: Direct Rerank takes one query, and merging split results is custom code.
+-B managedSearchConfiguration >0 :: That setting is for managed KBs, not a custom KB on OpenSearch Serverless.
+-D overrideSearchType SEMANTIC :: Vector-only search misses exact IDs, and more results doesn't fix ranking.
+
+@1:F1.Q36 #kb-metadata
+R author and date filters
+R machine family to improve semantic matching
+R must not include those metadata fields
++D same-folder .metadata.json sidecars >2
++D typed metadataAttributes >0
++D include machine_family for embedding >1
+-A x-amz-meta-* metadata and S3 object tags :: KBs read .metadata.json sidecars, not S3 user metadata or tags.
+-B Use startsWith and stringContains filters :: Filters are type-sensitive; string-typed dates and contains filters don't give date filtering.
+-C Query the Iceberg tables during retrieval :: S3 Metadata tables are for analytics, not KB retrieval filters, and add a custom path.
+
+@1:F1.Q37 #flows-native #version-alias
+R different prompt chains
+R Multiple applications must reuse the same prompt templates
+R stable production invocation target
+K LEAST custom orchestration
++A managed Prompt nodes >1
++A Condition node >0
++A production alias for the versioned flow >2
+-B route classifier output in application code :: Hand-coded chaining and branching is the custom orchestration to avoid.
+-C inline Prompt nodes :: Inline prompts live inside one flow, so other applications can't reuse them.
+-D through a Lambda node :: A Lambda adds custom branching where a Condition node does it natively.
+
+@1:F1.Q38 #bda-multimodal
+R scanned PDFs with tables, lab images, recorded investigator calls
+R managed extraction for the multimodal files
+K rather than maintaining separate per-media extraction workflows
+R repeatable job that reshapes tabular files
+R writes durable artifacts to S3
++D choose Bedrock Data Automation to extract searchable text from multimodal files >1
++E SageMaker Processing jobs to convert CSV visit summaries >3
++E text artifacts in S3 >4
+-A Foundation model parser :: Handles visually rich documents but not audio; BDA covers every media type.
+-B Build a Lambda workflow that calls Bedrock Converse :: A custom extraction pipeline outside KB ingestion.
+-C Run Amazon Transcribe batch jobs :: A separate audio-only path, the per-media workflow the stem rules out.
+
+@1:F1.Q39 #shard-size
+R 600 GiB of embeddings
+R 20 data nodes
+B service default shard layout
+R search-latency sensitive
+K can rebuild the index before loading data
++A 40 primary shards >3
++A distribute the shards across the 20 data nodes >1
+-B target 30 to 50 GiB for each shard :: 30 to 50 GiB suits write-heavy logs; search workloads want 10 to 30 GiB.
+-C near the 25-shards-per-GiB heap limit :: That's a ceiling, not a target; many tiny shards add overhead.
+-D the default 5 primary shards >2 :: About 120 GiB per shard; replicas don't fix oversized shards.
+
+@1:F1.Q43 #native-body
+B inputText and textGenerationConfig
+R Anthropic Claude chat model for multi-turn troubleshooting
+K must keep using InvokeModel
++A anthropic_version, max_tokens, and messages that use typed content blocks >1
+-B invoke the Converse operation instead :: The stem pins InvokeModel; switching to Converse bypasses the middleware.
+-C a single prompt field :: Not the Claude Messages body, which needs anthropic_version, max_tokens and messages.
+-D inputText and textGenerationConfig >0 :: That's the Titan body, not Claude's.
+
+@1:F1.Q48 #mcp-gateway #client-tool-use
+R chat UI uses the Converse API
+R must log retrieved chunks before the model writes the final answer
+R discover the same search capability through an MCP-compatible access layer
+K avoid maintenance-mode features
++D Converse API toolConfig >0
++D Run each returned toolUse request in the application >1
++E AgentCore Gateway target >2
++E Expose it as an MCP tool >2
+-A publish the same endpoint URL to agent teams :: A plain URL gives agents no MCP-compatible discovery.
+-B server-side Bedrock tool use with the Responses API :: Bedrock runs the tool, so the app can't log chunks first, and it isn't Converse.
+-C call the REST endpoint directly :: A REST endpoint isn't an MCP tool layer for agents.
+
+@1:F1.Q55 #cris-geo
+R regional throttling events
+K stay within EU Regions
+R SCP denies Bedrock usage outside approved EU Regions
+K minimal application change
+K no provisioned capacity
++B EU geographic cross-Region inference profile >0
++B allow the profile plus all source and destination model ARNs in IAM and SCPs >2
+-A Add application-side failover :: Custom routing that an inference profile already does for you.
+-C global cross-Region inference profile :: Global routing leaves the EU and breaks residency.
+-D CreateModelCopyJob :: Model copy is for custom models, not foundation models.
+
+@1:F1.Q58 #query-decomp
+R broad questions that combine
+R must return a final natural-language answer
+K minimal custom orchestration
++A RetrieveAndGenerate >1
++A QUERY_DECOMPOSITION >0
+-B POST_CHUNKING custom Lambda transformation :: Runs on documents at ingestion, not on user questions.
+-C GenerateQuery with TEXT_TO_SQL :: That converts language to SQL for structured stores, not vector query splitting.
+-D creating subqueries in code :: Hand-built decomposition is the custom orchestration to avoid.

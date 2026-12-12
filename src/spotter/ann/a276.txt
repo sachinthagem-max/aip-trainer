@@ -1,0 +1,150 @@
+@3:F3.Q48 #invocation-logs
+R InvokeModelWithResponseStream
+R long evidence packages or produce binary image outputs
+R query invocation metadata in CloudWatch Logs Insights
+R retain complete model input and output records
++C invocation logging to CloudWatch Logs and Amazon S3 in the same account and Region >2
++C Use S3 for large or binary payloads >1
+-A Amazon S3 only :: Drops the CloudWatch Logs Insights requirement.
+-B Send application decision logs to CloudWatch Logs with PutLogEvents :: Custom logs, not complete invocation records.
+-D CloudWatch Logs only :: Large and binary bodies need the S3 destination.
+
+@3:F1.Q54 #kb-citations #agent-data-events
+R show the source document URI and source attributes such as department
+R audit who ran knowledge base queries
+K avoid copying source documents into another repository
++D Add source and department values in S3 sidecar metadata files >0
++D store RetrieveAndGenerate citations >0
++D configure CloudTrail data events for the knowledge base >1
+-A separate S3 audit prefix :: Sidecars must sit next to the source object to attach metadata.
+-B store Retrieve results as answers :: Retrieve gives chunks, not answers, and management events miss KB queries.
+-C Register the S3 prefixes in AWS Glue Data Catalog :: The Catalog doesn't attach attributes to answers or log KB queries.
+
+@3:F6.Q43 #kb-citations #lineage-catalog
+R cataloged source location, schema or source properties
+R original document attribution
+R user invocation that produced the summary
+K minimize custom provenance code
+R avoid relying on displayed footnotes as the only audit artifact
++A Register approved sources in AWS Glue Data Catalog >0
++A attach document-level source attributes during Knowledge Bases ingestion >1
++A store generatedResponsePart and retrievedReferences from citations >4
++A CloudTrail audit records >2
+-B store model invocation logs and final answer text :: Loses the structured sentence-to-source citations.
+-C custom sentence-to-source mapper :: Custom provenance code that citations already give.
+-D store only knowledge base source locations :: Loses the Glue catalog link and sentence mapping.
+
+@3:F2.Q12 #lineage-catalog
+R Amazon S3 and supported JDBC data stores
+R central inventory of source locations, schemas, and properties
+K does not allow copying raw source data only to track lineage
++B Register each source as an AWS Glue Data Catalog table >1
++B store the catalog database and table name in each ingestion run record >1
+-A Bedrock Knowledge Bases S3 metadata sidecar files :: Sidecars cover S3 only, not JDBC sources.
+-C Store source URI, schema version, and source properties as vector-index chunk metadata :: Chunk metadata isn't a central source inventory.
+-D Enable CloudTrail data events :: Logs queries, not source schemas.
+
+@3:F3.Q66 #request-metadata
+R single-turn review requests through InvokeModel
+R Converse for chat-based reviews
+R query that log destination by tenant_id and source_batch_id
+R must not appear in the prompt text
++D requestMetadata request-body field for the Converse review workflow >1
++E X-Amzn-Bedrock-Request-Metadata HTTP header for the InvokeModel review workflow >0
+-A AWS Glue Data Catalog table parameters :: Catalog metadata isn't in invocation logs.
+-B S3 .metadata.json sidecar files :: Sidecars are for KB ingestion, not invocation logs.
+-C Correlate tenant_id and source_batch_id to CloudTrail event history :: Time matching isn't per-interaction tagging in the logs.
+
+@3:F2.Q27 #kb-citations
+R customer-managed vector store
+R show which source passages support specific parts of the answer
+R do not need automated blocking or a fixed JSON response
+K least custom logic
++A Call RetrieveAndGenerate for the knowledge base >0
++A citations that link answer spans to retrievedReferences >1
+-B build a citation mapper :: Custom mapping that RetrieveAndGenerate already returns.
+-C InvokeModel with JSON Schema output :: Shape isn't proof of support.
+-D contextual grounding check :: Blocking scores, not visible span support.
+
+@3:F1.Q6 #org-guardrails #audit-manager
+R many AWS accounts under AWS Organizations
+R maps to responsible AI principles
+R central safeguards for Bedrock inference
+R OU membership changes often
++C Enable Amazon Bedrock policies in AWS Organizations >2
++C references a management-account guardrail version >2
++D AWS Generative AI Best Practices Framework v2 >1
+-A PutEnforcedGuardrailConfiguration in each member account :: Per-account setup when OUs change often.
+-B Framework v1 :: v1 isn't the current framework for new assessments.
+-E use the CloudWatch Logs or S3 records as the main governance framework :: Logs are evidence, not a governance framework.
+
+@3:F4.Q39 #org-guardrails
+R dozens of AWS accounts in two AWS Regions
+R accounts in selected OUs
+R must not be required to update every inference request
+R may apply stricter safeguards
++A versioned Bedrock guardrails in the management account in each required Region >0
++A guardrail resource-based policies for member accounts >1
++A attach AWS Organizations Amazon Bedrock policies to the target OUs >2
+-B include the automated reasoning policy :: Automated reasoning isn't supported in enforced guardrails.
+-C one AWS Organizations Amazon Bedrock policy across both Regions :: Bedrock policies are Region-specific.
+-D account-level Bedrock guardrail enforcements in member accounts :: Per-account, and teams control the baseline.
+
+@3:F5.Q38 #org-guardrails #invocation-logs
+R some requests omit application guardrail identifiers
+R whenever an additional Region is approved
+R enforce centrally managed responsible AI safeguards for the designated accounts
+R add stricter request-level controls
+R retain detailed request and response evidence
++B resource-based policies on the centrally approved guardrails for the member accounts >2
++B model invocation logging in each workload account and Region >4
++D centrally approved guardrails in the management account for each required Region >1
++D publish fixed guardrail versions >2
+-A Add an automated reasoning policy :: Not supported in enforced guardrails, and exceptions shouldn't relax the baseline.
+-C one AWS Organizations Amazon Bedrock policy :: Region-specific policies; a draft version isn't fixed.
+-E require each application to include the selected guardrail ID :: Back to voluntary use, and CloudTrail has no prompt evidence.
+
+@3:F6.Q36 #org-guardrails
+R created an approved baseline guardrail version in the Organizations management account
+R some Bedrock inference calls from member accounts fail
+R keep the baseline guardrail centrally administered
+R avoid relying on after-the-fact reporting
++D resource-based policy that allows workload accounts to apply it >1
++D caller roles have bedrock:ApplyGuardrail >1
+-A Move the baseline guardrail into a security tooling member account :: Org policies reference management-account guardrails.
+-B keep the centrally managed guardrail resource policy unchanged :: Cross-account use also needs the resource policy.
+-C alert on invocations missing guardrail metadata :: After-the-fact reporting, not a fix.
+
+@3:F3.Q56 #guardrail-metrics
+R guardrail interventions, guardrail latency, and throttling
+R must not store prompt or response payloads
++A AWS/Bedrock/Guardrails CloudWatch metrics >0
+-B Run AWS Audit Manager assessments :: Governance evidence, not runtime metrics.
+-C Query CloudTrail management events :: Configuration changes, not interventions or latency.
+-D Enable Amazon Bedrock model invocation logging :: Stores payloads, which the report must avoid.
+
+@3:F1.Q32 #invocation-logs #guardrail-metrics
+R large JSON payloads and images
+R continuous alerts for guardrail interventions
+R model inputs, model outputs, and guardrail evaluations
+K least custom code
++A invocation logging to CloudWatch Logs and S3 >0
++A Alarm on AWS/Bedrock/Guardrails metrics >1
++A AWS::Bedrock::Guardrail data events >2
+-B only to CloudWatch Logs :: Large payloads need S3, and counters are custom.
+-C export application request logs :: CloudTrail lacks bodies; app logs are custom.
+-D sensitive information filters with the NONE action :: Not an audit record of inputs and outputs.
+
+@3:F5.Q72 #layered-checks #pre-not-post
+R exact prompt context and model response used for each released draft
+R must not contain raw patient identifiers
+R detect policy violations in both user input and model output in near real time
+R route the case to a reviewer
+K without building custom ML models
++D Invoke Amazon Comprehend and pattern-based redaction in the Lambda workflow >1
++D apply Amazon Bedrock Guardrails to inputs and outputs >2
++D log only redacted evidence >0
++D trigger a Step Functions review workflow for violations >3
+-A Configure AWS CloudTrail :: No prompt or response evidence and no content checks.
+-B SageMaker Model Monitor and Clarify :: Drift and bias tools, not per-request policy blocks.
+-C scan the bucket with Amazon Macie :: Raw identifiers land in storage before scanning.

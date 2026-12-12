@@ -1,0 +1,144 @@
+@2:F3.Q26 #prompt-cache #cris-geo
+R Daily bursts throttle requests
+R repeated input tokens dominate cost
+R reuse the same long style guide and examples
+R supports Bedrock cache controls for Converse
+K Processing must stay in that geography
++D Enable explicit prompt caching for the shared prompt prefix >2
++D inspect cacheReadInputTokens and cacheWriteInputTokens >1
++E EU geographic cross-Region inference profile ARN >4
++E verify the listed destination Regions >0
+-A configured prompt router :: Routing picks models; it doesn't add capacity or cut repeated-prefix cost.
+-B performanceConfig.latency to optimized :: Targets latency, not throttling or repeated tokens.
+-C from a Global cross-Region inference profile :: Global routing leaves Europe.
+
+@2:F3.Q54 #direct-service-integration
+R JSON requests as large as 180 KB
+R place each request on Amazon SQS
+K ingestion path should not run application code
+R preserve the complete request body
++B HTTP API AWS service integration for SQS-SendMessage with an API Gateway IAM role >2
++B Set MessageBody to $request.body >3
+-A HTTP API Lambda integration :: Runs application code in the ingestion path.
+-C SQS queue resource policy only :: Service integrations need an IAM role for API Gateway to assume.
+-D $request.body.prompt :: JSON-path mapping truncates bodies over 100 KB and drops other fields.
+
+@2:F2.Q52 #audit-split #cris-geo
+R cross-Region inference profiles
+R per-request audit record of the AWS Region that processed each prompt
+R already collects AWS CloudTrail
+K avoid copying full prompts into new logs
++B Review CloudTrail events in the request's source Region >2
++B additionalEventData.inferenceRegion >1
+-A Map each inference profile ID prefix to an approved geography :: A prefix names a geography, not the Region that processed each request.
+-C Query CloudTrail events in each allowed destination Region :: CloudTrail logs cross-Region calls in the source Region.
+-D Enable Bedrock model invocation logging :: Copies prompts into logs, which the team wants to avoid.
+
+@2:F3.Q11 #count-tokens
+R model-native JSON request bodies
+R switch between approved FMs at request time
+R reject or shorten oversized requests before inference
+K without paying for a trial invocation
++C CountTokens for the selected model with the same native request body >3
++C enforce the token budget before invoking the model >2
+-A with a Converse messages payload :: The app sends native bodies; counting a different shape can differ.
+-B JSON schema maxLength rules :: Characters aren't tokens.
+-D shared tokenizer library :: Tokenizers differ per model.
+
+@2:F3.Q43 #stream-metrics
+R messages-based Bedrock API
+R first text often appears too late
+R service-side alarm for model first-token delay
+K without counting total generation time
++D Bedrock TimeToFirstToken metric >2
+-A p95 Bedrock InvocationLatency :: InvocationLatency runs to the last token.
+-B elapsed time until the first server-sent events write :: App-side timing, not a service-side model metric.
+-C API Gateway alarm on integration latency :: Measures the API layer, not model first-token time.
+
+@2:F2.Q55 #model-routing
+R two FMs from the same model family
+R optimize model choice for response quality and cost with minimal custom code
+R know which FM handled each request
++C configured Bedrock prompt router with the two approved models >0
++C set responseQualityDifference >1
++D read trace.promptRouter.invokedModelId >2
+-A API Gateway VTL mapping templates :: Custom routing rules instead of managed quality prediction.
+-B Step Functions Choice state :: Rule-based orchestration code, not managed quality and cost routing.
+-E default Bedrock prompt router :: A default router picks its own model set, not the two approved ones.
+
+@2:F3.Q1 #flows-native
+R choose one specialist Prompt node per ticket
+R match both safety and technical rules, and safety reviews must take precedence
+R without a custom router service
++B Place the safety rule before the technical rule in a Bedrock Flow Condition node >1
++B Connect each branch to the Prompt node >0
+-A return the preferred model ID :: A Prompt node's model is fixed in its config; route to nodes instead.
+-C Place the technical rule before the safety rule :: First match wins, so overlapping tickets skip safety.
+-D call an intelligent prompt router :: Prompt routing picks models by quality and cost, not business priority.
+
+@2:F3.Q14 #logs-insights-index
+R requestMetadata with promptVersion and plantId
+R substring matching
+R already created CloudWatch Logs field indexes
++A Filter requestMetadata.promptVersion with = or IN >2
+-B Aggregate events by requestMetadata.promptVersion first :: Aggregating first doesn't use the index for the initial filter.
+-C with like :: like doesn't use field indexes.
+-D Parse promptVersion from @message :: The field is already extracted and indexed; parsing skips the index.
+
+@2:F3.Q12 #agentcore-gateway-guard
+R MCP tool servers, REST tools, and direct Amazon Bedrock model calls
+R managed security scans to fail releases at configured severity thresholds
+R central guardrail checks before tool execution and after model output
++B InspectorScan actions with severity thresholds >1
++B AgentCore Gateway >0
++B ApplyGuardrail checkpoints >2
+-A Route traffic through Amazon API Gateway :: API Gateway doesn't aggregate MCP tools and model calls.
+-C CodeBuild Test actions with report groups :: Test reports aren't managed security scans with thresholds.
+-D Converse guardrailConfig :: Covers model calls only, not checks before tool execution.
+
+@2:F2.Q49 #agentcore-memory
+R retain raw conversation context during one appointment session
+R must not build patient preferences across future sessions
+R list events by channel and escalation status
+R forbids patient identifiers in metadata
++B short-term memory events under actorId and sessionId >0
++B Add only channel and escalation status as event metadata >2
+-A self-managed long-term strategy :: Long-term extraction builds the cross-session state that's forbidden.
+-C query long-term memory records :: No strategies means no long-term records to query.
+-D leave metadata empty :: Supervisors can't list events by channel or status.
+
+@2:F1.Q52 #timeouts
+R hard 45-second stopping control for only this FM task
+R fallback must occur inside the workflow
+K without changing the Lambda function configuration
++D TimeoutSeconds 45 on the Task state >0
++D catch States.Timeout >1
+-A TimeoutSecondsPath :: An input-driven value isn't a hard 45-second control.
+-B HeartbeatSeconds 45 :: Heartbeat isn't a total timeout.
+-C catch States.TaskFailed :: A timeout raises States.Timeout, which TaskFailed doesn't catch.
+
+@2:F5.Q20 #lmi-config #uncompressed-model
+R 70 GB instruction-tuned LLM
+R does not provide local instance storage
+R artifact download can take longer than the startup window
+R container health check expiring while weights are still loading
+R AWS-managed deployment pattern that reduces custom serving code
++C SageMaker AI LMI container >4
++C set a larger `VolumeSizeInGB` >1
++C increase `ModelDataDownloadTimeoutInSeconds` >2
++C raise `ContainerStartupHealthCheckTimeoutInSeconds` >3
+-A benchmark token throughput before changing startup parameters :: The endpoint can't start yet; fix storage and timeouts first.
+-B inference components, assign a model-level scaling policy :: Scaling doesn't fix startup timeouts.
+-D custom DJL Serving container :: More custom serving code than LMI.
+
+@2:F3.Q68 #provisioned-custom
+R Traffic is predictable for several hours each weekday
+R throttling errors
+R predictable higher invocation capacity for the same Bedrock model
+R avoid production requests before the new capacity is ready
+K minimal operational overhead
++D poll GetProvisionedModelThroughput until InService >3
++D provisionedModelArn as modelId >2
+-A route production traffic when the ARN is returned :: The ARN arrives before capacity is InService.
+-B with the base model ID as modelId :: The base ID uses on-demand, not your provisioned capacity.
+-C Configure cross-Region inference :: Spreads load; not predictable reserved capacity.

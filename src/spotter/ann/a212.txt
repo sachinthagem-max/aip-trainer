@@ -1,0 +1,165 @@
+@2:F4.Q15 #sfn-orchestrate
+R several sequential tool calls
+R next tool call must depend on the previous tool result
+R bounded workflow that records each model decision and tool observation for audit review
+R retries transient tool failures
+K minimizes custom orchestration code
++A AWS Step Functions Standard workflow that invokes the FM >2
++A configures Retry policies >3
++A appends observations to state, and stops on a final answer or step limit >1
+-B Step Functions Express workflow :: Express lacks durable per-execution history for audit.
+-C Create an Amazon Bedrock agent :: Agent orchestration isn't a bounded loop with explicit retries and stop conditions.
+-D groups eligibility checks in a Parallel state :: Parallel can't make the next call depend on the last result.
+
+@2:F6.Q19 #cris-geo #timeouts
+R requests arrive in unpredictable spikes
+R take 20 to 45 seconds
+K does not want to operate model servers or buy committed dedicated capacity
+R eligible for cross-Region inference across the approved US commercial Regions
+R using the default timeout configuration
+K LEAST operational overhead
++A cross-Region Bedrock inference profile >3
++A passing the profile identifier as modelId >0
++B Increase the Lambda timeout to cover the longest expected generation >4
+-C batch inference jobs :: Batch is for offline work, not live recaps.
+-D Enqueue recap requests in Amazon SQS :: Changes the request pattern and still throttles one Region.
+-E application inference profile configured for usage tracking :: Usage tracking adds no cross-Region capacity.
+
+@2:F6.Q12 #appflow-saas
+R maintained in Salesforce Service Cloud
+R retained copy of synchronized case extracts in Amazon S3
+R refresh at least every 15 minutes
+K minimize custom connector and OAuth handling
+R must not back pressure Salesforce updates
+K LEAST custom integration effort
++B Amazon AppFlow scheduled flow from Salesforce to Amazon S3 >3
++B enqueue work in Amazon SQS >4
+-A Salesforce connector directly in Amazon Bedrock Knowledge Bases :: No retained S3 copy for security scanning.
+-C Configure Salesforce outbound messages :: Custom webhook code, and immediate Bedrock calls couple to Salesforce.
+-D poll the Salesforce REST API :: Custom API, OAuth and paging code.
+
+@2:F4.Q59 #private-endpoint
+R on-premises data center
+R private connectivity to a VPC in that Region
+R without routing API traffic over the public internet
+K minimize custom networking components
++A interface VPC endpoint for the Amazon Bedrock runtime service >2
++A forward on-premises DNS queries to Route 53 Resolver inbound endpoint IPs >1
+-B Deploy an HTTPS proxy :: A custom proxy component.
+-C Advertise the connected VPC CIDR :: Without an endpoint, calls still go to the public runtime hostname.
+-D Amazon Bedrock control service :: The control endpoint is for management APIs, not runtime calls.
+
+@2:F4.Q68 #converse-portable #queue-visibility
+R preserve multi-turn semantics without requiring each client to know model-specific request body formats
+R processed later through an existing worker pool
+R different JSON Content-Type values
+R malformed request bodies must be rejected before Lambda is invoked
+R safe if a work item is delivered more than once
++C body validator with a JSON schema model using $default >2
++C calls Bedrock Runtime Converse for chat >0
++C make workers idempotently call Bedrock >4
+-A InvokeModel with one shared chat body :: InvokeModel bodies are model-specific, and visibility timeout doesn't stop duplicates.
+-B parameter validator for required headers and query strings :: Parameter validation doesn't check the body.
+-D JSON schema model for application/json :: Other JSON content types skip validation without $default.
+
+@2:F6.Q57 #converse-portable #cicd-safe
+R consistent Amazon Bedrock chat abstraction
+R native CodeBuild test reports without custom report parsers
+R trigger a compliance workflow from pipeline, stage, and action state changes without polling
++B call Converse or ConverseStream for supported chat models >0
++B collect JUnit XML prompt test files >1
++B EventBridge rules for CodePipeline pipeline, stage, and action state change events >2
+-A call InvokeModel for all chat models :: Normalizing provider payloads by hand isn't a consistent abstraction.
+-C use PipelineDuration and FailedPipelineExecutions alarms :: Metrics alarms don't fire on every stage and action change.
+-D generic JSON prompt test files :: Native reports need a supported format like JUnit XML.
+
+@2:F6.Q20 #agentcore-runtime-session
+R open-source agent code
+R internal tools that expose Model Context Protocol endpoints
+R preserve case context across multiple user turns
+R last several hours without managing agent hosting infrastructure
+K LEAST custom state-management and hosting effort
++A Strands Agents >0
++A native MCP integration >1
++E Deploy the Strands-based agent application to Amazon Bedrock AgentCore Runtime >3
++E same runtimeSessionId for each request in a case >2
+-B pass all conversation state in each InvokeAgentRuntime payload :: Hand-rolled routing and state instead of sessions.
+-C new runtimeSessionId for every user turn :: A new session each turn loses case context.
+-D Expose MCP tools as OpenAPI action group schemas :: Tools already speak MCP, and a stateless wrapper loses context.
+
+@2:F5.Q14 #apply-guardrail #timeouts
+R Map state to process each letter independently
+R guardrail precheck
+R up to 90 seconds
+R only that letter should be sent to review and the remaining Map items should continue
+R prevents application roles from invoking Amazon Bedrock unless the approved guardrail is included
++C catch per-item timeout failures inside the Map item >3
++C configured Lambda and Task timeouts >2
++C explicit Deny with bedrock:GuardrailIdentifier >4
++C Call ApplyGuardrail with source INPUT and source OUTPUT inside each Map item >1
+-A catch timeout failures on the Map state :: A catch on the Map fails the whole Map, not one letter.
+-B use Guardrails CloudWatch metrics to enforce approved guardrail usage :: Metrics observe; they can't block calls.
+-D HTTP Task with TimeoutSeconds set above 90 seconds :: HTTP Tasks cap at 60 seconds.
+
+@2:F6.Q4 #retry-backoff #circuit-breaker
+R a few high-volume tenants consume most invocation capacity
+R retryable service exceptions
+R abandon requests after 3 seconds
+R matches the tenant, normalized question, and current catalog version and is no more than 10 minutes old
+R attribute latency across the container code path and AWS SDK calls
++B per-tenant token-bucket admission >0
++B bounded AWS SDK standard retries with exponential backoff >1
++B open a circuit after failure thresholds >2
++B serve only version-matched fresh cache entries >3
++B emit X-Ray traces from the container and SDK clients >4
+-A Scale the ECS service aggressively :: More containers push harder on the constrained model; no deadline on retries.
+-C use immediate retries before cross-Region fallback :: Immediate retries amplify load, and stale cache breaks the rules.
+-D rate-based rule by source IP :: Source IP isn't tenant, and any fresh entry ignores catalog version.
+
+@2:F6.Q39 #event-fanout
+R publishes objectStatusChanged events to a custom Amazon EventBridge event bus
+R centralized so downstream consumers do not each invoke Bedrock
+R New consumers should be added without changing the curator application or the GenAI integration
+R Failed event deliveries and Lambda execution failures must be captured
+K LEAST integration coupling
++B invokes a Lambda summarizer >1
++B Publish a descriptionGenerated event to EventBridge >2
++B EventBridge target DLQ handling and a Lambda on-failure destination >3
+-A invoke Bedrock inside each subscriber :: Every consumer calls Bedrock for the same record.
+-C Call each downstream application from the summarizer :: Couples the summarizer to every consumer.
+-D Create an API Gateway endpoint that the curator application calls :: Changes the curator app to synchronous calls.
+
+@2:F5.Q46 #private-endpoint #data-residency
+R irreversibly tokenized inside each plant before any request leaves the plant network
+R approved private connectivity to a VPC in that Region
+R use private IP connectivity rather than public service endpoints
+K avoid maintaining proxy fleets
++A interface VPC endpoints for the required Amazon Bedrock runtime APIs >2
++C Run the ingestion, normalization, and tokenization workflow on AWS Outposts in each plant >0
+-B AWS Wavelength Zones :: Wavelength sits in carrier networks, not inside the plant.
+-D Direct Connect public virtual interfaces :: Public VIFs reach public endpoints, not private IPs.
+-E only for the Amazon Bedrock control plane APIs :: Model calls need the runtime endpoint.
+
+@2:F5.Q16 #openapi-import #usage-plans
+R existing REST tooling
+R versioned machine-readable contract
+R validate request payloads before they reach compute
+R per-client throttling
+R prevent consumers from integrating directly with Amazon Bedrock
+K LEAST custom integration effort
++D Define the REST contract with an OpenAPI document >1
++D configure request validation and usage plans >2
++D integrate routes with Lambda that invokes Amazon Bedrock >4
+-A client-side JSON validation :: Client checks don't stop bad payloads reaching compute.
+-B have consumers call Lambda directly :: No contract, validation or per-client throttling.
+-C Define a GraphQL schema in AWS AppSync :: GraphQL, not REST, and no usage plans.
+
+@2:F6.Q34 #mcp-gateway
+R separate MCP servers
+R single endpoint and discover a merged tool catalog
+K does not want to rewrite the existing MCP servers or host new containers
++A each existing MCP server as an MCP target >1
++A connect the assistant's MCP client to the Gateway endpoint >1
+-B as a Runtime target :: Runtime targets forward without aggregating tools.
+-C Create Lambda targets :: Adapter Lambdas and tool definitions are rewriting work.
+-D as an HTTP target :: HTTP targets don't aggregate MCP tools.

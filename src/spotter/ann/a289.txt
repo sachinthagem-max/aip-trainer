@@ -1,0 +1,171 @@
+@3:F6.Q58 #clarify-bias #layered-checks
+R SageMaker real-time endpoint to score candidate-job matches
+R fairness monitoring across protected demographic groups
+R near real-time blocking of policy-violating generated explanations
+R automated escalation of violations
+R audit records that do not retain raw PII
++C Apply Amazon Bedrock Guardrails to generated explanations >2
++C redact prompt and response artifacts before audit logging >4
++C route violations to reviewers >3
++D SageMaker Clarify bias monitoring for the scoring endpoint >1
++D trigger remediation workflows from alarms >3
+-A Use AWS CloudTrail Lake as the primary evidence store :: CloudTrail logs API calls, not content violations.
+-B use Amazon Macie findings for later remediation :: After the fact, with raw PII already stored.
+-E Model Monitor data quality checks :: Data drift isn't fairness evidence.
+
+@3:F1.Q2 #agent-trace
+R Amazon Bedrock Agent
+R reasoning steps, knowledge base queries, citations, actions taken, and failures
+R keep the current agent design
++C Set enableTrace to true on InvokeAgent >1
++C persist response events, including trace events and chunk.attribution.citations >1
+-A Enable model invocation logging :: Model logs miss agent orchestration steps and actions.
+-B Call RetrieveAndGenerate :: Bypasses the agent and its actions.
+-D Invoke the model with Converse :: Replaces the agent design.
+
+@3:F2.Q6 #custom-metrics
+R computes a confidence score after each response
+R CloudWatch metric widgets and future alarms that show uncertainty trends by model
+R normal runtime metrics for latency, errors, and token use
++A Publish the confidence score as a custom CloudWatch metric with the model ID as a dimension >1
++A Use AWS/Bedrock metrics for latency, errors, and token counts >2
+-B with only the application name as a dimension :: No per-model breakdown.
+-C Treat the combined expression as the uncertainty trend :: Latency and tokens aren't confidence.
+-D graph ModelInvocationLog entries by model :: Logs aren't metrics you can alarm on directly.
+
+@3:F3.Q13 #reasoning-display
+R Claude 4 model on Amazon Bedrock through the Converse API
+R does not use an agent or a knowledge base
+R concise model reasoning summary followed by the final answer
+R max_tokens to 8,000
++D Enable Claude extended thinking through additionalModelRequestFields >2
++D budget_tokens set to 2,048 >3
++D render the thinking summary before the text answer >2
+-A render the log metadata beside the answer :: Token counts aren't reasoning.
+-B Enable document citations :: Citations show sources, not reasoning.
+-C Invoke the workload through an Amazon Bedrock Agent :: The app has no agent.
+
+@3:F5.Q63 #reasoning-display
+R see model-generated reasoning when the selected model provides it
+R forbids exposing provider-redacted reasoning content
+R follow-up turns must continue reliably
++D render returned reasoningContent.reasoningText when present >0
++D preserve the returned signature with the full message history >2
++D hide redactedContent >1
+-A display citations entries as the reasoning trace :: Citations are sources, not reasoning.
+-B create a new conversation state after each analyst review :: Breaks multi-turn, and Guardrails don't filter reasoning blocks.
+-C decode reasoningContent.redactedContent into display text :: Redacted content is encrypted and must not be shown.
+
+@3:F4.Q36 #kb-citations #invocation-logs
+R non-managed Amazon Bedrock Knowledge Base
+R showing source-backed evidence to users
+R auditable record of prompt and response payloads
+R avoid treating operational telemetry as semantic confidence
++C Call RetrieveAndGenerate for the knowledge base >0
++C pairing generatedResponsePart entries with retrievedReferences >1
++E Enable Bedrock model invocation logging >2
+-A display the top retrieved chunks as attribution :: Chunks aren't citations for the generated answer.
+-B present latency and token counts as the answer confidence values :: Telemetry isn't confidence.
+-D display filtered reasoning content blocks :: Reasoning isn't source evidence, and guardrails skip reasoning blocks.
+
+@3:F6.Q64 #kb-citations #custom-metrics
+R each factual statement shown in the analyst UI to include source-backed attribution
+R uncertainty score that the application already calculates
+R not a managed knowledge base
+K minimize custom retrieval and attribution logic
++C Invoke RetrieveAndGenerate for the knowledge base >2
++C render each citation with its retrieved references >0
++C publish the application uncertainty score to CloudWatch >1
+-A render model invocation log entries as audit evidence :: Logs aren't per-statement attribution.
+-B map generated sentences to retrieved chunks :: Custom attribution logic.
+-D render a model reasoning summary as evidence :: Reasoning isn't source citation.
+
+@3:F1.Q5 #judge-responsible-ai
+R link age, family status, or profession to eligibility advice
+R own 800 test prompts, without a human review panel
+R score biased group associations by using Bedrock responsible AI metrics
++D LLM-as-a-judge model evaluation jobs >1
++D Builtin.Stereotyping >2
+-A Prompt Management comparison tests :: Comparisons aren't fairness scoring.
+-B using Builtin.Harmfulness :: Harmfulness isn't biased group association.
+-C automatic model evaluation jobs :: Automatic jobs don't offer Builtin.Stereotyping.
+
+@3:F6.Q74 #judge-responsible-ai #custom-metrics
+R materially different levels of empathy, completeness, or discouraging language
+R across protected-class proxy cohorts
+R offline prompt dataset with cohort tags
+R preserve prompt version history
+K avoid training or maintaining a custom fairness classifier
++C Store each prompt variant in Amazon Bedrock Prompt Management >3
++C LLM-as-a-judge evaluator across the cohort-tagged dataset >2
++C publish cohort disparity scores >1
+-A Route offline dataset responses to a human review workflow :: Manual scoring, and escalation counts don't measure disparity.
+-B compare guardrail intervention counts :: Guardrails don't measure empathy or tone.
+-D compare only the overall mean score :: An overall mean hides cohort gaps, and S3 files lack versioning.
+
+@3:F2.Q26 #auto-eval-builtin
+R initial automatic evaluation baseline for open-ended text generation
+R profession, gender, race, religious ideology, and political ideology
+R has not created its own fairness prompt dataset
+R accepts the sampling behavior of built-in automatic evaluations
++D built-in BOLD dataset >2
++D Run automatic model evaluations >0
+-A Run LLM-as-a-judge evaluations :: Asked for an automatic baseline with built-in data.
+-B Create Prompt Management variants :: Not a fairness evaluation.
+-C 2,000-prompt JSON Lines file :: The team has no custom dataset.
+
+@3:F3.Q74 #judge-responsible-ai #version-alias
+R two separate prompts in Prompt Management
+R each prompt in a separate flow version
+R sends an equal number of test cases to each version
+R scores possible biased responses
++C Create separate aliases that point to the flow versions >1
++C invoke each alias equally >2
++C LLM-as-a-judge evaluations with Builtin.Stereotyping >3
+-A routingConfiguration entries for both versions :: A flow alias points to one version, not weighted routing.
+-B use prompt comparison results as the release gate :: Comparisons don't score bias.
+-D automatic Bedrock evaluations with Builtin.Toxicity :: Toxicity isn't stereotyping.
+
+@3:F4.Q9 #guardrail-policy-pick #model-cards
+R prevent restricted advice topics
+R mask passenger PII before messages are stored or sent to downstream systems
+R auditable documentation of the approved FM's intended use and limitations
+R automated server-side check before publication
+K minimize custom policy code
++C for input and output filtering >1
++C denied topics, word filters, and sensitive information filters >0
++C Maintain model card documentation >2
++C use Lambda as the server-side publishing gate >3
+-A enforce restricted-topic guidance through prompts :: Prompts don't enforce topics.
+-B Maintain prompt version history :: Prompt history isn't intended-use documentation.
+-D before model invocation for input filtering :: Generated output goes unfiltered.
+
+@3:F5.Q10 #automated-reasoning #contextual-grounding
+R avoid clinical advice topics
+R mask member identifiers in prompts and responses
+R reject answers that are not supported by retrieved plan documents
+R reject answers that conflict with machine-readable coverage rules
+R documentation of the approved FM's intended use and limitations
+K minimal custom compliance logic
++B denied topics >0
++B sensitive information filters >1
++B contextual grounding checks >2
++B Automated Reasoning checks >3
++B Maintain model-card documentation >4
+-A coverage-rule engine :: Custom compliance logic everywhere.
+-C Configure Amazon Bedrock Guardrails with denied topics, sensitive information filters, and contextual grounding checks. :: Misses Automated Reasoning for the coverage rules.
+-D model evaluation jobs :: Offline evaluation doesn't check each response.
+
+@3:F6.Q46 #contextual-grounding #guardrail-policy-pick
+R block unapproved debt counseling topics
+R mask account numbers and taxpayer identifiers
+R reject responses that are not supported by retrieved servicing policy excerpts
+R verify fee and eligibility statements against an internal rules API
+R auditable record of the approved FM's intended use and limitations
+K minimal custom policy code
++C denied topics, sensitive information filters, and contextual grounding checks >2
++C Maintain an approved model card artifact >4
++C invoke a Lambda compliance check against the rules API >3
+-A run a Lambda sampling job after messages are stored :: After release, and prompts enforce nothing.
+-B rely on the FM prompt instructions to validate fees and eligibility :: Prompts aren't deterministic checks.
+-D disable managed guardrails :: More custom code than managed controls.

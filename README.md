@@ -8,6 +8,7 @@ A study site for the **AWS Certified Generative AI Developer – Professional (A
 - **Exam tools:**
   - **Mock exam:** 75 questions (65 scored + 10 unscored) in 180 minutes, with an estimated scaled score (pass at 750). There are also 20-question drills by domain or weak spot.
   - **Review queue:** due cards from all five memory palaces, on the palaces' Leitner schedule.
+  - **Answer Spotter:** all 396 questions with the deciding words marked (constraints, requirements, distractor bait), the matching phrase in each right option linked back to its cue, the killer phrase struck through in each wrong option, and the rule behind the answer. Modes: Study, Spot (tap the cue words yourself, then answer and get scored) and Pattern drill (questions grouped by rule). Misses go to the shared missed-question list.
   - **Coverage map:** all 98 official skills, checked against the questions.
 - **Per domain:** a memory palace, an 80/20 cram guide and a cue sheet. Some domains also have a quick-recall drill, a crash guide or a study guide. The original first versions are kept as an archive.
 
@@ -21,3 +22,4 @@ Everything saves in your browser's localStorage, and nothing is sent anywhere. T
 - `g/` holds the guides. Each guide has a small bridge script that reports saves and activity to the dashboard.
 - `g/bank.js` is the shared question bank used by the mock exam, the review queue and the weak-spot panels.
 - `src/` holds the build scripts that produced the site. They are kept for reference, and the original data inputs are not included.
+- `src/spotter/` holds the Answer Spotter sources: one annotation file per batch of questions (`ann/`), the rule list (`patterns.txt`), a validator (`parse.js`) and the build script (`build.js`).

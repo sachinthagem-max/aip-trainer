@@ -1,0 +1,150 @@
+@3:F5.Q7 #zero-retention #tool-args-redact
+R emit tool_use requests that update a case management system
+R raw PII is removed before any foundation model invocation
+R no raw Bedrock request or response payloads are captured in Bedrock invocation logging
+R zero durable retention of FM request and response data
+R deleted completely after 90 days
++B Redact input in Lambda by using Comprehend DetectPiiEntities offsets before invoking Bedrock >1
++B set Bedrock data retention to none >3
++B keep model invocation logging disabled >2
++B custom redaction for tool_use parameters >0
++B use S3 Lifecycle Expiration and NoncurrentVersionExpiration >4
+-A set Bedrock data retention to inherit :: inherit follows the parent policy, so zero retention isn't enforced.
+-C enable model invocation logging to CloudWatch Logs :: Logging captures raw payloads, which is forbidden.
+-D set Bedrock data retention to provider_data_share :: Allows retention, and Macie isn't live redaction.
+
+@3:F2.Q67 #zero-retention
+R from us-east-1 and us-west-2
+R versioning-enabled S3 general purpose bucket
+R no Bedrock request or response data to be written to durable AWS storage
+R including replaced versions, to be removed after 90 days
++C Expiration and NoncurrentVersionExpiration rules >3
++D Set Amazon Bedrock data retention to none in each Region >2
+-A Configure S3 Lifecycle Expiration rules for the transcript bucket with a 90-day retention period :: Expiration alone leaves noncurrent versions behind.
+-B anonymize PII in prompts and responses :: Masking isn't zero retention.
+-E leave us-west-2 to inherit :: us-west-2 isn't forced to none.
+
+@3:F6.Q11 #tool-args-redact #macie-at-rest
+R sometimes emits tool_use requests
+R under 100 KB
+R prevent PII exposure during FM interactions
+R detect accidental PII in the stored archive
+K without building custom ML models
++D Lambda privacy gate that calls Amazon Comprehend DetectPiiEntities >1
++D blocks or redacts tool_use arguments before tool execution >0
++E Amazon Macie automated discovery or targeted discovery jobs >3
+-A rely on the guardrail to remove PII from text and tool_use output parameters :: Guardrail PII filters don't cover tool_use parameters.
+-B Enable Bedrock model invocation logging :: Logging captures raw prompts.
+-C Use Amazon Macie discovery as a synchronous request filter :: Macie scans S3 at rest; it isn't an inline filter.
+
+@3:F2.Q75 #tool-args-redact
+R uses Converse tool use to open service tickets in a third-party system
+R masks PII in normal text responses
+R places guest email addresses and reservation notes in toolUse.input
+R must not receive sensitive tokens
++A Inspect and redact tool arguments in the tool handler before the API call >2
+-B Sanitize client messages before calling Converse :: The model can still generate sensitive tool arguments.
+-C Validate tool arguments against the tool schema :: Schema checks don't inspect values in allowed fields.
+-D Configure Guardrails sensitive information filters :: Guardrails don't cover toolUse.input.
+
+@3:F6.Q22 #tool-args-redact #guardrails-io
+R emit tool_use function-call parameters
+R block unsafe content in both prompts and natural-language responses
+R mask PII in text responses
+R prevent unredacted PII from being stored in model invocation logs or passed in tool-call parameters
+K least custom moderation code
++B content filters and sensitive information filters >1
++B application-side redaction for tool_use parameters >3
++B avoid raw model invocation logging >3
+-A custom word filters :: Exact words can't detect PII.
+-C Model PII categories as denied topics :: Topics are themes, not PII entities.
+-D Rely on guardrail PII masking for tool_use parameters :: Guardrails don't mask tool_use parameters; encryption doesn't redact.
+
+@3:F3.Q52 #pre-not-post #guardrails-io
+R years of English and Spanish chat transcripts in Amazon S3
+R PII to be redacted before indexing
+R mask, not block, PII in live prompts and responses
+K avoid custom offset-based redaction code
++A Set PII entity actions to ANONYMIZE >2
++E ONLY_REDACTION mode with RedactionConfig >1
+-B ONLY_OFFSETS mode :: Offsets mean custom redaction code.
+-C Call ApplyGuardrail with source OUTPUT after model generation :: Leaves prompts unmasked.
+-D without RedactionConfig :: ONLY_REDACTION requires RedactionConfig.
+
+@3:F5.Q36 #pseudonymize
+R prevent raw identifiers from being sent to the foundation model
+R keep the same placeholder for the same entity throughout a matter
+R allow authorized reviewers to restore identities
+K does not want to train or operate a custom ML model
+K LEAST operational overhead
++D Amazon Comprehend PII detection >0
++D stores an encrypted placeholder map >2
++D deterministic pattern rules >1
+-A replace detected entities with entity type labels :: Generic labels aren't consistent per entity or reversible.
+-B rely on guardrail traces for reviewer reidentification :: Masking isn't reversible; traces aren't a mapping.
+-C Use Amazon Macie to classify transcript objects :: Macie classifies stored objects; it doesn't pseudonymize.
+
+@3:F6.Q60 #guardrails-io
+R loyalty IDs in a fixed pattern
+R retain product names, store numbers, purchase dates, and complaint categories
+R does not need to reidentify customers later
+R avoid sending raw identifiers to the FM or returning them to analysts
+K least operational overhead
++A sensitive information filters for PII and a regular expression filter for loyalty IDs >0
++A Apply anonymization to both prompts and responses >3
+-B handle loyalty IDs through prompt instructions :: Prompts aren't a deterministic control for the custom ID.
+-C Run Amazon Macie sensitive data discovery :: Macie doesn't anonymize inline.
+-D Apply a Bedrock guardrail only to model responses :: Custom preprocessing code when a guardrail covers both.
+
+@3:F1.Q12 #model-cards #invocation-logs
+R versioned governance records with intended use, risk rating, evaluation results, and recommendations
+R request-level source attribution in decision logs with a defined retention period
++A Create SageMaker model cards with valid model-card JSON >0
++A Pass source IDs in requestMetadata and set retention >1
+-B Add source IDs as CloudWatch log group tags :: Group tags aren't per request.
+-C Store evaluation reports in S3 with lifecycle retention :: No model card governance record.
+-D CloudWatch log group in another Region :: Invocation logs must stay in the same Region.
+
+@3:F6.Q35 #model-cards
+R intended use, risk rating, evaluation observations, and the current approval state
+K does not want to create placeholder SageMaker model objects solely for governance
+R immutable history of substantive governance edits
+R enforce allowed review states before deployment
+K LEAST custom audit infrastructure
++B Create SageMaker Model Cards through CI/CD APIs >1
++B set ModelCardStatus for the review workflow >3
++B use model-card versions as the change history >2
+-A from SageMaker Model Registry package imports :: Needs model packages, and imported fields can be wrong.
+-C store approval state in tags :: Tags aren't governance content or history.
+-D set ModelCardStatus to Archived after initial approval :: Archived cards shouldn't be updated.
+
+@3:F3.Q41 #model-cards
+R intended use, risk level, training and evaluation evidence, observed limitations, and recommended controls
+R versioned record that can be shared as a PDF
++D Create a SageMaker Model Card for each release >0
++D export the version to PDF >1
+-A SageMaker Model Registry model package :: Registry versions models; Model Cards hold governance fields and export PDFs.
+-B Create a Lambda workflow :: Custom build of what Model Cards provide.
+-C Create a versioned Amazon S3 folder :: Manual documentation, not structured cards.
+
+@3:F4.Q35 #model-cards
+R model purpose, risk classification, review status, evaluation observations, source data provenance, and runtime decision events
+R automatable from the deployment pipeline
+R preserve a review history as artifacts change
++C Create SageMaker Model Cards through the API with schema-compliant governance content >0
++C validate imported model-package details before approval >2
++C catalog RAG datasets with AWS Glue crawlers and ETL jobs >0
++C persist FM decision events in CloudWatch Logs >0
+-A use AWS Glue resource tags for source attribution :: Tags aren't lineage, and imports go unvalidated.
+-B approve the imported content as regulatory evidence :: Imported fields can be missing or wrong.
+-D Create AWS Glue Data Catalog tables as the main model governance artifacts :: The Catalog holds dataset metadata, not model governance.
+
+@3:F2.Q13 #invocation-logs
+R separate member accounts
+R request and response payloads and metadata for supported model calls
+R aggregate records after initial capture
++D Turn on Amazon Bedrock model invocation logging in each workload account and Region >1
++D Write to same-account, same-Region destinations, then aggregate centrally >2
+-A Create organization CloudTrail trails :: CloudTrail lacks request and response payloads.
+-B Monitor AWS/Bedrock/Guardrails metrics :: Metrics have no payloads.
+-C send Bedrock model invocation logs directly to a central S3 bucket :: Initial delivery must be same account and Region.

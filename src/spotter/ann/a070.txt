@@ -1,0 +1,158 @@
+@1:F4.Q3 #kb-metadata
+R limit results to authorized product families
+R filter by authoring team
+R exclude documents older than a supplied effective timestamp
+K keep managed Knowledge Bases ingestion and avoid building a custom vector retriever
++B `.metadata.json` files for each S3 object >3
++B product families as `STRING_LIST` >0
++B effective timestamp as `NUMBER` >2
++B one logical `RetrievalFilter` expression >1
+-A S3 user-defined metadata headers :: KBs ignore S3 user metadata; they read .metadata.json files.
+-C Attach S3 object tags :: Object tags aren't KB metadata, and filters must combine in one expression.
+-D Convert the corpus into RFC4180 UTF-8 CSV files :: CSV metadata values are strings, so numeric timestamp filters fail, and PDFs must be rebuilt.
+
+@1:F4.Q5 #converse-portable
+R multi-turn exchanges with explicit speaker roles
+R reusable behavior instruction separate from user turns
+R reduce model-provider-specific request transformations
++A messages array, role-based content blocks >0
++A a separate system instruction >1
++A common inference parameters >2
+-B Anthropic messages payload :: Provider-specific body keeps the per-provider transformations.
+-C single prompt string, alternating human and assistant delimiters :: Flattens roles into text with instructions embedded.
+-D inputText, textGenerationConfig :: A Titan-style body, with history and instructions mashed together.
+
+@1:F4.Q12 #wa-lens
+R AWS-maintained generative AI best practices
+R airline-specific review criteria
+R consistent improvement plans, and progress tracking over time
+R without becoming the mechanism that deploys the applications
++C add the Generative AI Lens >0
++C publish a custom lens for airline controls >1
++C use milestones and reports >2
+-A custom lens that duplicates Generative AI questions :: A copy isn't AWS-maintained, and new major versions aren't applied automatically.
+-B manually add the Framework Lens :: The Framework Lens is applied automatically, and a DRAFT lens can't be shared.
+-D apply it before publishing :: An imported lens stays DRAFT until published, so it can't be applied yet.
+
+@1:F4.Q13 #managed-over-custom #prompt-optimize
+R changes which improve responses for one audience sometimes degrade responses for another
+R automatically rewrites the prompt, grades outputs against representative samples
+R across three supported Bedrock models
+K minimal custom orchestration
++B Advanced Prompt Optimization job >1
++B evaluation samples, matching variables, an evaluator >1
++B the three target models >2
+-A OptimizePrompt API separately for each target model :: Simple optimization rewrites without grading against samples, one model at a time.
+-C manually revise the prompt template :: Manual and ungraded; not an automatic loop.
+-D test each variant in the prompt builder :: Prompt Management compares by hand; it doesn't rewrite or grade.
+
+@1:F4.Q14 #embed-pick
+R existing AWS Lambda based pipeline
+R normalized floating-point vectors and section-level metadata
+R 512-dimensional vectors met the target
+R each logical section is below the Titan Text Embeddings V2 input limit
+K LEAST unnecessary vector storage
++A split records into logical sections >3
++A dimensions 512 >2
++A store normalized float vectors with section metadata >1
+-B dimensions 1024 :: 1,024 dimensions store more than the 512 that met recall.
+-C embeddingTypes ["binary"] :: Binary vectors don't fit the float schema.
+-D maxTokenCount, and topP :: Generation parameters don't apply to embedding models.
+
+@1:F4.Q22 #vector-store-pick #chunk-strategy
+R loses nearby section context
+R 45 custom metadata attributes plus several-kilobyte section descriptors
+R documented vector-store integration
++B customer-managed OpenSearch Serverless vector index >2
++B Configure the vector field with faiss >2
++B use hierarchical chunking >0
+-A Store embeddings in a numeric array column :: Aurora KBs need the documented pgvector schema, not a numeric array.
+-C Amazon S3 Vectors vector index >1 :: S3 Vectors caps metadata at 35 keys and 1 KB per vector.
+-D Configure the vector field with nmslib :: nmslib isn't supported for KB vectors.
+
+@1:F4.Q26 #managed-over-custom
+R semantic search with metadata filters
+K avoid custom chunking jobs, custom embedding pipelines, and database administration
+R refreshed weekly
+R without a separate retrieval service
++B Amazon Bedrock Knowledge Base with an S3 data source >1
++B quick create an OpenSearch Serverless vector store >1
++B sync the data source >2
++B include metadata for filters >0
+-A run AWS Lambda to chunk S3 documents :: Self-run domain plus custom chunking and embedding.
+-C run AWS Step Functions to chunk S3 documents :: Custom chunking and embedding pipeline the stem rules out.
+-D Aurora PostgreSQL cluster with the pgvector extension :: Database administration plus a custom Glue pipeline.
+
+@1:F4.Q30 #callback-wait
+R collect missing details
+R pause for several hours between messages
+R any stateless Lambda worker must be able to continue
+R Comprehend custom classification endpoint
+K LEAST custom orchestration code
++C Persist session context and callback tokens in DynamoDB >2
++C classify each turn with the Comprehend endpoint >3
++C Step Functions Standard callback tasks >1
+-A Wait states and Lambda polling :: Polling loops are custom orchestration the callback pattern avoids.
+-B infer intent from transcripts with Bedrock prompts :: Ignores the existing Comprehend classifier.
+-D Step Functions Express tasks :: Express workflows cap at 5 minutes; pauses last hours.
+
+@1:F4.Q40 #appconfig-flags #converse-portable
+R without redeploying the Lambda function
+R one normalized request and response path
+R allowing model-specific request fields
+K avoid direct configuration-store SDK calls in the handler
++B AWS AppConfig Lambda extension >3
++B call Converse with common parameters in inferenceConfig >1
++B native parameters in additionalModelRequestFields >2
+-A call InvokeModel with one shared request body :: InvokeModel bodies differ per provider.
+-C Read the parameters with the AWS SDK inside the Lambda handler :: Direct SDK calls are what the team wants to avoid.
+-D in additionalModelResponseFieldPaths :: That field picks response fields; request fields go in additionalModelRequestFields.
+
+@1:F4.Q43 #capability-check #custom-eval-data
+R available in the deployment Region, is not deprecated, is compatible with the runtime API
+R question answering over operational procedures and short text summarization
+R justified by benchmark results
++A querying ListFoundationModels and GetFoundationModel in the target Region >0
++A checking model-specific API compatibility >0
++A separate automatic evaluation jobs for question answering and summarization >1
+-B treat Converse support as implicit :: Converse support is per model and must be checked.
+-C preferred provider model cards :: Cards don't prove Bedrock Region availability or API support.
+-D bedrock-mantle /models endpoint :: That lists models for the OpenAI-compatible path, not Converse.
+
+@1:F4.Q46 #prompt-regression #version-alias
+R reusable set of edge-case inputs before each release
+R preserve the approved prompt and inference configuration for rollback
+R surface regression results in CloudWatch
+K minimal manual testing
++C create version snapshots for release candidates >1
++C orchestrate edge-case tests with Step Functions >0
++C publish regression metrics to CloudWatch >2
+-A create versions after deployment :: Versions after deployment can't roll back; extra fields don't override base settings.
+-B Manage prompts in S3 objects :: A custom store without managed versions and variants.
+-D editable drafts :: Mutable drafts can't be rolled back to, and console comparison is manual.
+
+@1:F4.Q47 #chunk-strategy
+R narrowly scoped questions
+R definitions and exceptions that appear elsewhere in the same section
+R precise matching on short passages
+R include surrounding section material
+K without maintaining custom preprocessing code
++C HIERARCHICAL chunking >3
++C smaller child chunks for matching >2
++C larger parent chunks for returned context >3
+-A NONE chunking :: Whole documents as chunks lose precise matching.
+-B FIXED_SIZE chunking :: Overlap adds a few tokens, not the whole section.
+-D SEMANTIC chunking :: Better boundaries but no child-to-parent context swap.
+
+@1:F4.Q54 #version-alias #prompt-vars
+R reusable instruction framework
+R supply claim-specific values at runtime
+R enforces responsible AI policies on both user input and generated output
+R stable production artifact rather than a mutable working copy
+K LEAST custom code
++B create a prompt version >3
++B invoke Converse with the versioned prompt ARN and promptVariables >1
++B apply the guardrail through guardrailConfig >2
+-A keep the DRAFT prompt for production :: Drafts are mutable working copies.
+-C apply the guardrail through InvokeModel headers :: The app uses Converse, which takes guardrailConfig; also TEXT for a role framework.
+-D messages, and system :: A managed prompt supplies its own system text; values go in promptVariables.

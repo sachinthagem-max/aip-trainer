@@ -1,0 +1,148 @@
+@2:F2.Q56 #sagemaker-inference-mode
+R not available through Amazon Bedrock
+R between 2 MB and 3 MB
+R consistently low latency during interactive review sessions
+R requests arrive steadily during business hours
+R within 45 seconds
++D SageMaker AI real-time endpoint >2
++D call InvokeEndpoint during each review session >3
+-A SageMaker Asynchronous Inference :: A queue for big or long jobs, not interactive low latency.
+-B Package the model artifacts and container logic in AWS Lambda :: Lambda isn't FM hosting for a large container model.
+-C SageMaker Serverless Inference :: Cold starts don't give consistent low latency for steady traffic.
+
+@2:F2.Q8 #kill-switch
+R Web requests invoke a Lambda function synchronously
+R bulk jobs invoke the same function from an SQS event source mapping
+R stop all invocation paths within minutes
+K keep the code unchanged
+R resume with one configuration change
++C reserved concurrency to 0 >2
+-A reserved concurrency to 1 :: One concurrent run keeps corrupting edits.
+-B Disable the Lambda SQS event source mapping :: Stops bulk jobs only; web requests still run.
+-D Reduce the Lambda function timeout to 1 second :: Invocations still start, and partial calls can still post.
+
+@2:F2.Q34 #bda-multimodal
+R signed PDF forms, accident photos, and recorded phone calls
+R summaries, transcripts, and selected fields from forms
+R managed extraction workflow
+R process files after upload, not inline
++A BDA project with required standard outputs and needed custom output configuration >2
++A Call InvokeDataAutomationAsync >3
+-B configured only for image output :: Leaves PDFs and calls to custom extractors.
+-C Use Lambda consumers to run file-type extraction code :: Custom extraction code, not managed.
+-D call Lambda extractors for each file type :: Custom extractors per file type.
+
+@2:F1.Q46 #least-privilege
+R calls the Converse API against one approved foundation model
+R always passes an existing guardrail ID
+R short-term credentials and least-privilege access
++D Federate the IdP to IAM Identity Center >2
++D bedrock:InvokeModel on the model >0
++D bedrock:GetGuardrail and bedrock:ApplyGuardrail on the guardrail >1
+-A bedrock:InvokeModelWithResponseStream :: That's the streaming permission; Converse needs InvokeModel.
+-B bedrock:InvokeModel on the model and bedrock:GetGuardrail on the guardrail. :: Missing ApplyGuardrail for the guardrail in the request.
+-C bedrock:Converse :: There's no bedrock:Converse IAM action; Converse uses InvokeModel.
+
+@2:F2.Q65 #validate-in-handler #converse-portable #queue-visibility
+R switch among supported chat models without changing their payload format
+R can wait several minutes
+R longer than 30 seconds
+R reject malformed JSON before queuing work
+R application must still enforce business rules
++A Validate application/json bodies in API Gateway REST >3
++A set visibility timeout for Lambda processing >2
++A use idempotent consumers >4
++D Bedrock Runtime Converse API for the chat path >0
+-B then enqueue requests that pass validation :: Gateway validation checks schema and presence, not business rules or formats.
+-C set message retention for draft duration :: Retention isn't visibility; messages reappear mid-processing.
+-E Call InvokeModel for the chat path with a shared messages payload :: InvokeModel bodies are model-specific.
+
+@2:F2.Q7 #stream-events
+R several supported chat models share one messages-based integration
+R update text as soon as each chunk arrives
+R show token usage only after each response completes
++B Append contentBlockDelta.delta.text by contentBlockIndex as deltas arrive >1
++B read usage from the final metadata event >2
+-A Append contentBlockStart data :: contentBlockStart only opens a block; text comes in deltas.
+-C until messageStop :: Waiting for messageStop delays display until the end.
+-D without contentBlockIndex :: Ignoring the index mixes text from different blocks.
+
+@2:F1.Q67 #model-routing #batch-flex
+R Most prompts are English and routine
+R two supported Anthropic text models from the same family
+K does not want application code to classify prompt complexity
+R nightly summary job can finish before business opens
+R eligible for a cost-optimized Bedrock service tier
++B configured Amazon Bedrock prompt router for the same-family models >1
++B responseQualityDifference criteria >2
++D service_tier set to flex >4
++D keep interactive chat requests on Standard or higher tiers >0
+-A Model Distillation :: Distillation isn't supported for these Anthropic models.
+-C application inference profiles :: Tags track cost; they don't cut it.
+-E send all interactive requests to the larger model :: Caching is best effort and every prompt still hits the big model.
+
+@2:F2.Q60 #flows-native #version-alias
+R call the approved production version
+R stream workflow output to users
+R include trace details during rollout
++A Call InvokeFlow for the production flow alias >0
++A set enableTrace for rollout sessions >2
++A provide one input object >1
+-B for the latest flow draft :: A draft isn't the approved production version.
+-C Call InvokeModel with the production flow alias :: InvokeModel calls models, not flows.
+-D provide batched input objects :: InvokeFlow takes exactly one input object.
+
+@2:F2.Q57 #stream-metrics
+R p95 response latency increased, but answers also became longer
+R whether generation throughput degraded
+R without storing prompt or response text
+K least change
++B metric math graph for OTPS >1
++B OutputTokenCount, InvocationLatency, and TimeToFirstToken >0
+-A query token-count metadata from S3 logs :: Log queries take more setup and still don't give throughput directly.
+-C Instrument Bedrock SDK calls with X-Ray subsegments :: Code changes, and timing alone ignores longer answers.
+-D compare both metric trends :: Separate charts don't compute tokens per second.
+
+@2:F2.Q9 #q-developer
+R move the service to Java 17 with minimal manual rewrite work
+R review generated changes before merging them
++B Java transformation from Java 11 to 17 >0
++B review the summary and file diff >1
+-A accept language update suggestions as developers edit each changed file :: File-by-file manual rewriting.
+-C Use the Amazon Q Developer Refactor action on selected packages :: Refactor isn't a version upgrade transformation.
+-D project code review :: Finds issues; it doesn't upgrade Java versions.
+
+@2:F2.Q22 #agent-squad
+R independent agents for orders, products, or human escalation
+R application-owned records of conversation history and route decisions in DynamoDB
+R support platform team must own the routing code in Lambda
+R AWS multi-agent orchestration guidance for custom coordination logic
++C Agent Squad orchestrator in Lambda >2
++C Amazon Bedrock classifier for agent selection >3
++C persist conversation history and route decisions in DynamoDB >1
+-A Amazon Bedrock multi-agent collaboration :: Managed supervisor routing, not team-owned Lambda code.
+-B Strands router in Lambda :: A hand-built router, not the Agent Squad guidance pattern.
+-D custom MCP server :: MCP standardizes tools; it doesn't orchestrate agents.
+
+@2:F1.Q35 #callback-wait
+R approved by a compliance reviewer before release
+R Reviews can take several days
+R Regional API Gateway REST API
+R avoid custom polling loops and keep one auditable execution
++C Standard Workflow callback task with arn:aws:states:::apigateway:invoke.waitForTaskToken >3
++C invoke the Regional REST review API >2
+-A invoke a private review API :: The optimized API Gateway integration doesn't support private APIs.
+-B Express Workflow request-response task :: Express can't wait days, and request-response doesn't pause.
+-D start another workflow after the review :: Splits one summary across two executions.
+
+@2:F3.Q3 #lmi-config
+R already shards one model copy across all GPUs
+R required maximum prompt length and concurrent requests
+R GPU out-of-memory errors
+R selected the instance only from fp16 model-weight size
+K keep the prompt length and instance type
++B Account for model weights and KV-cache memory >3
++B tune option.max_rolling_batch_size within GPU capacity >2
+-A Lower option.tensor_parallel_degree :: Fewer GPUs per copy means less memory per copy, making OOM worse.
+-C Reduce option.max_rolling_batch_size empirically until OOM stops :: Trial and error without sizing the KV cache.
+-D Increase job_queue_size :: A bigger queue doesn't reduce concurrent GPU memory.

@@ -1,0 +1,148 @@
+@4:c28 #stream-metrics
+R improve perceived responsiveness
+R instrument both the initial visible delay and the total generation duration
+K cannot change the foundation model or add a separate asynchronous workflow
+K LEAST operational change
+B page remains blank
++B Bedrock streaming runtime API >0
++B render tokens as they arrive >4
++B TimeToFirstToken and InvocationLatency >1
+-A reduce max_tokens for every request >0 :: Still nonstreaming, so the page stays blank until the end.
+-C monitor Invocations and InvocationLatency >1 :: Invocations counts calls; it doesn't measure the first visible delay.
+-D render the completed response immediately >4 :: A nonstreaming Converse call still shows nothing until generation finishes.
+@4:c29 #latency-optimized
+R lower latency for interactive requests
+K keep the same FM and application integration
+K has not approved changing Amazon Bedrock inference service tiers or buying reserved capacity
+R attempt normal processing rather than failing
++B performanceConfig.latency to optimized >0
++B on each supported inference request >0
++B inspect the response and CloudTrail to confirm the served configuration >3
+-A Set maxTokens lower >0 :: Shorter output isn't latency-optimized inference.
+-C on the first request in each chat session >0 :: Latency optimization is per call; later turns don't inherit it.
+-D Leave performanceConfig.latency at standard >0 :: Streaming improves perception but doesn't lower model latency.
+@4:c30 #latency-optimized
+R faster responses during active incidents
+K keep the same FM
+K will not approve Reserved capacity or a Priority service tier premium
+R reduce prompt-size-related fallback to Standard latency
+B about 12K tokens
++C Prune retrieved context and cap response tokens >3
++C performanceConfig.latency set to optimized >0
++C leave service_tier unset >2
+-A service_tier set to default and omit performanceConfig.latency >0 :: Default is just Standard; without the latency flag nothing gets faster.
+-B Keep retrieved context unchanged >3 :: Oversized requests still fall back to Standard latency.
+-D service_tier set to flex >0 :: Flex trades speed for discount, the opposite of incident needs.
+@4:c31 #latency-optimized #batch-flex
+R improves dispatcher-facing responsiveness
+R can tolerate longer processing
+K avoid Reserved capacity and Priority service-tier premiums
+K use request-level controls
+B cannot be changed to add response streaming
++B `performanceConfig.latency` set to `optimized` >0
++B `service_tier` set to `flex` >1
+-A `service_tier` set to `default` >1 :: Default is Standard pricing, so replays get no discount.
+-C `service_tier` set to `priority` >2 :: Priority carries the premium finance asked to avoid.
+-D replay-analysis requests with `performanceConfig.latency` set to `optimized` >1 :: Puts the premium on live calls and speeds up the delay-tolerant replays instead of discounting them.
+@4:c32 #prompt-cache
+R lower repeated input cost
+R report cache use from each response
+K using the approved rule text as written
+R supports explicit prompt caching with cache checkpoints
+B each shipment description is different
++C Place the rules before the shipment fields >0
++C add cache checkpoints to that reusable prefix >3
++C Converse TokenUsage cache fields >1
+-A Call CountTokens before each Converse request >0 :: Estimates tokens; caches nothing.
+-B Place the shipment fields before the rules >4 :: Changing data first breaks the reusable prefix, so nothing caches.
+-D Use implicit prompt caching >3 :: The model supports explicit checkpoints; implicit caching isn't the documented control here.
+@4:c33 #semantic-cache
+R same business question with different wording
+R reduce expensive generation calls
+R improve p95 response time
+K high-confidence match for the current question and the same corpus version
++C embedding for each normalized question >0
++C thresholded cache hit scoped by corpus version >3
++C invoke Amazon Bedrock on misses >1
+-A cache assistant responses by normalized query string >0 :: Exact keys miss reworded questions.
+-B deterministic hash of each normalized question >0 :: Hashes match only identical text, not paraphrases.
+-D Amazon Bedrock prompt caching >1 :: Caches prompt prefixes; every question still runs generation.
+@4:c34 #semantic-cache
+R same catalog questions with different wording
+B answers are stable during each term
+R Most token cost comes from repeated model generation
+B not from a long shared prompt prefix
+R reduce cost and latency while preserving answer quality
++A read-through semantic cache >0
++A return high-similarity hits >4
++A write misses after Bedrock responds >2
+-B cache exact responses at edge locations >0 :: Exact-match keys miss reworded questions.
+-C Use student ID and course ID as cache-key parameters >0 :: Exact per-student keys don't share answers across wording.
+-D explicit Amazon Bedrock prompt caching >3 :: Cost is generation, not a shared prefix, so prefix caching barely helps.
+@4:c35 #prompt-versions-sampling
+R returns different labels for identical clauses
+R compare prompt and sampling changes before updating production
+K Production must use a saved prompt version
+B Claude Sonnet 4.5
++D Prompt Management variants >1
++D lower temperature settings >0
++D create the best variant as a version >2
+-A both temperature and top_p >3 :: Claude 4.5 models reject temperature and top_p together.
+-B Test raw Converse calls >2 :: Testing outside Prompt Management doesn't give a saved, comparable variant.
+-C override inferenceConfig >2 :: You can't override inferenceConfig when invoking a managed prompt version.
+@4:c36 #converse-params
+R A/B testing inference settings on Anthropic Claude Haiku 4.5
+R stable outputs
+K without changing APIs
+B sends maxTokens, temperature, topP, and topK in the common request configuration
+B repeated sentence openings
++A low temperature in inferenceConfig >1
++A Move top_k to additionalModelRequestFields >3
++A omit topP in the Claude 4.5 arm >0
+-B Rename topK to top_k in inferenceConfig >3 :: inferenceConfig has no top-k field under any name.
+-C Keep maxTokens and a low topP >4 :: Low topP is what caused the repetitive openings editors rejected.
+-D Keep maxTokens, topP, and topK in inferenceConfig >3 :: topK still isn't valid in inferenceConfig.
+@4:c37 #converse-params
+R vary too much in wording and sometimes include extra details
+R model-specific `top_k` request field
+R offline A/B-style comparison of two sampling configurations
+B invokes a model ID directly through the Converse API
++B lower `temperature` and `topP` >0
++B pass `top_k` through `additionalModelRequestFields` >1
++B score outputs with an Amazon Bedrock evaluation >2
+-A higher `temperature` and `topP` >0 :: Higher values increase variation.
+-C set `maxTokens` to the selected model maximum >0 :: A bigger cap invites extra details and doesn't touch sampling.
+-D Configure two Prompt management prompt versions >3 :: A prompt version as modelId can't take inferenceConfig overrides.
+@4:c38 #kb-metadata #retrieve-vs-rag
+R fully managed Amazon Bedrock knowledge base
+R filterable metadata attributes for jurisdiction and edition
+R separate Amazon Bedrock model call that applies a custom prompt
+R irrelevant excerpts from other jurisdictions
+B requests 40 chunks for every query and performs custom reranking
++C Call Retrieve with managedSearchConfiguration >0
++C numberOfResults closer to the displayed excerpt count >4
++C andAll filter for jurisdiction and edition >3
+-A orAll filter >3 :: OR matches either attribute, so other jurisdictions still leak in.
+-B Call RetrieveAndGenerate >2 :: It generates its own answer, replacing the custom-prompt generation step.
+-D Call Retrieve with vectorSearchConfiguration >0 :: vectorSearchConfiguration and overrideSearchType are for custom knowledge bases, not fully managed ones.
+@4:c39 #kb-metadata
+R customer-managed Amazon Bedrock Knowledge Base
+R Operators include these values in normal questions
+R sends only a single query string
+K least application code
++B implicit metadata filtering >1
++B vectorSearchConfiguration >0
+-A explicit vectorSearchConfiguration filter >2 :: The client has no structured filter values; it sends only a query string.
+-C Use managedSearchConfiguration >0 :: managedSearchConfiguration is for managed knowledge bases only.
+-D Set overrideSearchType to HYBRID >1 :: Hybrid search doesn't extract metadata filters from the question.
+@4:c40 #kb-metadata #hybrid-rerank
+R nmslib engine
+R does not store raw document text as a filterable field
+R mix exact policy codes with natural-language questions
+K without adding another model call in the request path
++B faiss engine and a filterable text field >0
++B vectorSearchConfiguration metadata filters >1
++B HYBRID search >2
+-A Move the knowledge base to a fully managed configuration >2 :: Managed KBs don't offer this semantic-only setup, and a bigger result set adds noise.
+-C Keep the OpenSearch Serverless index on the nmslib engine >0 :: Serverless metadata filtering needs the faiss engine.
+-D implicitFilterConfiguration with a Claude model >3 :: Implicit filtering adds a model call in the request path.

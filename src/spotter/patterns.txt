@@ -1,0 +1,161 @@
+# id | family | rule
+managed-over-custom | Managed vs custom | Managed feature beats custom code when the stem says least overhead or least code
+sfn-orchestrate | Managed vs custom | Multi-step, branching or long workflows: Step Functions orchestrates; don't hand-roll it in one Lambda
+callback-wait | Managed vs custom | Wait for a human or external event: Step Functions Standard with .waitForTaskToken callback
+distributed-map | Managed vs custom | Large S3 fan-out: Step Functions Distributed Map with child workflows
+sfn-bedrock-s3 | Managed vs custom | Step Functions has an optimized Bedrock task that reads and writes S3 directly
+direct-service-integration | Managed vs custom | API Gateway can call AWS services directly; no Lambda needed just to forward
+deterministic-in-code | Managed vs custom | Deterministic math or rules belong in code (Lambda node), not in a model prompt
+flows-native | Managed vs custom | Prompt Flows: Prompt, Condition and Lambda nodes, invoked through a versioned alias
+iac-one-template | Managed vs custom | One IaC template set promoted through pipelines with per-environment parameters
+eventbridge-pipes | Managed vs custom | Source to target with filter and enrichment and no glue code: EventBridge Pipes
+appflow-saas | Managed vs custom | SaaS (Salesforce etc.) to S3 on a schedule: Amazon AppFlow
+amplify-ai-ui | Managed vs custom | Chat UI fast in a React app: Amplify AI Kit components (AIConversation)
+q-developer | Managed vs custom | Developer productivity and code help in the IDE: Amazon Q Developer, not a custom assistant
+wa-lens | Managed vs custom | Architecture review for gen AI: Well-Architected Generative AI Lens, plus custom lenses
+converse-portable | Bedrock APIs | Swap models without code changes: Converse API with modelId as a variable
+converse-stateless | Bedrock APIs | Converse is stateless: store history yourself and resend prior turns each call
+native-body | Bedrock APIs | InvokeModel needs the model's native request body (e.g. anthropic_version, messages)
+converse-content-blocks | Bedrock APIs | Images and documents go as content blocks (bytes) inside one Converse message
+converse-params | Bedrock APIs | Common settings in inferenceConfig; model-specific ones (top_k) in additionalModelRequestFields
+capability-check | Bedrock APIs | Check model capabilities (modalities, streaming) with GetFoundationModel before choosing an API
+stream-rest | Bedrock APIs | Stream to clients: ConverseStream plus a streaming-capable integration (REST STREAM mode)
+stream-events | Bedrock APIs | Streaming output: join contentBlockDelta text in order; usage arrives in the final metadata event
+stream-sync-guard | Bedrock APIs | Guardrails on streams: synchronous mode checks before chunks reach the user
+async-invoke | Bedrock APIs | Long-running generation (video etc.): StartAsyncInvoke with S3 output
+server-side-tools | Bedrock APIs | Responses API server-side tools run lookups without client tool loops
+client-tool-use | Bedrock APIs | Converse toolConfig: the model asks, your application runs the tool and returns the result
+http-payload | Bedrock APIs | Know the API Gateway payload format: v1.0 has multiValueQueryStringParameters
+retry-backoff | Bedrock APIs | Throttling and 5xx: SDK retries with jittered exponential backoff and a bounded budget
+timeouts | Bedrock APIs | Set explicit timeouts on Lambda and Step Functions tasks and catch States.Timeout
+mantle-vs-runtime | Bedrock APIs | Responses API runs on bedrock-mantle; invocation logging and runtime metrics cover bedrock-runtime only
+prompt-vars | Prompts | Managed prompt: Converse with the prompt version ARN as modelId plus promptVariables
+version-alias | Prompts | Production points at an immutable version or alias; roll back by switching the pointer
+registry-rollback | Prompts | Approved versions are the stable reference; reject or roll back a version instead of editing it
+prompt-optimize | Prompts | Rewrite prompts with data across models: Advanced Prompt Optimization, not manual variants
+prompt-versions-sampling | Prompts | Compare prompt or sampling changes as Prompt Management variants, then save the winner as a version
+prompt-structure | Prompts | Clear sections, separators and an output indicator; test on dev, verify on hold-out
+prompt-regression | Prompts | Prompt changes need a held-out regression run with scored results before release
+enforce-schema | Prompts | Need valid JSON every time: structured outputs (outputConfig.textFormat JSON schema)
+reasoning-targeted | Prompts | Use extended reasoning only where it pays; keep simple classification cheap
+reasoning-display | Prompts | Extended thinking is enabled through additionalModelRequestFields with a token budget
+chunk-strategy | RAG and Knowledge Bases | Match chunking to the document: hierarchical for long manuals, semantic for topics, custom Lambda for odd formats
+kb-metadata | RAG and Knowledge Bases | Narrow retrieval with metadata filters (sidecar .metadata.json, andAll vs orAll, implicit filters)
+retrieve-vs-rag | RAG and Knowledge Bases | Own the generation step or debug retrieval: Retrieve; want a managed answer with citations: RetrieveAndGenerate
+hybrid-rerank | RAG and Knowledge Bases | Exact IDs plus meaning: hybrid search (needs a text field), then rerank
+vector-store-pick | RAG and Knowledge Bases | Pick the vector store by constraint: OpenSearch Serverless for managed scale, Aurora pgvector for SQL joins
+pgvector-joins | RAG and Knowledge Bases | Vectors that must join relational rows: Aurora PostgreSQL pgvector
+embed-pick | RAG and Knowledge Bases | Choose the embedding model and dimensions for cost, language and accuracy
+bda-multimodal | RAG and Knowledge Bases | Tables, images, audio or video: parse with Bedrock Data Automation or FM parsing before indexing
+kb-direct-ingest | RAG and Knowledge Bases | Push single documents now: custom data source with IngestKnowledgeBaseDocuments
+kb-sync | RAG and Knowledge Bases | New S3 data isn't searchable until StartIngestionJob completes
+kb-structured | RAG and Knowledge Bases | Questions over warehouse tables: structured data knowledge base with a query engine
+kb-citations | RAG and Knowledge Bases | Traceable answers: keep citations and source metadata from the KB response
+kb-index-validate | RAG and Knowledge Bases | Validate a self-managed vector index (faiss, dimensions, field mappings) before associating it
+binary-embeddings | RAG and Knowledge Bases | Binary embeddings only with a BINARY-capable model and a supporting store (OpenSearch)
+query-decomp | RAG and Knowledge Bases | Multi-part questions: query decomposition in the KB orchestration config
+agentic-retrieve | RAG and Knowledge Bases | Agentic retrieval streams trace events while it plans multi-step retrieval
+index-per-domain | RAG and Knowledge Bases | Many domains: separate vector indexes plus a small router index
+shard-size | RAG and Knowledge Bases | Size OpenSearch shards to spread evenly across data nodes
+knn-size | RAG and Knowledge Bases | In k-NN queries set both k and size to the number you need
+msearch | RAG and Knowledge Bases | Many searches in one round trip: OpenSearch _msearch
+opensearch-connector | RAG and Knowledge Bases | OpenSearch ML connector calls Bedrock embeddings through a remote inference connector role
+semantic-cache | RAG and Knowledge Bases | Same question, different words: semantic cache on embeddings with a similarity threshold
+cris-geo | Models, capacity and cost | More throughput inside a geography: geographic cross-Region inference profile (allow all destination ARNs)
+cris-global | Models, capacity and cost | Maximum throughput with no residency limit: global cross-Region inference
+data-residency | Models, capacity and cost | Residency rules: geographic profiles and same-Region destinations; verify where the profile routes
+provisioned-custom | Models, capacity and cost | Custom models and guaranteed dedicated capacity need Provisioned Throughput
+model-routing | Models, capacity and cost | Cut cost without losing quality: route easy requests to a cheaper model, hard ones to a stronger one
+quota-plan | Models, capacity and cost | Quotas are per model per Region and shared by all APIs; plan on token demand
+count-tokens | Models, capacity and cost | Measure input with CountTokens for the exact model and request; right-size max_tokens
+prompt-cache | Models, capacity and cost | Long repeated prefix: prompt caching with the static part first
+batch-flex | Models, capacity and cost | Not urgent: batch inference or the flex tier for discount; keep live traffic separate
+latency-optimized | Models, capacity and cost | Lower latency on the same model with no tier change: performanceConfig.latency optimized per request
+distill | Models, capacity and cost | Smaller, cheaper model that keeps quality: Model Distillation from a teacher
+model-copy | Models, capacity and cost | Use a custom model in another Region: CreateModelCopyJob from the destination Region
+lifecycle-active | Models, capacity and cost | Shortlist only Active models; Legacy ones are heading to end of life
+share-not-copy | Models, capacity and cost | Reuse a shared base component or model instead of duplicating it
+circuit-breaker | Models, capacity and cost | Repeated failures: circuit breaker with a cooldown record instead of retrying forever
+kill-switch | Models, capacity and cost | Stop a Lambda instantly: set reserved concurrency to 0
+appconfig-flags | Models, capacity and cost | Switch models or features at runtime without redeploying: AppConfig feature flags
+mcp-gateway | Agents and tools | Expose APIs as MCP tools: AgentCore Gateway
+mcp-hosting | Agents and tools | Host an MCP server like any service (ECS, ALB, WAF) and point MCP clients at it
+mcp-context-keys | Agents and tools | MCP calls carry IAM context keys (aws:ViaAWSMCPService) for policy and audit
+agentcore-memory | Agents and tools | Agent memory across sessions: AgentCore Memory strategies with actor namespaces
+agentcore-runtime-session | Agents and tools | Host agents on AgentCore Runtime; reuse runtimeSessionId to keep a session
+agentcore-gateway-guard | Agents and tools | Guard tool traffic at the gateway with ApplyGuardrail and scan checkpoints
+agent-squad | Agents and tools | Route among specialist agents with a classifier (Agent Squad) and keep history
+validate-in-handler | Agents and tools | Agent action groups: validate and normalize parameters in the Lambda handler, return structured errors
+openapi-import | Agents and tools | Import APIs from an OpenAPI file and fail on warnings
+filter-before-model | Agents and tools | Allowlist tool-result fields in code before they reach the model
+tool-observability | Agents and tools | Log every tool call (name, id, status, latency) in the app; model logs don't show tools
+agent-trace | Agents and tools | See agent reasoning and tool steps: enableTrace on InvokeAgent and store trace events
+agent-trajectory | Evaluation | Evaluate tool order: InOrderMatch allows extra calls, ExactOrder doesn't, AnyOrder ignores order
+queue-buffer | Integration | Spiky or slow work: SQS buffer with a DLQ, acknowledge fast, process async
+queue-visibility | Integration | SQS consumers: visibility timeout longer than processing, idempotent handlers
+event-fanout | Integration | One event, many consumers: EventBridge bus and rules
+vtl-mapping | Integration | Reshape requests in API Gateway with a VTL mapping template, no Lambda
+usage-plans | Integration | Per-client quotas and throttles: API keys with usage plans
+private-api | Integration | Internal-only API: private REST API through an interface VPC endpoint
+guardrails-io | Guardrails and safety | Guardrails filter content on input and output; they aren't access control
+apply-guardrail | Guardrails and safety | Check text outside a model call (third-party output, retrieval input): ApplyGuardrail API
+pre-not-post | Guardrails and safety | Clean or redact data before it reaches the model, not after
+layered-checks | Guardrails and safety | Layer checks: input screen, guardrail, output check; one filter rarely covers all
+guardrail-policy-pick | Guardrails and safety | Match the guardrail policy: denied topics, content filters, word filters, sensitive info
+contextual-grounding | Guardrails and safety | Block ungrounded answers at runtime: contextual grounding check with source and query
+automated-reasoning | Guardrails and safety | Prove answers follow written rules: Automated Reasoning checks
+prompt-attack | Guardrails and safety | Prompt injection: PROMPT_ATTACK filter on tagged user input
+guard-content-scope | Guardrails and safety | Wrap only untrusted text in guardContent so instructions aren't filtered
+guardrail-response | Guardrails and safety | Route on the guardrail's action and assessments (masked vs blocked)
+guardrail-iam-enforce | Guardrails and safety | Force a guardrail on every call with the bedrock:GuardrailIdentifier IAM condition
+org-guardrails | Guardrails and safety | Enforce guardrails across accounts with Organizations Bedrock policies
+guardrail-ci | Guardrails and safety | Test guardrails in CI with adversarial suites before release
+custom-checks-fast | Guardrails and safety | Low-latency custom moderation: synchronous Lambda with ApplyGuardrail plus rule lookups
+text-to-sql-safe | Guardrails and safety | Text to SQL: guardrail plus a read-only, restricted database role
+comprehend-classify | Guardrails and safety | Classify intents or toxicity cheaply with Comprehend (custom classifier) before the model
+least-privilege | Security and privacy | Grant only the actions each role needs; publish rights only to the pipeline
+deny-unapproved-models | Security and privacy | Block unapproved models with IAM or SCP Deny on their ARNs
+private-endpoint | Security and privacy | No internet path: interface VPC endpoint (PrivateLink) for Bedrock
+lakeformation | Security and privacy | Fine-grained data access: Lake Formation, endpoint policies, scoped IAM
+zero-retention | Security and privacy | Keep no prompt data: retention off and redact before logging
+tool-args-redact | Security and privacy | Redact PII in prompts and tool arguments before the model or tool sees them
+macie-at-rest | Security and privacy | Find PII sitting in S3: Amazon Macie
+pseudonymize | Security and privacy | Reversible masking: pseudonymize with an encrypted placeholder map
+invocation-logs | Governance and audit | Need actual prompt and response bodies: model invocation logging (S3 for >100 KB)
+audit-split | Governance and audit | CloudTrail records who called what; invocation logs record what was said
+agent-data-events | Governance and audit | Agent and KB runtime calls appear in CloudTrail only as data events
+audit-owned | Governance and audit | Keep required audit records yourself (S3, DynamoDB), not only in service history
+request-metadata | Governance and audit | Tag calls with requestMetadata to filter logs by app, tenant or version
+model-cards | Governance and audit | Document models with SageMaker model cards
+lineage-catalog | Governance and audit | Data lineage: register sources in Glue Data Catalog and carry source attributes
+audit-manager | Governance and audit | Compliance evidence: Audit Manager gen AI framework
+clarify-bias | Governance and audit | Bias metrics on models: SageMaker Clarify
+cicd-safe | Governance and audit | Pipelines: secrets from Secrets Manager, test reports, guardrails in the path
+logs-insights-index | Monitoring | Fast Logs Insights filters on indexed fields with = or IN
+custom-metrics | Monitoring | Business or quality signals: publish custom CloudWatch metrics
+custom-metric-lambda | Evaluation | Custom evaluation scores: Lambda evaluator metric
+anomaly-alarms | Monitoring | Unknown normal: CloudWatch anomaly detection alarms on the right metric
+modelid-dimension | Monitoring | Totals need metrics without ModelId; early failures carry no ModelId
+stream-metrics | Monitoring | TimeToFirstToken is first visible delay (streaming only); InvocationLatency is to the last token
+xray-annotations | Monitoring | Trace each dependency with X-Ray; annotations are searchable, metadata isn't
+guardrail-metrics | Monitoring | Guardrail intervention counts are in AWS/Bedrock/Guardrails metrics
+agentcore-observability | Monitoring | Per-tool latency in AgentCore: Gateway tracing and tool spans
+golden-diff | Evaluation | Compare outputs against a golden dataset after changes
+glue-dq | Data preparation | Validate data quality in pipelines with Glue DQDL rules
+durable-output | Data preparation | Long batch jobs write results to S3, not to the caller
+lmi-config | SageMaker and hosting | LMI containers: per-model serving.properties, shared settings in env vars
+uncompressed-model | SageMaker and hosting | Large models load faster from uncompressed S3 (CompressionType None)
+sagemaker-inference-mode | SageMaker and hosting | Pick the SageMaker mode and scaling metric that matches traffic (real-time, async, serverless)
+sagemaker-deploy | SageMaker and hosting | Variant weights split A/B, TargetVariant pins users, deployment guardrails do canary with bake time
+custom-eval-data | Evaluation | Task-specific evaluation with your own JSONL prompt dataset in S3
+judge-byo | Evaluation | Score saved responses without re-invoking the model: judge evaluation with your own inference responses
+auto-eval-builtin | Evaluation | Automatic evaluations with built-in metrics and datasets for quick objective scoring
+judge-responsible-ai | Evaluation | Judge metrics cover responsible AI (harmfulness, stereotyping, refusal)
+rag-eval | Evaluation | KB quality: retrieve-only for context metrics, retrieve-and-generate for answer and citation metrics
+human-eval | Evaluation | Subjective preference needs a human evaluation job (work team, CORS on output bucket)
+eval-not-runtime | Evaluation | Evaluation jobs are offline release checks; they don't filter live traffic
+eval-gate-complete | Evaluation | Gate on a Completed job and its S3 results; a 202 or jobArn only means submitted
+eval-job-limits | Evaluation | One model, one task type, at most 1,000 prompts per evaluation job
+synthetic-canary | Evaluation | Test workflows without users: CloudWatch Synthetics canaries
+agentcore-online-eval | Evaluation | Score live agent traffic: AgentCore online evaluation with sampling and filters
+agentcore-batch-eval | Evaluation | Many recorded sessions, many evaluators: AgentCore batch evaluation

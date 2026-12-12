@@ -91,6 +91,10 @@ button.pri{background:var(--indf);border-color:var(--indf);color:#fff}
 .g h3{font-size:17px}
 .g .meta{font-size:13px;color:var(--mut);margin-top:auto}
 .g .prog{font-size:14px;font-weight:600}
+.tools .g{border-color:color-mix(in srgb,var(--ind) 40%,var(--line))}.tools .g h3{font-size:19px}
+.acc{display:grid;grid-template-columns:minmax(0,1fr) 92px 56px;gap:6px 12px;align-items:center;margin-top:12px;font-size:15px}
+.acc .b{height:10px;border-radius:99px;background:var(--bg3);overflow:hidden}.acc .b span{display:block;height:100%;border-radius:99px}
+.acc .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}.acc .n{grid-column:1/-1;margin:-4px 0 4px;font-size:12px;color:var(--mut)}
 details.arch{margin-top:14px}details.arch summary{cursor:pointer;color:var(--mut);font-size:14px;min-height:32px}
 .arch .grid{margin-top:10px}
 textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);padding:10px;font-size:13px}
@@ -148,6 +152,16 @@ iframe{flex:1;border:0;width:100%;background:var(--bg)}
   </div>
  </div></section>
 
+ <section class="band" style="padding-top:0" id="toolsband"><div class="wrap">
+  <h2>Exam tools</h2><p class="note" style="margin-top:6px">Mixed questions from every domain at exam pace, one review queue for all five palaces, and a map of the official skills.</p>
+  <div class="grid tools" id="tools" style="margin-top:12px"></div>
+ </div></section>
+
+ <section class="band" style="padding-top:0"><div class="wrap two">
+  <div class="panel"><div class="planhd" style="margin-bottom:2px"><h2>Accuracy by domain</h2><span class="tiny mut">palace answers + mock exams</span></div><div id="wdom"><p class="mut small" style="margin-top:10px">Loading…</p></div></div>
+  <div class="panel"><div class="planhd" style="margin-bottom:2px"><h2>Weak spots</h2><span class="tiny mut">by service</span></div><div id="wsvc"><p class="mut small" style="margin-top:10px">Loading…</p></div></div>
+ </div></section>
+
  <section class="band" style="padding-top:0"><div class="wrap two">
   <div class="panel"><div class="planhd" style="margin-bottom:12px"><h2>Practice calendar</h2><span class="tiny mut" id="calsum"></span></div><div class="cal" id="cal" role="img" aria-label="Minutes practised per day over the last 20 weeks"></div>
    <div class="legend" style="margin-top:10px"><span>Less</span><i class="sw" style="background:var(--c0)"></i><i class="sw" style="background:var(--c1)"></i><i class="sw" style="background:var(--c2)"></i><i class="sw" style="background:var(--c3)"></i><i class="sw" style="background:var(--c4)"></i><span>More</span><span><i class="sw" style="outline:2px solid var(--red)"></i>Today</span></div></div>
@@ -193,9 +207,11 @@ iframe{flex:1;border:0;width:100%;background:var(--bg)}
 const C=/*CATALOG*/{};
 const CAT=C.cat,BY={};CAT.forEach(g=>BY[g.id]=g);
 const DOM=[{n:1,name:'Foundation model integration, data management and compliance',short:'FM & data',w:31},{n:2,name:'Implementation and integration',short:'Build',w:26},{n:3,name:'AI safety, security and governance',short:'Safety',w:20},{n:4,name:'Operational efficiency and optimization',short:'Ops',w:12},{n:5,name:'Testing, validation and troubleshooting',short:'Testing',w:11}];
-const KIND={palace:'Memory palace',cram:'80/20 cram',cue:'Cue sheet',recall:'Quick recall',study:'Study guide'};
-const ICON={palace:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-6h6v6"/>',cram:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',cue:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',recall:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',study:'<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-4a2 2 0 0 0-2 2"/><path d="M20 4v14h-6"/>'};
+const KIND={palace:'Memory palace',cram:'80/20 cram',cue:'Cue sheet',recall:'Quick recall',study:'Study guide',mock:'Timed exam',review:'Spaced repetition',map:'Official exam guide',spot:'Answer drill'};
+const ICON={spot:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',mock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>',review:'<rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/>',map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',palace:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-6h6v6"/>',cram:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',cue:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',recall:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',study:'<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-4a2 2 0 0 0-2 2"/><path d="M20 4v14h-6"/>'};
 const $=s=>document.querySelector(s);
+const where=g=>g.d?`Domain ${g.d} · ${DOM[g.d-1].name}`:'Exam tools';
+const short=g=>g.d?`Domain ${g.d} ${g.title.toLowerCase()}`:g.title.toLowerCase();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);return true}catch(e){return false}},keys(){try{return Object.keys(localStorage)}catch(e){return[]}}};
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -236,9 +252,12 @@ function readiness(n,st){const total=C.cards[n],cards=st&&st.cards&&typeof st.ca
 const fmtMin=s=>{const m=Math.floor(s/60);return m<60?`${m} min`:`${Math.floor(m/60)} h ${m%60} min`};
 function totals(id){let s=0;for(const d in H.days){const p=H.days[d].p&&H.days[d].p[id];if(p)s+=p[0]}return s}
 function ago(t){if(!t)return 'Not opened yet';const d=Math.round((Date.now()-t)/86400000);return d<=0?'Opened today':d===1?'Opened yesterday':`Opened ${d} days ago`}
-function guideProg(g){if(!g.key)return '';let o=null;try{o=JSON.parse(LS.get(g.key)||'null')}catch(e){}if(!o)return '';
+function guideProg(g){if(g.kind==='map')return C.cov?`${C.cov[0]} of ${C.cov[1]} official skills covered`:'';if(g.kind==='review'){const n=[1,2,3,4,5].reduce((a,n)=>a+readiness(n,palaceState(n)).due,0);return n?`${n} card${n===1?'':'s'} due now`:'Nothing due now'}
+ if(!g.key)return '';let o=null;try{o=JSON.parse(LS.get(g.key)||'null')}catch(e){}if(!o)return '';
+ if(g.kind==='mock'){const L=Array.isArray(o.hist)?o.hist:[];if(o.cur)return 'Attempt in progress';if(!L.length)return '';const F=L.filter(x=>x.mode==='full');return `Last ${L[L.length-1].scaled}${F.length?` · best full mock ${Math.max(...F.map(x=>x.scaled))}`:''} · ${L.length} taken`}
  if(g.kind==='palace'&&g.cur){const r=readiness(g.d,o);return `${r.mast} of ${r.total} mastered · ${r.due} due`}
  if(g.kind==='cram'&&Array.isArray(o.shaky))return `Best test ${o.best??'—'} · ${o.shaky.length} marked shaky`;
+ if(g.kind==='spot'&&o.q){const s=Object.values(o.q).filter(x=>x&&x.n),n=s.reduce((a,x)=>a+(x.r||0)+(x.w||0),0),r=s.reduce((a,x)=>a+(x.r||0),0);return `${s.length} of 396 spotted${n?' · '+Math.round(r/n*100)+'% right':''}`}
  if(g.kind==='recall')return `Best: pick ${o.pick??'—'} · reject ${o.reject??'—'}`;
  if(g.kind==='palace'&&o.cards)return `${Object.keys(o.cards).length} cards started`;return ''}
 
@@ -252,10 +271,11 @@ function render(){const states=[1,2,3,4,5].map(palaceState),t=today(),ts=dayStat
  $('#streaknote').textContent=si.todayMet?`Today counts toward your streak.`:si.n?`Practise 5 minutes or review a palace card today to keep your ${si.n}-day streak.`:`Practise 5 minutes or review a palace card to start a streak.`;
  /* call to action */
  const due=[1,2,3,4,5].map(n=>({n,r:readiness(n,states[n-1])})).filter(x=>x.r.due>0).sort((a,b)=>b.r.due-a.r.due);
- let cta='';const last=H.last&&BY[H.last.id];if(last)cta+=`<button class="pri" data-open="${esc(last.id)}">Continue: Domain ${last.d} ${esc(last.title.toLowerCase())}</button>`;
- if(due.length)cta+=`<button data-open="d${due[0].n}-palace"${last?'':' class="pri"'}>Review ${due[0].r.due} due in Domain ${due[0].n}</button>`;
+ let cta='';const last=H.last&&BY[H.last.id];if(last)cta+=`<button class="pri" data-open="${esc(last.id)}">Continue: ${esc(short(last))}</button>`;
+ const dueAll=due.reduce((a,x)=>a+x.r.due,0);if(dueAll)cta+=`<button data-open="review"${last?'':' class="pri"'}>Review ${dueAll} due card${dueAll===1?'':'s'}</button>`;
  if(!last&&!due.length)cta+=`<button class="pri" data-open="d1-palace">Start with the Domain 1 palace</button><button data-open="d1-cram">Or the Domain 1 cram guide</button>`;
- $('#cta').innerHTML=cta;
+ if(last&&!H.opened.mock)cta+=`<button data-open="mock">Take a mock exam</button>`;$('#cta').innerHTML=cta;
+ $('#tools').innerHTML=CAT.filter(g=>!g.d).map(card).join('');renderWeak();
  /* plan */
  let ready=0;$('#rooms').innerHTML=DOM.map((D,i)=>{const r=readiness(D.n,states[i]),m=r.total?r.mast/r.total:0,s=r.total?r.seen/r.total:0;ready+=D.w*m;
   return `<button class="room" style="flex:${D.w} 1 0" data-dom="${D.n}" aria-label="Domain ${D.n}, ${D.w}% of the exam, ${Math.round(m*100)}% mastered, ${r.due} cards due"><span class="lv seen" style="height:${(s*100).toFixed(1)}%"></span><span class="lv mast" style="height:${(m*100).toFixed(1)}%"></span>
@@ -268,7 +288,7 @@ function render(){const states=[1,2,3,4,5].map(palaceState),t=today(),ts=dayStat
  $('#cal').innerHTML=cells;$('#calsum').textContent=`${act} streak days · ${fmtMin(sum)} in 20 weeks`;
  /* today's log */
  const tp=(H.days[t]&&H.days[t].p)||{};const ids=Object.keys(tp).filter(id=>BY[id]&&(tp[id][0]>=30||tp[id][1]>0)).sort((a,b)=>tp[b][0]-tp[a][0]||tp[b][1]-tp[a][1]);
- $('#log').innerHTML=ids.length?ids.map(id=>{const g=BY[id];return `<li><span><b>Domain ${g.d} · ${esc(g.title)}</b></span><span class="r">${tp[id][0]<60?'<1 min':fmtMin(tp[id][0])}${tp[id][1]?` · ${tp[id][1]} saved step${tp[id][1]===1?'':'s'}`:''}</span></li>`}).join(''):`<li class="empty">Nothing yet today. Open a guide below; time counts while you click, type or scroll.</li>`;
+ $('#log').innerHTML=ids.length?ids.map(id=>{const g=BY[id];return `<li><span><b>${g.d?`Domain ${g.d} · `:''}${esc(g.title)}</b></span><span class="r">${tp[id][0]<60?'<1 min':fmtMin(tp[id][0])}${tp[id][1]?` · ${tp[id][1]} saved step${tp[id][1]===1?'':'s'}`:''}</span></li>`}).join(''):`<li class="empty">Nothing yet today. Open a guide below; time counts while you click, type or scroll.</li>`;
  $('#logsum').textContent=ts.rev?`${ts.rev} palace cards reviewed`:'';
  /* library */
  $('#lib').innerHTML=DOM.map((D,i)=>{const r=readiness(D.n,states[i]),gs=CAT.filter(g=>g.d===D.n),cur=gs.filter(g=>g.cur),old=gs.filter(g=>!g.cur);
@@ -279,13 +299,26 @@ function card(g){const sec=totals(g.id),p=guideProg(g);return `<button class="g"
 function renderBar(){if(!cur)return;const states=[1,2,3,4,5].map(palaceState),ts=dayStat(today(),states),goal=H.goal||20;
  $('#rmin').textContent=`${Math.floor(ts.sec/60)} / ${goal} min today`;$('#rtrack').style.width=Math.min(100,100*ts.sec/(goal*60)).toFixed(1)+'%';$('#rstreak').textContent=streakInfo(states).n}
 
+/* ---------- weak spots (needs the question bank) ---------- */
+let BANK=null;
+function loadBank(){if(BANK||document.getElementById('bankjs'))return;const sc=document.createElement('script');sc.id='bankjs';sc.src='g/bank.js';
+ sc.onload=()=>{BANK=window.AIPBANK||null;if(!cur)renderWeak()};sc.onerror=()=>{$('#wdom').innerHTML=$('#wsvc').innerHTML='<p class="mut small" style="margin-top:10px">Could not load the question bank. Reload the page to try again.</p>'};document.head.appendChild(sc)}
+const accCol=a=>a<0.6?'var(--red)':a<0.72?'#d08a00':'var(--ok)';
+function renderWeak(){if(!BANK){loadBank();return}const st=BANK.h.stats();
+ const doms=DOM.map(D=>{const x=st.dom[D.n]||{r:0,w:0,pr:0,pw:0,mr:0,mw:0};return {D,x,t:x.r+x.w,a:x.r+x.w?x.r/(x.r+x.w):null}});
+ $('#wdom').innerHTML=doms.some(d=>d.t)?`<div class="acc">${doms.map(({D,x,t,a})=>`<span>D${D.n} · ${esc(D.short)}</span><span class="b">${a===null?'':`<span style="width:${(a*100).toFixed(0)}%;background:${accCol(a)}"></span>`}</span><span class="v">${a===null?'—':Math.round(a*100)+'%'}</span><span class="n">${t?`${t} answers${x.pr+x.pw?` · palace ${Math.round(100*x.pr/(x.pr+x.pw))}%`:''}${x.mr+x.mw?` · mock ${Math.round(100*x.mr/(x.mr+x.mw))}%`:''}`:'No answers yet'}</span>`).join('')}</div><p class="tiny mut" style="margin-top:8px">The pass mark works out to about 72% right.</p>`
+  :'<p class="mut small" style="margin-top:10px">Review palace cards or take a mock exam, and your accuracy per domain shows here.</p>';
+ const sv=st.svc.filter(s=>s.r+s.w>=4&&s.name!=='Other').map(s=>({n:s.name,t:s.r+s.w,a:s.r/(s.r+s.w)})).sort((a,b)=>a.a-b.a||b.t-a.t).slice(0,8);
+ $('#wsvc').innerHTML=sv.length?`<div class="acc">${sv.map(s=>`<span>${esc(s.n)}</span><span class="b"><span style="width:${(s.a*100).toFixed(0)}%;background:${accCol(s.a)}"></span></span><span class="v">${Math.round(s.a*100)}%</span><span class="n">${s.t} answers</span>`).join('')}</div><div class="row" style="margin-top:12px"><button data-open="review">Drill weak spots in the review queue</button></div>`
+  :'<p class="mut small" style="margin-top:10px">Services show here once you have at least 4 answers on questions about them.</p>'}
+
 /* ---------- routing ---------- */
 let frame=null;
 function openGuide(id){const g=BY[id];if(!g)return go('');cur=id;H.opened[id]=Date.now();H.last={id,t:Date.now()};saveHub();queue('__hub');
  document.body.classList.add('reading');$('#banner').classList.remove('on');
- $('#rttl').innerHTML=`${esc(g.title)}<small>Domain ${g.d} · ${esc(DOM[g.d-1].name)}</small>`;
- if(!frame||frame.dataset.id!==id){if(frame)frame.remove();frame=document.createElement('iframe');frame.title=`Domain ${g.d} ${g.title}`;frame.dataset.id=id;frame.src='g/'+id+'.html';$('#reader').appendChild(frame)}
- ping();renderBar();document.title=`D${g.d} ${g.title} · AIP-C01 practice`;setTimeout(()=>{try{frame.focus()}catch(e){}},50)}
+ $('#rttl').innerHTML=`${esc(g.title)}<small>${esc(where(g))}</small>`;
+ if(!frame||frame.dataset.id!==id){if(frame)frame.remove();frame=document.createElement('iframe');frame.title=g.d?`Domain ${g.d} ${g.title}`:g.title;frame.dataset.id=id;frame.src='g/'+id+'.html';$('#reader').appendChild(frame)}
+ ping();renderBar();document.title=`${g.d?`D${g.d} `:''}${g.title} · AIP-C01 practice`;setTimeout(()=>{try{frame.focus()}catch(e){}},50)}
 function showHome(){if(cur){saveHub();queue('__hub')}cur=null;document.body.classList.remove('reading');if(frame){frame.remove();frame=null}document.title='AIP-C01 practice';render()}
 function route(){const h=location.hash.slice(1);if(h.startsWith('g-')&&BY[h.slice(2)])openGuide(h.slice(2));else showHome()}
 function go(h){const want=h?'#'+h:'';if(location.hash!==want){try{location.hash=want}catch(e){}if(location.hash!==want)route()}else route()}
@@ -321,7 +354,7 @@ function mergeHub(r){if(!r||typeof r!=='object'||!r.days)return;
  if(r.last&&(!H.last||r.last.t>H.last.t))H.last=r.last;LS.set(HK,JSON.stringify(H))}
 async function pull(){const snap=await Promise.race([SY.db.collection(SY.col).get(),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),12000))]);
  const remote={};let rhub=null;(snap.docs||[]).forEach(s=>{const x=s.data();if(!x)return;if(x.kind==='ls'&&typeof x.k==='string')remote[x.k]=x;else if(x.kind==='hub')rhub=x});
- let reload=false;for(const k in remote){const r=remote[k];if(!isTracked(k))continue;if(!(TS[k]>=r.t)){LS.set(k,typeof r.v==='string'?r.v:null);TS[k]=r.t;if(cur&&BY[cur].key===k)reload=true}}
+ let reload=false;for(const k in remote){const r=remote[k];if(!isTracked(k))continue;if(!(TS[k]>=r.t)){LS.set(k,typeof r.v==='string'?r.v:null);TS[k]=r.t;if(cur&&(BY[cur].keys||[BY[cur].key]).includes(k))reload=true}}
  saveTs();if(rhub){try{mergeHub(JSON.parse(rhub.h))}catch(e){}}
  if(!(snap.metadata&&snap.metadata.fromCache)){SY.fresh=true;for(const k in TS)if(isTracked(k)&&(!remote[k]||TS[k]>remote[k].t))SY.q.add(k);SY.q.add('__hub')}
  if(reload)$('#banner').classList.add('on');if(!cur)render();else renderBar()}

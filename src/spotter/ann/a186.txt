@@ -1,0 +1,156 @@
+@2:F3.Q20 #guardrail-iam-enforce
+R Some clients use InvokeModel, and newer clients use Converse and ConverseStream
+R omitted the required guardrail
+R can update IAM policies for the runtime roles
+K cannot change application code
++D blocks InvokeModel and InvokeModelWithResponseStream >0
++D unless bedrock:GuardrailIdentifier matches the approved guardrail >1
+-A blocks InvokeModel unless :: Misses InvokeModelWithResponseStream, so ConverseStream clients slip through.
+-B denies Bedrock inference to unapproved model ARNs :: Limits models but never requires the guardrail.
+-C permissions boundary :: Caps permissions; it doesn't require a guardrail.
+
+@2:F3.Q47 #validate-in-handler
+R Lambda proxy integration
+R rating as a query string parameter and comments as JSON
+R integers from 1 through 5
+R block malformed JSON when it can
++C request validator for the required rating query parameter and JSON body model >3
++C Validate the rating range in Lambda >2
++C return the proxy response shape >0
+-A Configure a JSON body model that requires rating :: Rating is a query parameter, not in the body.
+-B after API Gateway validates the rating as 1 through 5 :: Gateway only checks parameters are present, not their range.
+-D return the stored item directly :: Proxy integration needs the statusCode/body response shape.
+
+@2:F4.Q71 #appconfig-flags #model-routing
+R calculates the preferred model for each request class every 5 minutes
+R per-client throttling, and malformed requests must be rejected before backend compute
+R 800 ms p95 latency target
+R must not require client changes or API redeployment
++C Lambda router that reads cached routing policy from AWS AppConfig >3
++C usage plans and request validation >1
++C selects the Bedrock modelId from request attributes >0
+-A update the state machine definition :: Redefining a Standard workflow every 5 minutes adds latency and churn.
+-B update the stage configuration :: Stage changes need redeploys.
+-D Configure a Bedrock agent :: Agent planning adds latency and isn't deterministic routing.
+
+@2:F4.Q45 #flows-native
+R run different prompt sequences depending on the classification
+R optionally retrieve procedure context
+R not by a custom agent runtime team
+R avoid having an autonomous planner choose tools when the workflow path is already known
+K LEAST custom orchestration code
++D Amazon Bedrock Flow with prompt nodes, conditional connections, a knowledge base node >0
+-A AWS Step Functions state machine with Lambda tasks :: More glue code for prompt chaining than a Flow.
+-B AWS Agent Squad router :: Multi-agent routing when the path is fixed.
+-C Strands Agents application :: An agent runtime with autonomous tool choice the team wants to avoid.
+
+@2:F4.Q33 #invocation-logs
+R searching prompt text, response text, model IDs, caller identity, token counts, and application session IDs
+R CloudWatch Logs Insights
+K minimal application changes
+R keep observability data in the workload account and Region
++A model invocation logging to CloudWatch Logs >1
++A pass application session IDs in requestMetadata >0
+-B Configure AWS X-Ray tracing :: Traces don't hold prompt and response text.
+-C Deliver AWS CloudTrail events :: CloudTrail lacks prompt text, responses and tokens.
+-D query the records with Athena :: Athena isn't Logs Insights.
+
+@2:F4.Q50 #converse-portable #cicd-safe
+R one chat interface across supported models
+R apply a guardrail during inference
+R keep build secrets out of logs
+R publish prompt regression results in CodeBuild
+R roll back only a failed deployment stage
++B Use Converse with an inline guardrail >1
++B JUnit XML test results through CodeBuild report groups >3
++B load secrets from Secrets Manager or Parameter Store >2
++B enable rollback on the deployment stage >4
+-A call ApplyGuardrail only after the response is returned :: Not applied during inference, and a source stage can't roll back.
+-C Store credentials in CodeBuild environment variables :: Plaintext env vars can leak, and InvokeModel bodies aren't one interface.
+-D Publish SimpleCov files as prompt test results :: SimpleCov is a coverage format, not test results.
+
+@2:F4.Q24 #mcp-gateway
+R stateless AWS Lambda function
+R dispatches by an unprefixed tool name
+R MCP-compatible tool access through Amazon Bedrock AgentCore Gateway
+K minimal infrastructure
++D AgentCore Gateway Lambda target >2
++D Provide a ToolDefinition >2
++D handle the prefixed tool name from context >1
+-A AgentCore Gateway HTTP target :: HTTP targets forward requests; they don't define tools for MCP discovery.
+-B AgentCore Runtime MCP server :: A container server for a simple stateless Lambda.
+-C custom MCP server on Amazon ECS Fargate :: Far more infrastructure than a Lambda target.
+
+@2:F3.Q37 #sfn-orchestrate #audit-owned
+R continue for 12 minutes
+R review state transitions after complaints
+R operational dashboards are not sufficient as the audit record
+R application-owned audit record of selected loop events for long-term retention
++B Standard Workflow so instructors can inspect state transitions >1
++D Persist required audit events to Amazon S3 or DynamoDB from workflow tasks >3
+-A Use Standard Workflow execution history as the compliance record :: Service history isn't an application-owned long-term record.
+-C Express Workflow :: Express caps at 5 minutes and keeps no execution history.
+-E retain the log group as the audit record :: Log delivery is best effort and payloads can be truncated.
+
+@2:F5.Q54 #retry-backoff #xray-annotations
+R bursts at shift changes
+R synchronous responses when the system is healthy
+R degrade gracefully during sustained downstream failures
+R trace visibility across the API layer, Lambda function, and downstream AWS SDK calls
++D throttling to match downstream capacity >0
++D AWS SDK exponential backoff retries >0
++D return a cached fallback after a failure threshold >2
++D X-Ray SDK instrumentation of the Lambda AWS SDK client >3
+-A use immediate retries :: Immediate retries pile onto a struggling service, and there's no tracing.
+-B without distributed tracing :: No trace visibility, and fixed retries aren't backoff.
+-C enable AWS X-Ray active tracing only on the REST API stage :: Traces stop at the API, and caching LLM answers isn't resilience.
+
+@2:F5.Q28 #queue-buffer
+R cannot use AWS SDKs or AWS credentials
+R acknowledgment within 2 seconds
+R summary generation can take up to 1 minute
+R webhook volume can spike sharply
+R retain failed requests for later inspection
+K MOST cost-effectively
++C enqueue the ticket in Amazon SQS with a DLQ >4
++C return an acknowledgment >1
++C use a Lambda consumer to invoke Amazon Bedrock >2
+-A call Amazon Bedrock during the request :: A minute of generation blows the 2-second ack.
+-B start a Step Functions Standard workflow :: A workflow per ticket costs more than a queue.
+-D publish the ticket to Amazon SNS :: SNS is fan-out, not a durable buffer for controlled processing.
+
+@2:F3.Q75 #cris-geo #data-residency
+R stores raw images in S3 on Outposts
+R allows prompt processing only in EU Regions
+R burst capacity with low operational overhead
+R private network paths from the VPCs
++A geographic EU inference profile >2
++A call GetInferenceProfile from each source Region to verify destination Regions >1
++A bedrock-runtime interface endpoints >3
+-B route bursts between Regions in application code :: Custom routing; an inference profile does it for you.
+-C selected by its profile ID prefix :: A prefix isn't verification of destination Regions.
+-D Use a Global inference profile :: Global leaves the EU.
+
+@2:F3.Q49 #vtl-mapping
+R expects a JSON request body that contains modelRoute and prompt
+R New clients send JSON with intent and prompt
+R change only the API Gateway integration request
+K without changing clients
++B VTL mapping template to read intent with JSONPath >1
++B build a new integration request body that includes modelRoute >0
+-A Use a Step Functions Choice workflow :: Adds a workflow beyond the integration request.
+-C REST API parameter mapping :: Parameter mapping can't rewrite the JSON body.
+-D set modelRoute to a configured Bedrock prompt router :: A prompt router isn't a modelRoute that picks existing integrations by intent.
+
+@2:F4.Q74 #flows-native #model-routing
+R keep the existing response schema
+R reduce average inference cost, and improve latency for routine requests
+R Complex incident reviews still need a more capable model
+R checked by an independent model before release
+K does not want to train models or build a custom orchestration engine
++C Amazon Bedrock Flow that classifies each request >4
++C routes to task-specific model prompts >1
++C invokes AWS Lambda for output scoring and aggregation >3
+-A Create an Amazon Bedrock agent :: Autonomous planning where routing is deterministic.
+-B Use one high-capability Amazon Bedrock foundation model for every request :: No cost or latency savings, and self-review isn't independent.
+-D route requests round robin :: Round robin ignores task complexity.

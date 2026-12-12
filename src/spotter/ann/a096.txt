@@ -1,0 +1,157 @@
+@1:F5.Q40 #flows-native #version-alias
+R one JSON payload that contains an incident object, an array of rule excerpts, and a requested tone
+R one flow input node
+R run an evidence-summary prompt first, pass that summary into a ruling-draft prompt
+R stable workflow reference while analysts keep editing the draft flow
+R fail when the whole request is connected to every prompt variable
++A Map the input node document into Prompt node inputs by using expressions >4
++A pass the evidence prompt modelCompletion into the ruling prompt >2
++B Publish a tested immutable flow version >3
++B through an alias that targets that version >3
+-C Create separate flow input nodes :: A flow has exactly one input node.
+-D Invoke the editable flow draft directly from the mobile application :: A draft is mutable; production needs a version behind an alias.
+-E rely on runtime validation to parse the generated text into fields :: A Prompt node outputs a String, not an Object.
+
+@1:F5.Q49 #native-body
+R call Amazon Bedrock Runtime directly with InvokeModel
+R Amazon Titan Text Embeddings V2 vector
+R Anthropic Claude 3.5 Sonnet
+R raw text strings as request bodies
+K cannot switch to a managed abstraction
++A anthropic_version, max_tokens, and a messages array >2
++B places the query text in inputText >1
+-C Serialize both Bedrock Runtime requests as JSON that places the text under inputText :: Each model has its own body; Claude doesn't take inputText.
+-D query text in a messages array with role user :: Titan embeddings take inputText, not messages.
+-E Human: and Assistant: delimiters with max_tokens_to_sample :: The old text-completion format, not Claude 3.5 Messages.
+
+@1:F5.Q61 #managed-over-custom #bda-multimodal
+R existing Atlassian Confluence curatorial wiki
+R images, audio interviews, and exhibit walkthrough videos
+K Bedrock to manage ingestion, indexing, storage, and retrieval infrastructure
+R automated through AWS APIs
++A Create a Managed Knowledge Base and call CreateDataSource for the Confluence wiki >0
++D Store the media archive in Amazon S3 or expose it through a custom data source >1
+-B Connect the Confluence wiki and the media archive through the Confluence connector :: The Confluence connector doesn't ingest images, audio or video.
+-C Web Crawler connector :: Multimodal files are supported only from S3 and custom sources.
+-E Create a Customer-managed Knowledge Base :: Customer-managed means you run the vector store.
+
+@1:F5.Q64 #converse-portable #provisioned-custom
+R switch among several base FMs
+R avoiding separate model-native request builders
+R domain-specialized custom model
+R requires dedicated production capacity
+R programmatically validate model capabilities
++C bedrock-runtime Converse or ConverseStream >1
++C validate candidate base models with ListFoundationModels or GetFoundationModel >4
++E Create Provisioned Throughput for the custom model >3
++E pass the returned provisionedModelArn as the modelId >2
+-A bedrock-mantle Chat Completions :: bedrock-mantle is the OpenAI-compatible path, not the AWS SDK runtime.
+-B bedrock-runtime InvokeModel for chat orchestration :: InvokeModel needs model-native builders.
+-D cross-Region inference profile for the custom model :: Profiles route traffic; they don't reserve capacity.
+
+@1:F5.Q65 #converse-portable #custom-eval-data
+R compare several chat-capable foundation models
+R minimize per-model client code
+R latency, throttling, and token usage from managed telemetry
+R held-out prompt dataset
+K least custom implementation
++C Bedrock model evaluation jobs against the held-out prompt dataset >3
++D Converse or ConverseStream >1
++D AWS/Bedrock runtime metrics for latency, throttles, and token counts >2
+-A Rely on default model invocation logging :: Invocation logging is off by default, and Invocations counts only successes.
+-B reuse the same request body across all candidate models :: InvokeModel bodies are model-specific.
+-E Run StartAsyncInvoke :: Async invocation can't measure interactive latency.
+
+@1:F5.Q71 #cris-global
+R request spikes intermittently exceed available on-demand capacity
+R approved processing in any supported commercial AWS Region
+R deny Bedrock calls unless the request Region is explicitly listed
+K fewest code changes and no committed capacity purchase
++B Invoke a Global Cross-Region inference profile >1
++B aws:RequestedRegion set to unspecified >2
+-A keep the SCP configured to allow every supported commercial Region explicitly :: Global profiles need aws:RequestedRegion "unspecified" allowed, not a Region list.
+-C Invoke the foundation model directly in us-east-1 :: No cross-Region routing, so spikes still throttle.
+-D Invoke a Geographic Cross-Region inference profile :: Geographic is narrower and has less burst headroom than approved global.
+
+@1:F5.Q74 #hybrid-rerank #vector-store-pick
+R semantic retrieval for narrative text
+R ticker symbols, clause IDs, and product codes to influence matching
+R approved OpenSearch Service managed clusters
+R Bedrock Knowledge Bases retrieval and citations
++A use HYBRID only for supported RDS, OpenSearch Serverless, or MongoDB vector stores >1
++A use SEMANTIC otherwise >0
++B customer-managed Knowledge Base backed by OpenSearch vector indexes >2
++B raw-text fields, and Bedrock metadata fields >3
+-C with the nmslib engine :: nmslib isn't supported for KB OpenSearch indexes.
+-D S3 Vectors using binary embeddings :: S3 Vectors doesn't support binary embeddings and has tight metadata limits.
+-E HYBRID for every vector store :: Hybrid needs a supported store with a filterable text field.
+
+@1:F6.Q1 #opensearch-connector
+R vector index to remain in the search account
+R model invocation to remain controlled by the AI services account
+R through the search ingestion and query workflows
++B remote inference connector that invokes the approved Bedrock embedding model >2
++C connector execution role in the search account >0
++C assume a Bedrock invocation role in the AI services account >1
+-A Create the connector execution role directly in the AI services account :: OpenSearch needs a role in its own account that then assumes the cross-account role.
+-D register an OpenSearch-hosted embedding model :: Skips the approved Bedrock model.
+-E Configure Bedrock Knowledge Bases :: Moves embedding out of the OpenSearch workflows.
+
+@1:F6.Q5 #appconfig-flags #capability-check
+R choose among Amazon Bedrock models from different providers
+R shift a small percentage of beta traffic
+R without changing function code
+R shared, locally cached configuration retrieval pattern
++B AppConfig Agent Lambda extension layer >3
++B select the configured modelId or inference profile >2
++B call Bedrock Converse only for entries marked compatible >0
+-A pass common plus provider-specific Converse settings through inferenceConfig :: Provider fields go in additionalModelRequestFields, not inferenceConfig.
+-C call Bedrock Converse for every configured model :: Not every model supports Converse.
+-D call Bedrock InvokeModel with one shared JSON body :: InvokeModel bodies differ per provider.
+
+@1:F6.Q6 #prompt-optimize
+R 6 prompt templates, each with 80 representative evaluation samples
+R across 3 supported Bedrock models
+R variables such as outageSummary, serviceArea, and customerSegment
+K without custom orchestration
++D JSONL file with one prompt template per line >0
++D evaluationSamples >0
++D inputVariables entries whose keys exactly match the {{variableName}} placeholders >2
+-A Include both steeringCriteria and customLLMJConfig :: Pick one evaluator method, with the label it needs.
+-B one evaluation sample per line :: The format is one template per line, with {{double}} braces.
+-C single JSON document containing an array :: Input is JSONL, not one JSON array.
+
+@1:F6.Q7 #retrieve-vs-rag
+R managed Amazon Bedrock Knowledge Base
+R Bedrock tool use and assistants that use a separate MCP adapter
+R choose its own FM, prompt template, response format, and citation presentation
+R valid for managed knowledge bases
+K LEAST integration risk
++A calls Retrieve with managedSearchConfiguration >3
++A returns normalized chunks and source metadata >2
+-B calls RetrieveAndGenerate :: Generates the answer, so assistants can't pick their own FM and format.
+-C has the FM call Retrieve directly :: Models request tools; application code runs them.
+-D overrideSearchType set to HYBRID :: Managed KBs use managedSearchConfiguration, not the vector override.
+
+@1:F6.Q14 #wa-lens
+R AWS-maintained best practices
+R internal requirements for prompt catalogs and conversational interfaces
+R account-level sharing of review criteria
+R controlled rollout of substantial changes
++B add the AWS-maintained Lens Catalog lens >0
++B publish the internal JSON as major custom-lens versions >3
++B share the published lens across accounts >2
+-A minor custom-lens versions :: Minor versions apply automatically, so no controlled rollout.
+-C replace the AWS-maintained review :: Copied guidance isn't AWS-maintained.
+-D share the DRAFT custom lens :: Drafts can't be shared, and the Framework Lens alone lacks GenAI criteria.
+
+@1:F6.Q24 #converse-content-blocks #native-body
+R avoid a separate OCR or image-captioning service
+R keep direct runtime API calls
+R both the image and the note to the model in the same inference request
+R separate top-level JSON fields
++D content blocks for the instruction text and base64-encoded image data >2
++D a user message >2
+-A a top-level prompt string, and inline base64 image data in a separate field :: Claude 3 needs image and text as content blocks in a message.
+-B a vector embedding generated from the image bytes :: An embedding isn't image input to Claude.
+-C an S3 object URI for the image inside the instruction text :: A URI in text gives the model no pixels.

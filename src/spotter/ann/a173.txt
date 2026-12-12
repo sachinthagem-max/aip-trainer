@@ -1,0 +1,143 @@
+@2:F4.Q56 #event-fanout
+R distribute the generated messages to email, mobile push, and analytics applications
+R response within 2 seconds
+R validation of webhook signatures by using a rotated shared secret
+R add new consumers without changing the public webhook endpoint
+K LEAST integration coupling
++B Validate the signature by using Secrets Manager >2
++B publish an order event to a custom EventBridge bus >3
++B use EventBridge rules to invoke Bedrock enrichment and downstream consumers >0
+-A API Gateway endpoint with request validation that publishes directly :: Schema validation can't check an HMAC signature with a rotated secret.
+-C use a scheduled Lambda function to scan for new records :: Scheduled scanning adds latency and coupling.
+-D invoke Amazon Bedrock synchronously, call each downstream application :: Inference and fan-out in the request path break the 2-second limit.
+
+@2:F2.Q61 #deny-unapproved-models #audit-split
+R only approved foundation model ARNs
+R some third-party models can start the subscription flow at first invocation
+R streaming responses through the bedrock-runtime endpoint
+R caller identity, model ID, request metadata, and token counts
++D bedrock:InvokeModel, bedrock:InvokeModelWithResponseStream, and bedrock:CreateModelInvocationJob on unapproved model ARNs >0
++E Enable Bedrock model invocation logging in each account and Region >3
+-A bedrock:InvokeModel and bedrock:CreateModelInvocationJob on unapproved model ARNs for all current application roles :: Misses InvokeModelWithResponseStream, so streaming clients get through.
+-B use CloudTrail records for identity, model, request metadata, and token reporting :: CloudTrail lacks request metadata and token counts.
+-C Restrict aws-marketplace:Subscribe :: Denying subscribe doesn't block the first invocation path.
+
+@2:F3.Q4 #openapi-import
+R stable REST contract
+R public regional REST API from that contract
+R reject imports that produce warnings
++D OpenAPI 3.0 file under 6 MB >0
++D set failOnWarnings=true >2
++D endpointConfigurationTypes=REGIONAL >1
+-A OpenAPI 3.1 :: REST API import supports OpenAPI 2.0 and 3.0, not 3.1.
+-B keep failOnWarnings=false :: Imports with warnings would still succeed.
+-C x-amazon-apigateway-integrations in components :: Reusable integrations in components are an HTTP API feature; REST needs per-operation integration.
+
+@2:F6.Q66 #converse-portable #async-invoke
+R see partial answers as they are generated
+R consistent multi-turn message interface
+R read from Amazon S3 after completion
+K avoid custom queue consumers and long-running Lambda invocations
++A call converse_stream from the Lambda tutor backend >0
++A start_async_invoke with modelId, modelInput, and outputDataConfig >2
+-B call converse from the Lambda tutor backend :: Non-streaming; no partial answers.
+-C use a Lambda consumer to call invoke_model :: A custom queue consumer the team wants to avoid.
+-D invoke_model_with_response_stream :: Model-specific bodies, not one multi-turn interface.
+
+@2:F2.Q62 #model-routing
+R Amazon Nova Lite for routine notes and Amazon Nova Pro for harder notes
+R All prompts are in English
+R one serverless integration point that chooses between these two models for quality and cost
+K least custom code
++A intelligent prompt routing with Amazon Nova Lite and Nova Pro >2
++A choose a fallback model >2
+-B Condition node that routes by note length :: Length rules aren't quality and cost prediction, and need custom logic.
+-C invokes Nova Lite and Nova Pro for each note :: Calling both models on every note doubles cost.
+-D adjust routing decisions using internal satisfaction scores :: Prompt routing can't be tuned with your own scores.
+
+@2:F4.Q28 #flows-native
+R maintain prompt templates, sequence multiple FM calls, and change branch conditions
+R without waiting for application releases
+R invoke the workflow from an existing web application
+K minimal custom orchestration code
+K LEAST operational overhead
++B Amazon Bedrock Flow with prompt and condition nodes >0
++B InvokeFlow API >2
+-A Use Lambda integrations to route each operation :: Code changes for every branch tweak.
+-C AppSync resolvers to call Lambda functions :: Frontend tooling, not managed prompt orchestration.
+-D Invoke Amazon Bedrock from each Lambda function :: Prompts live in code, so curators can't edit them without releases.
+
+@2:F3.Q2 #agent-data-events
+R call InvokeAgent by using assumed IAM roles
+R records management events
+R cannot find agent runtime invocations
+R centralized audit records for agent calls with the caller identity
++B CloudTrail data event logging with advanced event selectors for Agents for Bedrock Runtime operations >2
+-A InvokeModelWithBidirectionalStream and GetAsyncInvoke :: Wrong operations; they don't cover InvokeAgent.
+-C log CloudTrail management events :: InvokeAgent is a data event, not management.
+-D model invocation logging :: Covers bedrock-runtime model calls, not agent invocations.
+
+@2:F3.Q32 #q-developer
+R security, secrets, IaC, deployment risks, and code quality across the entire checked-out release branch
+R only that file's changes were reviewed
++C local project or workspace review >0
+-A single-file review for each file that appears in the current git diff :: Misses unchanged files on the branch.
+-B auto reviews :: Reviews as you edit, not the whole branch at once.
+-D Manually move test files and unsupported-language files :: Q already filters those; manual moves are wasted work.
+
+@2:F3.Q36 #agentcore-memory
+R next model response must honor a new preference immediately
+R Future sessions for the same user should also remember it
+R long-term user-preference strategy configured
++B apply the new preference from application state for the current response >0
++B use extracted long-term memory in later sessions >1
+-A wait for long-term memory extraction before the current response :: Extraction is asynchronous, so the reply would lag.
+-C Store the preference value in event metadata :: Metadata isn't for sensitive data like accessibility needs, and isn't long-term.
+-D namespace that includes actorId and sessionId :: A session-scoped namespace won't carry to future sessions.
+
+@2:F2.Q31 #sfn-bedrock-s3
+R three-step reasoning chain
+R can exceed 256 KiB
+R inspect Step Functions execution history
+R does not need streaming or external tool execution
++D Standard workflow with optimized bedrock:invokeModel tasks >2
++D Input S3Uri and each response in Output S3Uri >1
+-A Put model parameters in Body and store prompt text in Input S3Uri :: A task can't set both Body and Input.
+-B Express workflow :: Express doesn't keep execution history.
+-C AWS SDK bedrockruntime:converse tasks :: The SDK task lacks the Input/Output S3Uri handling.
+
+@2:F6.Q50 #lmi-config
+R 45 GB transformer-based commentary assistant
+R latency increases sharply when several long prompts arrive at the same time
+K reduce custom inference-server work
+R improving GPU memory use and token throughput for concurrent requests
++D Large Model Inference container >2
++D tensor parallelism and continuous batching >3
+-A standard SageMaker AI real-time endpoint, configure endpoint autoscaling :: Scaling instances doesn't add LLM batching or memory optimizations.
+-B multi-model endpoint :: Hosts many models; doesn't speed one LLM under concurrency.
+-C custom SageMaker AI inference container :: More custom serving work.
+
+@2:F4.Q44 #provisioned-custom
+R predictable bursts at shift changes
+R repeated InvocationThrottles
+K all inference to stay in the current Region
+R supported dedicated-capacity offering
+K LEAST application change
+K without managing model servers
++B CreateProvisionedModelThroughput >3
++B invoke provisionedModelArn as modelId >1
+-A then invoke the base model ID :: Base ID calls stay on on-demand capacity.
+-C Raise the Lambda concurrency and timeout settings :: The throttle is Bedrock capacity, not Lambda.
+-D application inference profile :: Profiles track usage; they don't reserve capacity.
+
+@2:F4.Q75 #bda-multimodal #sfn-orchestrate
+R lease packets, floor plan images, and tenant call recordings
+R route records with missing required fields for human review
+K minimize custom extraction logic
+R durable orchestration, retries, and auditability
++A AWS Step Functions workflow from S3 events >3
++A Amazon Bedrock Data Automation blueprints for field extraction >2
++A invoke Lambda for validation and review routing >1
+-B Amazon AppFlow flow :: AppFlow moves SaaS data; it isn't a durable orchestrator.
+-C Amazon Textract and Amazon Comprehend custom extraction logic :: Custom extraction, and no audio handling.
+-D attach a knowledge base for lease content :: A KB retrieves; it doesn't extract fields.

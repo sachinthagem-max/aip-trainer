@@ -1,0 +1,148 @@
+@1:F3.Q34 #apply-guardrail
+R searched against manuals before any model is invoked
+R a third-party model drafts others
+R see prompt-attack and sensitive-data detections without blocking work
++B with tracing in detect mode >2
++E Call ApplyGuardrail on incoming comments before retrieval >0
++E on third-party draft outputs >1
+-A only to Converse calls for the Bedrock draft model :: Misses the pre-retrieval check and the third-party model's output.
+-C Add denied topics and sensitive-data rules to a Prompt Management template :: Prompt text isn't a guardrail and detects nothing.
+-D through the bedrock-mantle endpoint :: bedrock-mantle doesn't support Guardrails.
+
+@1:F3.Q38 #prompt-vars
+R call Amazon Bedrock Converse with a prompt version ARN
+R system prompt, tool settings, and inference settings to stay centrally managed
+R only case variables and the next user turn at runtime
++C provide promptVariables for the approved template placeholders >2
++E Add the next user turn in messages >2
++E leave runtime system prompts and inference overrides out of the call >1
+-A pass request-specific temperature values in inferenceConfig :: inferenceConfig isn't allowed with a prompt version ARN.
+-B Set modelId to the base model ID :: Bypasses the managed prompt and moves instructions into code.
+-D pass provider-specific parameters in additionalModelRequestFields :: additionalModelRequestFields isn't allowed with a prompt version ARN.
+
+@1:F3.Q44 #flows-native
+R enrich each request by calling an existing HTTPS pricing API
+R appear in the flow design and trace events
+K does not want to use preview features
++B Add a Lambda node before the first Prompt node to call the pricing API >1
+-A Call the pricing API in the application before InvokeFlow :: Outside the flow, so it never shows in the design or traces.
+-C Inline Code node :: Inline Code is a preview feature with no internet access.
+-D Knowledge Base node :: Retrieves documents; it can't call a live pricing API.
+
+@1:F3.Q45 #registry-rollback
+R serves version 12
+R Version 11 is the latest previous stable version and is Approved
+B Version 13 is PendingManualApproval
+R replace it without manual endpoint changes
++D version 12 from Approved to Rejected >0
+-A version 12 from Approved to PendingManualApproval :: The template rolls back on Approved to Rejected, not to Pending.
+-B version 11 from Approved to Rejected :: Rejects the rollback target instead of the failed version.
+-C version 13 from PendingManualApproval to Approved >2 :: Promotes untested version 13 instead of returning to stable 11.
+
+@1:F3.Q46 #vector-store-pick
+R binary embeddings
+R no existing vector database
+K lowest operational overhead
++C Amazon OpenSearch Serverless vector search collection >0
+-A Amazon S3 Vectors vector bucket :: Binary vectors are supported only on OpenSearch Serverless and managed clusters.
+-B MongoDB Atlas vector search index :: A third-party store to run; more overhead and no binary support.
+-D Aurora PostgreSQL DB cluster with pgvector :: No documented binary vector support, and a cluster to manage.
+
+@1:F3.Q53 #least-privilege
+R create, edit, render, and test drafts against the configured model
+R creates production prompt versions only after a review
+R identify the release pipeline role
+K authors cannot publish versions or delete prompt resources
+K least privilege
++D Grant authors prompt create, update, read, render, and invoke permissions >0
++D Grant CreatePromptVersion only to the release pipeline role >2
+-A Grant CreatePromptVersion to a reviewer role :: Version events would show the reviewer, not the pipeline role.
+-B invoke, and version permissions :: Authors could publish unreviewed versions.
+-C Grant authors prompt create, update, read, and render permissions :: Without invoke, authors can't test drafts against the model.
+
+@1:F3.Q57 #knn-size
+R rebuilt with more primary shards
+R asks for k equals 8 nearest neighbors
+R receive more than eight chunks
+R send only the best eight chunks
+K without changing the index layout
++B Set the search request size to 8 >3
++B keep the knn query k value at 8 >1
+-A Increase the knn query k value :: More candidates means even more chunks returned.
+-C omit the search request size :: k applies per shard; without size the merged result can exceed eight.
+-D Add a post_filter clause :: Filters hits; it doesn't cap the final count.
+
+@1:F3.Q61 #comprehend-classify
+R includes prior turns when it calls Converse
+R exactly one workflow
+R labeled examples for those intents
+B prompt-safety classification
++A route the turn by the highest-scoring entry in Classes >1
++D Create an Amazon Comprehend custom classifier for the three intent categories >2
++D deploy an endpoint for real-time classification >1
+-B AWS-provided prompt-safety endpoint ARN >3 :: Prompt safety classifies attacks, not intents.
+-C Step Functions Choice state that evaluates the raw user text :: Choice states compare JSON values; they can't classify language.
+-E highest-scoring entry in Labels :: Labels is multi-label; one intent per turn uses Classes.
+
+@1:F3.Q69 #version-alias #invocation-logs
+R Prompt edits are copied between services
+R cannot link poor outputs to the prompt version or request body
+R real production request and response examples
+R reusable, versioned prompt workflow
+K minimal custom code
++B Enable model invocation logging >2
++B use logged bodies for review samples >1
++E managed CHAT prompt with variables >3
++E supply promptVariables during Converse calls >0
+-A record reviewer notes as the primary source :: Notes aren't production request and response bodies.
+-C Build an application feedback endpoint :: Custom code, and ratings aren't the real request bodies.
+-D use schema-conformant responses as the main review samples :: Schema output isn't linked to prompt versions or request bodies.
+
+@1:F3.Q70 #capability-check
+R create embeddings for a vector index
+R streaming chat assistant
+R might need supervised fine-tuning later
+R model availability changes by Region
+K cannot depend on manual review
++B byCustomizationType set to FINE_TUNING for the chat service >2
++B responseStreamingSupported >1
++C byOutputModality set to EMBEDDING for the retrieval service >0
+-A CONTINUED_PRE_TRAINING :: The chat service needs supervised fine-tuning, not continued pre-training.
+-D byInferenceType set to PROVISIONED :: Filters a throughput option, not embedding, streaming or fine-tuning capability.
+-E byProvider for each provider :: Provider and lifecycle don't check embedding, streaming or fine-tuning support.
+
+@1:F3.Q71 #version-alias
+R use the Converse API and append each test user message at run time
+R exact prompt version that produced them
+R without changing harness code
++C call Converse with the selected prompt version ARN >1
++C Store system text and inference settings in each prompt >2
+-A call Converse with the prompt resource ARN :: The resource ARN isn't pinned to a version.
+-B choose each design by setting requestMetadata :: requestMetadata tags logs; it doesn't select a prompt.
+-D and an inferenceConfig :: inferenceConfig isn't allowed with a managed prompt.
+
+@1:F3.Q72 #model-copy
+R custom model that was created in us-east-1
+R must not depend on us-east-1 being available
+R stay consistent with the custom model
+R us-west-2 supports the model type
++D CreateModelCopyJob from the us-west-2 Bedrock control-plane endpoint >1
++D Configure inference in us-west-2 for the copy >2
+-A Start the model copy job and configure regional inference only after failover begins :: Copying during failover depends on us-east-1 being up.
+-B eu-west-1 :: The standby stack is in us-west-2, not eu-west-1.
+-C leave the essay grading custom model in us-east-1 :: A different foundation model isn't consistent, and the custom model stays in us-east-1.
+
+@1:F4.Q1 #cris-geo #converse-portable
+R multi-turn conversations across a shortlist of vendor FMs
+R without model-specific request builders
+K must remain within Europe
+R burst tolerance across more than one Region
+K does not want to commit to dedicated model capacity
+R SCPs that currently deny Bedrock invocation outside approved Regions
++C geographic cross-Region inference profile for the approved European geography >2
++C permit all profile destination Regions in IAM and SCPs >5
++E bedrock-runtime Converse or ConverseStream API >1
++E Validate each candidate by using ListFoundationModels or GetFoundationModel >0
+-A Invoke the base model ID :: Invoking the base ID skips the profile, so no cross-Region routing.
+-B leaving existing SCP denies unchanged :: SCP denies block the profile's destination Regions.
+-D treat each returned model ID as supporting Messages calls :: A /models listing doesn't prove Messages support.

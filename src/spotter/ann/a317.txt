@@ -1,0 +1,142 @@
+@4:c15 #anomaly-alarms
+R learn normal concurrent usage for each AgentCore service
+R alert on unusual utilization
+B many sessions stay open for a long time
++A anomaly detection alarms on ActiveSessionCount >0
++A grouped by Service >0
+-B Invocations in AWS/Bedrock-AgentCore >0 :: Invocations is request volume, not how many sessions are open at once.
+-C grouped by ModelId >0 :: Bedrock model metrics say nothing about AgentCore session concurrency.
+-D Session Count >0 :: Session Count is new sessions created, not sessions currently active.
+@4:c16 #judge-byo
+R automated quality scores and short reasons
+K must not invoke the generator model again
+R saved each response with its original prompt
++C judge-model evaluation job >0
++C saved inference response data >1
+-A run the three configurations >1 :: Comparing configurations re-invokes the generator model.
+-B custom JSON Lines prompt dataset >1 :: Automatic evaluation generates fresh responses from prompts, so it calls the model again.
+-D Advanced Prompt Optimization :: It rewrites prompt templates; it does not score saved responses.
+@4:c17 #model-routing
+K lower inference spend
+R keeping quality for troubleshooting cases at the current acceptance threshold
+R evidence-based rollout plan
+K cannot fine-tune models
++A task-stratified prompt dataset >2
++A token-based cost estimates >0
++A route each request class to the lowest-cost model that meets its quality threshold >1
+-B keep the current FM for all traffic >0 :: Keeps the expensive model everywhere and adds reserved capacity cost.
+-C prompt-length classifier >1 :: Prompt length is not a proxy for reasoning difficulty.
+-D route every request class to that one model >1 :: A single average-best model can fail the low-volume troubleshooting threshold.
+@4:c18 #invocation-logs #auto-eval-builtin
+R near-real-time alerts for token bursts and throttling
+R complete fleet-level error counts
+R full request and response records
+R periodic quality scores such as faithfulness and helpfulness
+B exceed 100 KB
++B CloudWatch anomaly detection >0
++B without ModelId >1
++B Bedrock invocation logging to S3 >2
++B run Bedrock evaluation jobs >3
+-A Guardrails contextual grounding checks >3 :: A runtime filter, not periodic faithfulness and helpfulness scoring.
+-C with ModelId >1 :: ModelId filters miss errors before the model resolves, and CloudWatch Logs can't hold bodies over 100 KB.
+-D AWS Cost Anomaly Detection >0 :: Billing data is delayed, so it can't give near-real-time token alerts.
+@4:c19 #count-tokens #quota-plan
+R higher effective concurrency
+K without changing models or buying reserved capacity
+R each request sets max_tokens to 4096
+B Converse and InvokeModel
++B Right-size max_tokens >2
++B CountTokens to estimate request size >0
+-A distinct TPM pool >3 :: Runtime quotas are per model and shared by Converse and InvokeModel.
+-C batch inference jobs >0 :: Batch is asynchronous via S3; this is an interactive assistant.
+-D EstimatedTPMQuotaUsage >2 :: An approximation for trends; it does not fix the oversized max_tokens reservation.
+@4:c20 #quota-plan
+R throttling in one path reduces throughput for the other
+R very different prompt sizes and requested output limits
+R better concurrent invocation control
+K keep on-demand capacity
+K without changing API formats or models
++B shared limiter keyed by Region and model ID >0
++B expected token demand >1
+-A separate limiters keyed by API operation >0 :: The quota is shared per model, so per-API limiters overcommit it.
+-C request-count limiter >1 :: Counts requests and ignores the token demand driving throttling.
+-D driven by EstimatedTPMQuotaUsage >2 :: The metric is an approximation, not a reliable control signal.
+@4:c21 #count-tokens
+R per-request token budget before invocation
+K avoid speculative model calls
+R preserve the most relevant retrieved passages
+R cap generated response length
+B several supported FMs
++C token-estimation API for the selected model >0
++C prune the lowest-value context >2
++C set an output token limit >3
+-A reuse that estimate for all requests >0 :: History and retrieved passages vary per request, so a static estimate is wrong.
+-B shared tokenizer >4 :: Tokenization differs by model, so a shared count won't match the chosen model.
+-D Invoke a smaller FM to summarize >1 :: Adds an extra model call, which is exactly what's forbidden.
+@4:c22 #count-tokens #quota-plan
+R max_tokens to the model's largest accepted value
+R reduce quota pressure
+R reliable capacity-planning signal
+B an alarm based only on EstimatedTPMQuotaUsage rarely fires
+K without changing the foundation model or making the user flow asynchronous
++B lower max_tokens to a validated response cap >0
++B Profile Bedrock runtime token and latency metrics >2
++B EstimatedTPMQuotaUsage as a secondary signal >3
+-A Request a higher Bedrock token quota >1 :: Doesn't remove the oversized per-request reservation, and the estimate isn't a reliable primary signal.
+-C Shorten the system prompt >0 :: Input size isn't the problem; the max_tokens reservation is.
+-D keep max_tokens at the largest accepted value >0 :: Streaming doesn't change the upfront max_tokens reservation.
+@4:c23 #model-routing
+R per-prompt tradeoffs between quality and cost
+K minimal custom code
+R two candidate FMs from the same model family
+R one serverless invocation path
++A intelligent prompt routing >0
++A two selected models >2
++A responseQualityDifference >0
+-B daily Cost Explorer totals >0 :: Cost attribution, not a per-request routing decision.
+-C explicit prompt caching >0 :: Caching cuts repeated-prefix cost; it doesn't choose a model per prompt.
+-D a Lambda router for each request >1 :: Custom routing code when a managed router exists.
+@4:c24 #auto-eval-builtin #request-metadata
+R repeatable way to choose the lowest-cost model that meets quality targets
+R daily billed-cost attribution by workload in Cost Explorer or CUR
+B not exact per-request billing
+R several model families
++C model evaluation jobs >0
++C built-in quality metrics >0
++D application inference profiles with cost allocation tags >1
+-A two same-family models >3 :: Routing only works within one family; it isn't a cross-family selection method.
+-B public model pricing >0 :: Token cost estimates don't measure quality.
+-E model invocation logs >1 :: Log entries aren't billed cost in Cost Explorer or CUR.
+@4:c25 #provisioned-custom
+R predictable surge
+R eligible for dedicated Amazon Bedrock model capacity
+K same approved foundation model in the same AWS Region
+R improve throughput
+K least operational change
++D Provisioned Throughput >1
++D size it from observed invocation and token usage >0
++D invoke the provisioned model ARN >2
+-A prompt caching >3 :: Reduces repeated prefix processing, not model capacity.
+-B latency-optimized inference >3 :: Improves latency, not throughput under throttling.
+-C Request higher Amazon Bedrock on-demand runtime quotas >1 :: A quota raise reserves no dedicated capacity.
+@4:c26 #batch-flex
+R Results can be ready the next day
+R written to Amazon S3
+R tool calling
+K LEAST custom orchestration
+B often hits runtime throttling
++D batch inference jobs >0
++D modelInvocationType InvokeModel >2
++D native request format for tool calling >2
+-A Keep the Converse worker fleet >3 :: Keeps the custom worker fleet for an offline S3 workload.
+-B Purchase Provisioned Throughput >4 :: Batch inference isn't supported on provisioned models.
+-C modelInvocationType Converse >2 :: Converse batch jobs reject toolConfig with HTTP 400.
+@4:c27 #sagemaker-inference-mode
+R react to current streaming and queued requests
+R keeping one instance ready
+R Traffic changes every few minutes
++D SageMakerVariantConcurrentRequestsPerModelHighResolution >0
++D minimum variant capacity to 1 >1
+-A DesiredProvisionedConcurrency >0 :: That dimension is for serverless endpoints, not real-time variants.
+-B SageMakerVariantInvocationsPerInstance >0 :: Counts invocations per minute, not in-flight streams and queued requests.
+-C custom GPU utilization metric >0 :: Requests can queue before the GPU is busy, so GPU lags the real load.

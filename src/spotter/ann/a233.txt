@@ -1,0 +1,192 @@
+@3:F1.Q64 #apply-guardrail
+R prompt injection and submit profanity or PII
+R sends user text to retrieval and tool routing before a Converse call
+R unsafe input stopped before either step
+K managed controls where possible and minimal custom code
++A Call ApplyGuardrail with source INPUT before retrieval and tool routing >2
++A content filters, word filters, and sensitive information filters >0
+-B Implement jailbreak, word, and PII checks in custom code :: Custom code where Guardrails has managed filters.
+-C Attach guardrailConfig to each Converse request after retrieval and tool routing :: Runs after retrieval and routing, too late.
+-D Create denied topics for jailbreak attempts, profanity, and PII :: Denied topics are themes; injection, profanity and PII need their own filters.
+
+@3:F6.Q27 #apply-guardrail #custom-checks-fast
+R rejected before any FM invocation
+R game-specific phrase policies to update hourly without redeployment
+R subsecond p95 latency
+R audit records that do not store raw player text
++A synchronous Lambda moderation layer that calls the Amazon Bedrock ApplyGuardrail API >0
++A checks DynamoDB-backed phrase rules >1
++A stores only categories and prompt hashes >3
++A invokes the FM only after all checks pass >0
+-B Configure AWS WAF and API Gateway request validation to block harmful text patterns :: WAF patterns aren't content moderation or prompt-attack detection.
+-C run DynamoDB-backed phrase checks in Lambda after generation :: Custom checks run after the FM already saw the text.
+-D poll the workflow before invoking the FM :: A Standard workflow plus polling misses subsecond latency.
+
+@3:F4.Q7 #apply-guardrail #guardrails-io
+R prevent abusive, violent, and disallowed-topic prompts from reaching the FM
+R mask common PII in both prompts and responses
+R league-specific banned phrases that change frequently
+R response latency low enough for an interactive chat
++D call Amazon Bedrock guardrails for input validation >0
++D run custom phrase checks >2
++D apply guardrails to the response >1
+-A Amazon Comprehend PII detection before invocation :: Skips managed guardrail filters on input.
+-B use prompt instructions to avoid response PII :: Prompts don't reliably mask PII.
+-C for prompts above a risk threshold :: Some prompts skip input checks.
+
+@3:F3.Q6 #sfn-orchestrate #apply-guardrail
+R managed guardrail check and three custom moderation checks
+R per-step execution history and consistent failure handling
+K does not want to build a custom workflow coordinator
++A Step Functions Standard state machine >1
++A calls the invocation Lambda only after the checks pass >0
+-B moderation Lambda that invokes the guardrail assessment and custom check Lambdas :: That Lambda is a custom coordinator without per-step history.
+-C Step Functions Express state machine :: Express doesn't keep per-step execution history.
+-D Publish each prompt to EventBridge :: Rules can't sequence steps or keep history.
+
+@3:F2.Q1 #guardrail-response
+R safe messages return an empty outputs array and are rejected
+R Messages with PII should continue only after masking
+R Blocked messages must not reach the model
++A Use the top-level action with assessment actions to route safe, masked, and blocked results >0
++A read outputs for masked or canned content >1
+-B forward original text :: Sends unmasked PII forward.
+-C Route requests only from sensitiveInformationPolicy assessment actions :: Ignores other policies that can block.
+-D treat returned text as the routing signal :: Output text isn't the routing signal; the action is.
+
+@3:F1.Q49 #guardrails-io #text-to-sql-safe
+R drafts destination notes and answers English questions about booking tables
+R runtime controls for harmful prompts and generated text
+R must avoid free-form answers and must not allow write operations
+K managed controls with minimal custom code
++C Attach a Bedrock guardrail to Converse calls >1
++C content filters for harmful inputs and outputs >1
++D GenerateQuery in TEXT_TO_SQL mode >2
++D restricted read-only role >2
+-A inspect toolResult data :: Content filters don't evaluate tool results or approve SQL.
+-B Configure Mask handling for guardrail content filters :: Masking exists for sensitive info filters, not content filters.
+-E Use automated model evaluations as the runtime gate :: Evaluations are offline; they don't gate each request.
+
+@3:F3.Q17 #eval-not-runtime
+R compare three approved Amazon Bedrock FMs for toxic language on a fixed prompt dataset
+R consistent evaluation setup and produce reports for governance review
+K must not add a runtime control
++D automated model evaluation jobs for each model >1
++D compare the Toxicity metric in the reports >0
+-A Automated Reasoning checks :: Validates logic rules, not toxicity.
+-B custom offline harness :: Hand-built summaries, not managed evaluation reports.
+-C compare GUARDRAIL_INTERVENED rates :: Intervention rates aren't a Toxicity metric report.
+
+@3:F3.Q60 #guardrails-io #stream-sync-guard
+R uses streaming responses
+R SSNs, email addresses, and custom client IDs in generated text
+K Compliance can accept higher latency
+R detected sensitive values must not reach customers
++C sensitive information filters to mask PII entity types and custom regex matches >1
++D synchronous guardrail processing for streaming responses >3
+-A Use asynchronous guardrail processing :: Async sends chunks before scanning finishes.
+-B Enable Bedrock model invocation logging :: Logging records; it doesn't stop leaks.
+-E Set sensitive information filters to NONE :: NONE detects without masking.
+
+@3:F4.Q37 #guardrail-policy-pick
+R block harmful user prompts and harmful model responses
+R refuse a small set of prohibited financial advice themes
+R block several hundred exact one-to-three word internal campaign codes
+R mask PII in text responses
+R without invoking a foundation model
+K LEAST custom moderation logic
++A content filters >0
++A denied topics >1
++A custom word filters >2
++A sensitive information filters >3
++A call ApplyGuardrail for rules-engine text >4
+-B mask PII in a downstream review workflow :: No PII masking in the guardrail and no denied topics.
+-C denied topics for campaign codes :: Exact codes need word filters; topics are themes.
+-D Invoke the model for rules-engine text with a moderation prompt :: Invokes a model when ApplyGuardrail needs none, and omits denied topics.
+
+@3:F5.Q51 #guardrail-policy-pick
+R most conservative blocking for Hate, Insults, Violence, and Misconduct
+R block Sexual content only when the classification confidence is highest
+R most conservative protection against prompt attacks
+K avoid maintaining a separate moderation model
++B Set response content filters to HIGH for Hate, Insults, Violence, and Misconduct >0
++B set response Sexual to LOW >1
++B set input Prompt Attack to HIGH >2
+-A Define denied topics for Hate, Insults, Violence, Misconduct, and Sexual content :: These are content filter categories, not denied topics.
+-C set response Sexual to HIGH :: HIGH blocks even low-confidence romance, the reverse of what's asked.
+-D Set input content filters to HIGH :: Filters the reports instead of the generated replies.
+
+@3:F3.Q64 #contextual-grounding
+R returns a short JSON Schema structured answer
+R correct JSON shape but unsupported claims
+R automatically block unsupported answers at runtime
+K Security will not approve a custom evaluator
++A contextual grounding check >1
++A Gate on grounding and relevance thresholds >2
+-B highest Retrieve retrievalResults score :: Retrieval score ranks chunks; it doesn't verify the answer.
+-C Enable Anthropic model citations :: Citations don't work with structured outputs on Anthropic models.
+-D Call a second foundation model :: A custom judge security won't approve.
+
+@3:F6.Q16 #retrieve-vs-rag #enforce-schema
+R managed knowledge base
+R strict JSON object
+R compare each generated claim with retrieved source passages by semantic similarity
+R keep the source locations available for audit review
++C Call Retrieve with managedSearchConfiguration >0
++C Validate the generated JSON against the schema >1
++C compare each claim with retrievalResults content and source locations >2
+-A approve claims when any retrievalResults content is returned :: Returning chunks proves nothing about each claim.
+-B Call RetrieveAndGenerate :: RetrieveAndGenerate can't be used with managed KBs.
+-D vectorSearchConfiguration :: Managed KBs use managedSearchConfiguration.
+
+@3:F2.Q30 #contextual-grounding
+R single-turn support application
+R ApplyGuardrail before showing the answer
+R contextual grounding and content filters in the same guardrail assessment
+R Retrieved passages may contain unsafe phrases
++B retrieved passages as grounding_source and the user question as query >2
++E Mark retrieved passages with guard_content >3
+-A use retrieved passages only as the contextual grounding reference text :: Grounding-only passages skip content filters.
+-C separate INPUT guardrail call :: Not the same assessment.
+-D Run harmful-content filters in Detect mode first :: Tuning mode doesn't block anything.
+
+@3:F2.Q43 #automated-reasoning
+R written if-then eligibility rules
+R Responses are English US
+R does not stream responses
++B Automated Reasoning checks >0
++B encode the eligibility policy as rules >0
+-A Add denied topics and word filters :: These block words and themes, not rule compliance.
+-C contextual grounding checks :: Grounding checks support, not if-then logic.
+-D SageMaker Model Cards :: Documentation, not a runtime check.
+
+@3:F3.Q15 #hybrid-rerank
+R customer-managed vector store
+R exact policy clause IDs and legal terms
+R filterable text field
+K least custom logic
++D overrideSearchType set to HYBRID >1
++D call Retrieve to pass returned chunks to the verification judge >0
+-A Configure managedSearchConfiguration :: That's for managed KBs.
+-B Call RetrieveAndGenerate :: The judge needs evidence chunks, not a generated answer.
+-C overrideSearchType set to SEMANTIC :: Vector-only misses exact IDs.
+
+@3:F1.Q63 #guardrails-io #layered-checks
+R Lambda proxy integration
+R check user text before inference and generated answers after inference
+R reuse the Bedrock guardrail policies without changing the API integration type
++A Lambda pre-processing step that calls Amazon Comprehend DetectToxicContent on user text segments >1
++E ApplyGuardrail with source OUTPUT before returning the generated answer >2
+-B Add Converse guardContent blocks only around retrieved ticket policy snippets :: Once guardContent exists, user text is skipped.
+-C regex checks and DetectToxicContent on the generated answer :: Doesn't reuse the guardrail policies.
+-D ApplyGuardrail with source INPUT :: A generated answer is OUTPUT.
+
+@3:F3.Q67 #layered-checks #vtl-mapping
+R non-proxy Lambda integration
+R Bedrock policies must check model inputs and outputs
+R Debug fields in JSON responses must be removed at the API layer without changing Lambda code
++A Add guardrailConfig to the Converse request >1
++C integration-response mapping template with VTL and JSONPath >2
+-B Change the API to Lambda proxy integration :: Proxy passes responses through; no reshaping.
+-D integration-response parameter mappings :: Parameter mappings change headers and params, not JSON bodies.
+-E bedrock-mantle endpoint :: Guardrails don't apply through bedrock-mantle.

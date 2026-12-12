@@ -1,0 +1,140 @@
+@1:F2.Q73 #custom-metric-lambda
+R reference answers and a Python scoring formula
+R use this formula when comparing prompt templates
++B evaluationMetricLambdaArn and customEvaluationMetricLabel >1
++E single-file Lambda evaluator >0
++E compute_score >0
+-A compare templates with Bedrock default LLM-as-judge scores :: Omitting evaluation fields falls back to the default judge, not their formula.
+-C derive the optimization metric from logged model responses :: Logging isn't how the optimizer gets its metric.
+-D Use steeringCriteria :: Steering criteria are a different evaluation method; a later Lambda report doesn't steer the job.
+
+@1:F2.Q74 #iac-one-template
+R across development, test, staging, and production accounts
+R Environment values differ, but the architecture must stay consistent
+R repeatable approach
++A Define shared resources with AWS CDK or AWS CloudFormation >2
++A one template set through pipelines with per-environment parameters >1
+-B apply the settings through the console :: A lens reviews architecture; console setup isn't repeatable deployment.
+-C Apply the Generative AI Lens and track improvement plans :: WA Tool assesses; it doesn't deploy anything consistently.
+-D Copy approved constructs between projects :: Copies per account drift apart.
+
+@1:F3.Q5 #converse-portable
+R InvokeModel with a native JSON body for one provider
+R switch among supported chat models from multiple providers by updating configuration only
+R keep one request builder
++A Call the Amazon Bedrock Converse API from Lambda >2
++A pass the configured target as modelId >1
+-B reuse one native JSON payload across providers :: Native InvokeModel bodies differ per provider.
+-C stage variables to choose the provider path :: Routing paths doesn't change the provider-specific body.
+-D keep the existing InvokeModel request body unchanged :: Inference profiles route a model across Regions; they don't translate request bodies.
+
+@1:F3.Q7 #capability-check #converse-portable
+R diagrams with text questions
+R show generated text as it arrives
+R one messages-based integration across supported models
+R documented capabilities, not trial requests
++A inputModalities, outputModalities, and responseStreamingSupported >3
++A Use ConverseStream >1
+-B Use ConverseStream for the UI response path :: Never checked responseStreamingSupported, which varies by model.
+-C Use Converse for all generated responses :: Converse doesn't stream text as it arrives.
+-D InvokeModelWithResponseStream with provider-specific request bodies :: Provider bodies break the single messages integration.
+
+@1:F3.Q9 #kb-sync
+R separate metadata file for plant and access filters
+R changes only these metadata files
+R does not use a custom transformation Lambda
+K least document reprocessing
++D Run StartIngestionJob after the metadata export finishes >1
++D poll GetIngestionJob until the ingestion job status is COMPLETE >3
+-A Call IngestKnowledgeBaseDocuments :: Document-by-document API work that skips the metadata-only sync shortcut.
+-B Add a custom transformation Lambda :: A transformation Lambda disables the metadata-only optimization.
+-C Run UpdateDataSource :: Changing data source config doesn't reindex changed files.
+
+@1:F3.Q10 #server-side-tools
+R already has a Lambda function that queries a vector index
+R FM should decide when protocol lookup is needed
+R does not want client applications to parse tool requests or invoke the Lambda function
+R current Bedrock integration patterns
++C server-side tool for the Bedrock Responses API >2
++C invoke it when the model requests lookup >1
+-A Knowledge Bases RetrieveAndGenerate workflow :: Bypasses the Lambda's project authorization, and the model doesn't decide on lookup.
+-B Bedrock Agents Classic action group :: Agents Classic isn't the current pattern.
+-D Converse API toolConfig :: With Converse the client must run toolUse requests itself.
+
+@1:F3.Q19 #embed-pick
+R type a phrase or upload a reference photo
+R one embedding space for both inputs and catalog items
+R 384-dimensional vectors meet the target
+B smaller vectors miss important visual matches
++C Titan Multimodal Embeddings G1 with inputImage and inputText >1
++C outputEmbeddingLength to 384 >2
+-A outputEmbeddingLength to 256 >3 :: 256 dimensions miss visual matches.
+-B base64 photos in inputText :: Images go in inputImage, not inputText.
+-D Titan Text Embeddings V2 with generated photo captions :: A text model plus captions isn't one shared image-text space.
+
+@1:F3.Q22 #chunk-strategy
+R match short procedure steps
+R need the surrounding section for safety context
+R can exceed 8,000 tokens
+K managed parsing, embedding, and ingestion with minimal custom code
++B OpenSearch Serverless vector store >2
++B hierarchical chunking to match child chunks and return parent chunks >1
+-A fixed-size chunking :: Fixed chunks can't swap a matched step for its parent section.
+-C DynamoDB table with vector indexes :: Not a KB with managed parsing and ingestion; custom code.
+-D Amazon S3 Vectors vector store :: Hierarchical chunking isn't recommended on S3 Vectors with high token counts.
+
+@1:F3.Q23 #converse-content-blocks
+R three site photos, and one PDF report
+R Converse API through an AWS SDK
+R not an Amazon Nova model
++B Pass the photo data as SDK byte sources >2
++E separate ContentBlock entries in one user message >0
+-A Move the PDF document block to an assistant message :: Image and document blocks are allowed only in user messages.
+-C inside one ContentBlock entry :: One ContentBlock holds text or an image, not both.
+-D Reference the photos by S3 URI >2 :: S3 URI image sources are documented for Nova models only.
+
+@1:F3.Q25 #custom-metrics
+R proprietary tokenizer and specialty blocklists
+R domain-specific validation failures by dataset and rule name
+R keep the Lambda validation logic
++D PutMetricData calls to the Lambda validator >2
++D custom counters with dataset and rule dimensions >1
+-A AWS Glue Data Quality ruleset :: Replaces the proprietary Lambda checks instead of keeping them.
+-B SageMaker Canvas Data Quality and Insights Report :: An exploratory report, not live rule-level failure metrics.
+-C Lambda standard CloudWatch metrics :: Standard metrics count invocations and errors, not dataset or rule failures.
+
+@1:F3.Q28 #chunk-strategy
+R combine the end of one recommendation with the start of an unrelated topic
+R inconsistent headings
+R boundaries that follow topic meaning
+K accepts higher ingestion cost
+K avoid custom Lambda code
++A SEMANTIC chunking >2
++A breakpoint percentile threshold >2
+-B FIXED_SIZE chunking :: Token windows ignore topic meaning.
+-C HIERARCHICAL chunking :: Parent and child sizes don't find meaning-based boundaries.
+-D NONE chunking for the new data source after the publishing workflow exports section files >1 :: Heading-based files inherit the inconsistent headings.
+
+@1:F3.Q30 #audit-split #quota-plan
+R Converse and others use InvokeModelWithResponseStream
+R direct capture of supported runtime request and response bodies
+R aggregate logs later from compliant destinations
+R traffic to vary by account and Region
++B Check Service Quotas for each production account, Region, and model >3
++B request increases before launch >3
++C Enable Bedrock invocation logging in each workload Region >1
++C same-account, same-Region CloudWatch Logs or S3 >2
+-A use the events as the primary audit evidence :: CloudTrail records API calls, not request and response bodies.
+-D scale concurrency from CloudWatch throttling metrics after production launch :: Reacting after launch; quotas should be checked before.
+-E single cross-Region S3 bucket :: Invocation logging only writes to same-account, same-Region destinations.
+
+@1:F3.Q33 #kb-structured
+R aggregate questions over supplier price tables
+R AWS Glue Data Catalog and Lake Formation
+K least custom development
+R direct Knowledge Bases integration that preserves governed table access
++C structured data knowledge base >3
++C Amazon Redshift query engine to the Glue Data Catalog tables >1
+-A Lambda to generate SQL :: Custom SQL tool code where a structured KB does it natively.
+-B ingest one JSON document per supplier table row :: Rows as documents can't answer aggregate questions.
+-D Export supplier table snapshots to Amazon S3 :: Turns tables into documents and loses governed access.

@@ -1,0 +1,161 @@
+@1:F4.Q60 #managed-over-custom
+R Microsoft SharePoint and Atlassian Confluence
+K manage the ingestion pipeline, indexing, vector storage, and retrieval infrastructure
+R repository-specific connectors that can enforce document-level permissions
+R automated through AWS APIs
+R trigger synchronization on demand
++C Create a Managed Knowledge Base >1
++C SharePoint and Confluence connector creation by calling CreateDataSource >2
+-A automate custom crawlers to write SharePoint and Confluence embeddings :: Customer-managed plus custom crawlers puts the pipeline back on the team.
+-B Web Crawler data source creation :: A crawler isn't a repository connector and can't enforce document permissions.
+-D automate exports of SharePoint and Confluence files to Amazon S3 :: An export pipeline loses repository permissions and adds sync work.
+
+@1:F4.Q62 #converse-portable #audit-split
+R generated answers with source citations that can be reviewed against retrieved chunks
+R request-level prompt and response samples for human review
+R comparable latency and token-use measurements
+K avoid building a custom retrieval or logging pipeline
++D Call Retrieve for the Knowledge Base, pass returned chunks with source identifiers to Converse >0
++D enable model invocation logging >1
++D compare client-side latency with AWS/Bedrock token metrics >2
+-A use TimeToFirstToken as the end-to-end latency measure :: First-token time isn't end-to-end latency.
+-B Call RetrieveAndGenerate :: Invocation logging, requestMetadata and runtime metrics cover runtime APIs, not RetrieveAndGenerate.
+-C compare successful Invocations as all attempts :: Invocations counts successes only, and a prompt ARN ignores the body.
+
+@1:F4.Q63 #version-alias #audit-split
+R keep reviewed prompt source files
+R reusable parameterized prompts without embedding template text in application code
+R point-in-time production snapshots
+R audit Bedrock API usage
+R retain runtime invocation logs in the same workload account and Region
+K LEAST custom prompt-governance code
++D S3 bucket with Versioning enabled >0
++D {{variable}} placeholders >1
++D create prompt versions for production >2
++D enable CloudTrail and Bedrock model invocation logging in each workload Region >4
+-A central S3 bucket in another Region :: Invocation logs must stay in the same account and Region.
+-B ${variable} placeholders :: Prompt Management uses {{variable}}, and the base model ID skips the managed prompt.
+-C use Save as draft to retain all compared variants :: A draft isn't a point-in-time snapshot; versions are.
+
+@1:F4.Q65 #shard-size #index-per-domain
+R retrieve semantically similar chunks from the wrong technical domain
+R uneven query load across the OpenSearch data nodes
+K without replacing OpenSearch Service
++A Create domain-specific vector indexes >0
++A route each query through a small top-level domain index >0
++E primary shard counts for each vector index as multiples of the data-node count >1
+-B separate primary shard for every equipment category :: Shards distribute data; they don't separate domains for retrieval.
+-C apply post_filter clauses after k-NN retrieval :: Post-filtering can return fewer than k hits and doesn't fix load.
+-D query every domain index :: Fans out to every domain, so wrong-domain hits and load remain.
+
+@1:F4.Q73 #kb-sync
+R does not use a custom transformation Lambda function
+R added, revised, and deleted throughout the day
+R reflect deletions
+K minimize unnecessary re-embedding when only metadata changes
++A Invoke StartIngestionJob for the knowledge base and data source after detected source changes >2
++C Update only the .metadata.json sidecar files for metadata-only changes >3
+-B Convert frequently updated documents to CSV files :: CSV files are fully re-ingested whenever metadata changes.
+-D leave revised files and deleted files to be reconciled by the vector store index :: Only a sync detects changes and deletions.
+-E Rely on Amazon S3 object changes to refresh the knowledge base automatically :: S3 changes don't update a KB until you sync.
+
+@1:F5.Q1 #pgvector-joins
+R already stored in an Aurora PostgreSQL database
+R enforce authorization by using SQL joins
+R committed through the same application transaction
+K cannot introduce a separate search service
++B Enable the pgvector extension on Aurora PostgreSQL >0
++B store transcript embeddings with the lesson rows >2
++B query vectors with the existing entitlement joins >1
+-A Amazon Bedrock Knowledge Base backed by Aurora PostgreSQL :: KB retrieval can't run your SQL joins or share the app transaction.
+-C apply entitlement checks in application code :: Filters after retrieval instead of in SQL joins.
+-D separate Aurora PostgreSQL cluster :: Async copies break the single transaction.
+
+@1:F5.Q5 #agentic-retrieve
+R break each request into subqueries, retrieve evidence iteratively
+R synthesized answer with citations and deduplicated evidence chunks
+R expose intermediate retrieval planning
+K minimize custom orchestration
+R fully managed knowledge base
++B AgenticRetrieveStream >0
++B Keep response generation enabled >1
++B process trace events >2
+-A synthesize answers and citations in the application :: Retrieve returns chunks only; synthesis and iteration would be custom.
+-C calls Lambda for decomposition and deduplication :: Custom orchestration of what the managed operation does.
+-D Invoke RetrieveAndGenerate :: Not the operation for a fully managed KB, and it gives no planning trace.
+
+@1:F5.Q6 #retrieve-vs-rag
+R choose its own FM, prompt template, response formatting, and citation handling after retrieval
+R avoid search settings that are not portable
+K LEAST integration risk
++C Execute the tool in client code by calling Retrieve >0
++C pass the returned chunks to the selected FM >0
+-A with an OpenAPI schema and a function schema :: An action group takes one schema type, not both.
+-B calling RetrieveAndGenerate :: Generates the answer, taking FM and formatting choices away from each assistant.
+-D always sets overrideSearchType to HYBRID >1 :: HYBRID isn't supported on every vector store.
+
+@1:F5.Q17 #share-not-copy #registry-rollback
+R LoRA adapter bundles in .tar.gz files in Amazon S3
+R version major releases, require approval before production deployment
+R reuse the running base model for LoRA updates
+R rollback after a production version is rejected
++B adapter inference components for specialty LoRA bundles >2
++B referencing the base inference component >2
++E Model (Package) Group with create_model_package >1
++E reject an approved version to trigger template rollback >3
+-A separate real-time endpoints, hosting a full base model copy :: Duplicates the base model instead of reusing it.
+-C from PendingManualApproval to Rejected :: Rollback triggers on Approved to Rejected, not on a pending candidate.
+-D Marketplace model package :: Marketplace packages aren't versioned in Model Package Groups.
+
+@1:F5.Q23 #prompt-structure
+R single paragraph
+R extra prose, omit required metadata fields, or change labels
+R compare prompt changes, reuse an approved prompt
+R avoid validating the final prompt only against examples used during tuning
+K low-overhead
++C clear sections, separators, and an output indicator >0
++C test variants on a development set, version the best prompt >2
++C verify it with a hold-out set >3
+-A add step-by-step reasoning instructions and a requested JSON format :: Never checks the final prompt against unseen hold-out data.
+-B manually compare the original and optimized prompts :: Heuristic rewrite, manual comparison, and prompt kept in app config.
+-D update the prompt text in source control :: Production log review isn't a variant comparison or hold-out test.
+
+@1:F5.Q25 #kb-metadata
+R ingest each CSV row as a separate record
+R retrieve from the diagnostic_steps text only
+R metadata filters on component and region
+R preserving safety_recall_id
+K does not want to split the CSV
++A identify diagnostic_steps as the sole content field >1
++A include component, region, and safety_recall_id as metadata fields >2
+-B list component and region in both included and excluded metadata fields :: A field in both lists is excluded, so filters break.
+-C S3 object tags and user-defined metadata :: KBs don't read tags or x-amz-meta as metadata.
+-D identify symptom_text and diagnostic_steps as content fields :: CSV ingestion supports one content field.
+
+@1:F5.Q34 #pre-not-post
+R inconsistent aliases, date formats, capitalization, and units
+R preserve the original reports
+R improve FM response consistency before generation
+R provide structured fields to a workflow engine
+K avoid custom model training
++B Lambda preprocessing function to standardize aliases, dates, units >0
++B canonical JSON record >3
++D Amazon Comprehend entity detection and key phrase extraction >2
++D store extracted values as metadata and prompt variables >3
+-A use the filtered text as the canonical record :: Guardrails are safety filters, not normalization, and the originals must be kept.
+-C ask the FM to infer a consistent schema from raw text :: Lower randomness doesn't clean the input.
+-E Increase the chunk size and embedding dimensions :: Retrieval tuning doesn't normalize anything.
+
+@1:F5.Q37 #bda-multimodal
+R scanned PDF intake forms with tables, exhibit photographs
+R oral history recordings that contain patient names
+R reviewable intermediate artifacts in Amazon S3
+R redact PII from audio transcripts before indexing
+K avoid building or hosting custom extraction models
+K LEAST operational overhead
++C Amazon Bedrock Data Automation blueprints for scanned PDFs and photographs >0
++C Amazon Transcribe with custom vocabulary and PII redaction for audio >3
++C SageMaker Processing to standardize CSV data into JSON and Markdown artifacts in S3 >2
+-A store the model responses as the only intermediate artifacts :: Prompting a general model isn't managed extraction and skips audio PII redaction.
+-B Amazon Comprehend to flag transcript PII for review :: Flagging isn't redacting.
+-D SageMaker Processing custom containers for scanned PDF OCR :: Custom extraction models you build and host.

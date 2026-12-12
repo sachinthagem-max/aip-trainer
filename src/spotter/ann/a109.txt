@@ -1,0 +1,145 @@
+@1:F6.Q25 #registry-rollback
+R preserve numeric version history
+R require a manual promotion gate
+R template-driven rollback if a deployed version later fails
+K LEAST custom orchestration
++B PendingManualApproval >1
++B change the failed production version from Approved to Rejected >2
++B ModelPackageGroupName >0
+-A Marketplace model packages :: Marketplace packages aren't versioned in a Model Package Group.
+-C ModelPackageGroupName and Rejected :: A deployed version was Approved; rollback is Approved to Rejected, not from Pending.
+-D without ModelPackageGroupName :: No group means no numeric version history.
+
+@1:F6.Q32 #converse-portable #stream-metrics
+R multi-turn chat
+R stream responses to the browser
+R switch among several chat-capable foundation models without rewriting provider-specific payloads
+R retain prompt and response samples
+R time to first visible token, full-response latency, token use, and throttling
+K least custom instrumentation
++B Use ConverseStream through bedrock-runtime >1
++B enable model invocation logging >3
++B TimeToFirstToken, InvocationLatency, token-count, and throttling metrics >4
+-A Responses API through bedrock-mantle :: Invocation logging doesn't capture bedrock-mantle calls.
+-C Use Converse through bedrock-runtime :: Converse doesn't stream, so there's no TimeToFirstToken.
+-D each provider's native request body :: Native bodies mean rewriting payloads per provider.
+
+@1:F6.Q40 #native-body
+R Amazon Titan Image Generator G1 directly with InvokeModel
+R raw UTF-8 prompt string in the request body
+R negative prompt plus configurable image generation settings
++A taskType set for text-to-image generation and textToImageParams >0
++E imageGenerationConfig >2
+-B Bedrock Messages-style JSON body :: Messages bodies are for chat models, not Titan Image.
+-C SageMaker-style JSON payload :: SageMaker payload conventions don't apply to Bedrock InvokeModel.
+-D inputText and put the image dimensions and negative prompt inside textGenerationConfig :: That's the Titan Text body, not Titan Image.
+
+@1:F6.Q41 #vector-store-pick #index-per-domain
+R each domain must be reindexed independently
+R OpenSearch Service managed clusters
+R Bedrock Knowledge Bases retrieval and source citations
++B one customer-managed Bedrock Knowledge Base per certification domain >0
++B uses the faiss engine >1
++B configure vector, text chunk, and metadata field mappings with the embedding model dimensions >2
+-A uses the nmslib engine :: nmslib isn't supported for KB vectors.
+-C configure larger vector dimensions :: Dimensions must match the embedding model exactly.
+-D configure only the vector field mapping :: KBs also need the text chunk and metadata field mappings.
+
+@1:F6.Q47 #chunk-strategy
+R connected the data source last week without specifying a chunking configuration
+R each file contains exactly one complete notice
+R does not need page-number citations
++D Create a new data source that uses chunkingStrategy NONE >1
++D retire the original data source >0
+-A chunkingStrategy FIXED_SIZE :: Fixed windows can still split a notice.
+-B Update the existing data source to use chunkingStrategy NONE >0 :: Chunking can't change on an existing data source.
+-C chunkingStrategy SEMANTIC :: Files are already one notice each; semantic splitting can still cut them.
+
+@1:F6.Q48 #capability-check #judge-byo
+R keep the existing OpenAI-compatible client integration
+R already consumes most of its AWS-native Bedrock runtime token quota
+R helpfulness, faithfulness to supplied course excerpts, and instruction following
+R does not have complete reference answers
+K minimal redesign
+K LEAST rework
++C bedrock-mantle /models endpoint >0
++C verify OpenAI-compatible API support and model capabilities in Bedrock documentation >0
++C judge-based evaluations with a separate evaluator model >2
++C plan capacity against bedrock-mantle quotas >1
+-A infer API support and model capabilities from all returned model fields :: Only the model ID is reliable from /models; other fields may be empty.
+-B Use ListFoundationModels and GetFoundationModel :: That's the AWS-native path, and runtime quotas don't cover bedrock-mantle.
+-D run automatic evaluation jobs for general text generation :: Task-based metrics don't judge faithfulness or helpfulness without full references.
+
+@1:F6.Q55 #flows-native #version-alias
+R Prompts need independent versions
+R routing needs deterministic inference settings
+R stable target while drafts change
+R classifies it into one of two routes
++D versioned managed prompts >0
++D low temperature set as a base inference parameter >1
++D single string routing label evaluated by a Condition node >3
++D immutable Flow version behind a production alias >2
+-A create a new alias name for every Flow version :: Rotating aliases defeats the stable target.
+-B treat its modelCompletion output as a typed Object :: Prompt node output is a String.
+-C set temperature only in additionalModelRequestFields :: Temperature is a base inference parameter.
+
+@1:F6.Q59 #kb-sync
+R Atlassian Confluence data source
+R up to 2 hours behind the source
+R must reflect deletions
+R avoid rebuilding embeddings for pages that have not changed
+R auditable record of each refresh job's outcome
++D scheduled workflow to call StartIngestionJob >1
++D poll GetIngestionJob until a terminal status is reached >4
+-A call IngestKnowledgeBaseDocuments and DeleteKnowledgeBaseDocuments :: Direct ingestion works only for S3 and custom sources, not Confluence.
+-B write page embeddings directly to the vector store :: Bypasses KB ingestion entirely.
+-C GetIngestionJob returns SUCCEEDED :: The success status is COMPLETE; SUCCEEDED never appears.
+
+@1:F6.Q61 #cris-global #provisioned-custom
+R provisioned throughput ARN
+R unpredictable request spikes exceed the committed capacity
+K must not buy additional committed capacity
+R any supported commercial AWS Region
+R broadest documented regional pool
++A Keep the provisioned throughput ARN for baseline traffic >0
++A route overflow invocations to the Global Cross-Region inference profile >4
+-B Geographic Cross-Region inference profile :: Geographic is narrower than the broadest pool asked for.
+-C direct on-demand model identifiers in selected commercial Regions :: Custom failover that bypasses the Global profile.
+-D retry overflow invocations against the same ARN :: Retries stay capped by the same committed capacity.
+
+@1:F6.Q68 #sfn-orchestrate #retrieve-vs-rag
+R existing Amazon Bedrock Knowledge Bases custom vector-search knowledge base
+R split each request into smaller searches
+R return only retrieved source chunks with metadata
+R avoid generated narrative answers
+R orchestrate retry and audit logic across the steps
++D to decompose the question >1
++D call the Knowledge Bases Retrieve operation for each subquery >2
++D Step Functions >4
+-A Invoke RetrieveAndGenerate :: Generates a narrative answer the app must avoid.
+-B call RetrieveAndGenerate for the original question :: Generates answers and never splits the question.
+-C Invoke AgenticRetrieveStream for the existing custom vector-search knowledge base >0 :: Agentic retrieval requires a fully managed KB.
+
+@1:F6.Q71 #cris-geo #provisioned-custom
+R bursty traffic and can use on-demand capacity
+K must stay within US commercial Regions
+R domain-specific custom model
+R requires dedicated Bedrock capacity
+R allows Bedrock invocation only from the application Region
++D US geography cross-Region inference profile >1
++D allow all destination Regions in that profile in the SCP and IAM policies >4
++D invoke the custom model by using its Provisioned Throughput ARN >3
+-A keep the SCP and IAM policies limited to the application Region :: The SCP would block the profile's other US Regions.
+-B invoke the custom model by using the custom model ID :: Dedicated capacity is invoked by the Provisioned Throughput ARN.
+-C global cross-Region inference profile :: Global leaves US Regions.
+
+@1:F6.Q75 #msearch
+R 15 independent semantic lookups for each page load
+R high client-side request overhead
+R not CPU-bound
+K does not want to change the embedding model or consolidate the indexes
++B OpenSearch `_msearch` API >1
++B route each search to its existing target index >3
+-A single broad k-NN query :: One merged vector changes what each panel retrieves.
+-C concurrently from the application :: Still 15 separate requests' overhead.
+-D increase `k` :: k changes neighbor count, not request overhead.

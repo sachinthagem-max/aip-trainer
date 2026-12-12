@@ -1,0 +1,220 @@
+@5:E4·Q20 #judge-byo
+R already produced candidate responses in staging
+R semantic correctness, completeness and faithfulness of the stored responses
+K avoids invoking the candidate model a second time
+R blocks below-baseline scores
++C stored inference responses as the evaluated responses >0
++C Builtin.Correctness, Completeness and Faithfulness >1
++C a gate after Completed >3
+-A stored candidate outputs as referenceResponse >0 :: referenceResponse is ground truth, so the roles are reversed.
+-B generates from the staging model configuration >2 :: Regenerates instead of scoring the stored outputs.
+-D BERTScore or F1 metrics >1 :: Candidate outputs in the reference slot, and overlap metrics aren't semantic correctness.
+@5:E4·Q27 #rag-eval #human-eval
+R separately measure retrieval quality, generated answer quality, safety risks and subjective usefulness
+R single-turn retrieval tests
+R several four-turn conversations
+K no custom pipelines and the least overhead
++C retrieve-only RAG on single-turn prompts >1
++C retrieve-and-generate RAG on conversations >2
++C human-worker model evaluation for subjective review >0
+-A staff reviewing low scores outside the job >3 :: Retrieve-only has context metrics only, and offline review is a custom process.
+-B One LLM-as-a-judge evaluation >0 :: No retrieval metrics and no human view.
+-D as the only gate >0 :: One job can't separate retrieval from generation or capture subjective usefulness.
+@5:E4·Q34 #hybrid-rerank
+R exact identifiers
+R switched the KB to Hybrid, but nothing changed
+R embeddings and metadata only, with no filterable text field
++B filterable raw-text field >2
++B use Hybrid search for identifier-heavy queries >0
+-A keep Semantic search >0 :: More semantic results still miss exact identifiers.
+-C Add a Bedrock reranker >2 :: A reranker can't rank chunks that were never retrieved.
+-D Replace Retrieve with RetrieveAndGenerate >2 :: Generation doesn't fix a missing keyword field.
+@5:E4·Q48 #count-tokens
+R ignores notes that appear late in the assembled prompt
+R estimates input size by character count
+R removes the oldest retrieved chunks
+K keep the same FM
++A Call CountTokens with the same request before inference >1
++E dynamic chunk selection that prioritizes relevant notes and clauses >2
+-B Raise maxTokens >1 :: maxTokens caps output, not how much input fits.
+-C prompt caching for the static instructions >0 :: Caching doesn't add room or relevance.
+-D Use a local tokenizer and keep dropping the oldest chunks >2 :: Local counts diverge from the model, and age isn't relevance.
+@5:E4·Q57 #retrieve-vs-rag #rag-eval
+R isolate retrieval from answer generation
+R compare relevance and coverage across a fixed dataset
+R keep per-result data for ranking and latency analysis
++C retrieve-only RAG evaluation >0
++C Builtin.ContextRelevance and Builtin.ContextCoverage >1
++E save content, metadata, location, score and elapsed time >2
+-A numberOfResults above 100 >2 :: numberOfResults must be 1 to 100.
+-B use answer quality as the retriever signal >0 :: Answer quality mixes in generation.
+-D RetrieveAndGenerate citations >0 :: Citations mix in generation and carry no scores.
+@5:E5·Q11 #eval-job-limits #rag-eval
+R 1,600 prompts
+R several six-turn conversations
+R Retrieved context, answer quality, safety and subjective usefulness must each be assessed separately
+B Specialists can review a weekly sample
++C RAG evaluation jobs for retrieval and retrieve-and-generate >2
++C human-worker evaluations for sampled answers >3
++E JSONL files of 1,000 prompts or fewer >0
++E conversations capped at five turns >1
+-A as the only gate >2 :: Over 1,000 prompts and five turns, and one job can't cover every perspective.
+-B CitationPrecision and CitationCoverage as blocking metrics >2 :: Those aren't valid metric names in the API.
+-D one retrieve-only job with Correctness, Faithfulness, Harmfulness and Refusal >2 :: Retrieve-only supports context metrics only.
+@5:E5·Q21 #eval-job-limits
+R three Bedrock text models
+R 750 synopsis prompts stored as a .jsonl dataset
+R same dataset and the same summarization task for each model
+K no custom evaluator
++B Three automatic jobs, one per model >0
++B same .jsonl dataset, the summarization task type >2
+-A built-in summarization dataset >1 :: Built-in datasets ignore their own prompts and are downsampled to 100.
+-C multiple task types >2 :: An automatic job takes one task type.
+-D One automatic job that lists all three models >0 :: An automatic job evaluates one model.
+@5:E5·Q26 #invocation-logs #enforce-schema
+R actual request and response payloads for failed calls
+R detect response format drift
+K minimal custom telemetry
+B versioned managed prompt
++B invocation logging for bedrock-runtime calls >0
++B S3 large-data delivery >0
++C structured outputs with outputConfig.textFormat >1
+-A InputTokenCount and InvocationLatency metrics >0 :: Metrics have no payload bodies.
+-D Lambda application logs >2 :: Custom telemetry instead of managed invocation logging.
+-E system, inferenceConfig, messages and promptVariables to override the template >3 :: Managed prompt calls can't override system or inferenceConfig.
+@5:E5·Q31 #invocation-logs #data-residency
+R Some bodies can exceed 100 KB
+R correlate by claim and experiment
+K keep logs in the workload account and source Region
+K add no proxy
++D Invocation logging in each Region to S3 >0
++D same account and Region >2
++D caller metadata >1
+-A CloudTrail with advanced event selectors >0 :: CloudTrail has no prompt or response bodies.
+-B one central Region to a CloudWatch Logs group in the security account >2 :: Breaks the same-account, same-Region rule.
+-C CloudWatch Logs in the same account >0 :: CloudWatch Logs can't hold bodies over 100 KB.
+@5:E5·Q45 #bda-multimodal
+R values in embedded tables and diagram captions
+R Retrieve returns chunks from the correct documents
+R not the table values or captions
++A Bedrock Data Automation or foundation-model parsing >0
++A then sync >2
+-B fixed-size chunking with a larger overlap >2 :: Chunking can't recover text that was never parsed.
+-C Hybrid search with a textual reranker >1 :: Search finds the right docs already; the table text was never extracted.
+-D Disable chunking >2 :: One giant chunk still lacks the unparsed table values.
+@5:E5·Q62 #eval-gate-complete
+R must not treat job submission as completion
+R must fail if the model does not produce responses for the full benchmark
+R keep auditable results
+B Many teams run evaluation jobs every day
++A poll ListEvaluationJobs with nextToken until a terminal status >0
++A fail on missing responses >1
++A outputDataConfig.s3Uri >2
+-B applicationType RagEvaluation >1 :: Summarization without a KB isn't a RAG evaluation.
+-C two inference profiles >1 :: An automatic job takes one model.
+-D fails on total prompt count >1 :: Metrics count only answered prompts, so check response coverage.
+@5:E5·Q69 #prompt-optimize
+R six templates with about 80 SME-reviewed samples each
+R systematically refine the prompts
+R compare original and optimized behavior across three candidate FMs
+K without building a custom evaluation service
++D Advanced Prompt Optimization job >1
++D an LLM-as-a-judge rubric, and three target models >2
+-A smallest JSON diff >1 :: A diff size doesn't measure quality.
+-B Compare variants with test variables >1 :: Compares prompts you wrote; doesn't refine them.
+-C Run simple OptimizePrompt >2 :: Simple optimization takes one prompt and one model with no evaluation data.
+@5:E5·Q73 #eval-job-limits #eval-gate-complete
+R 1,600 prompts across two outputs
+R built-in automatic metrics for both tasks
+R not pass a release when the model fails to return responses for part of the benchmark
++A Separate automatic ModelEvaluation jobs by task type >1
++A no more than 1,000 prompts per job >0
++D fail on score regression or low response coverage >2
+-B One automatic job that covers both task types and all 1,600 prompts >0 :: One task type and at most 1,000 prompts per job.
+-C invocation logs and token metrics >1 :: Logs and token counts aren't automatic quality metrics.
+-E approved when CreateEvaluationJob returns HTTP 202 >2 :: 202 only means accepted, and human jobs aren't automatic metrics.
+@5:E6·Q15 #eval-job-limits
+R two inference profiles for two features
+R 900 .jsonl prompts per feature
+R keeps task-specific metrics, uses all 1,800 prompts
+K no custom evaluator
++C Four automatic jobs, one per inference profile and task type >0
++C matching .jsonl dataset >1
+-A built-in datasets >2 :: Built-in datasets are downsampled and skip the team's prompts.
+-B both task types selected >2 :: A job takes one task type.
+-D each including both profiles >0 :: An automatic job takes one profile.
+@5:E6·Q29 #registry-rollback #prompt-versions-sampling
+R identify what changed from the deployed snapshot
+R compare the three candidates with the same variable values
+K No custom harness, and no single heuristic rewrite
++D version comparison of the production version against the current draft JSON >0
++E three candidates as Prompt builder variants with shared test variables >1
+-A production version and all three candidates >1 :: Prompt builder compares at most three variants.
+-B system and inferenceConfig overrides >1 :: Managed prompt calls can't take those overrides.
+-C Simple prompt optimization >2 :: That's the single heuristic rewrite the stem rules out.
+@5:E6·Q30 #human-eval
+R single side-by-side evaluation where reviewers rate preference, empathy and brand fit
+R no CORS configuration
+K least custom development
++A Configure CORS on the output bucket >1
++A human-based evaluation job that includes both configurations >0
+-B leave the bucket unchanged >1 :: Human jobs fail without CORS on the output bucket.
+-C one automatic job >0 :: Automatic jobs collect no human ratings.
+-D two automatic jobs >0 :: No reviewer ratings, and the bucket still lacks CORS.
+@5:E6·Q33 #rag-eval #judge-byo
+R evaluate retrieval independently from answer quality
+K avoid invoking the generator again
+R get licensed adjuster ratings
+R metric names must be valid
+R 1,350 records: 700 single-turn probes and 650 conversations of up to 5 turns
++B Split under the job limit >4
++B retrieve-only for the external retriever >0
++B retrieve-and-generate with BYO inference responses >1
++B human-worker evaluation for adjuster ratings >2
+-A run retrieve-only evaluations on both datasets >0 :: Retrieve-only is single-turn and never scores answer quality.
+-C one retrieve-and-generate job on all records >4 :: Over 1,000 records, invalid metric names and no retrieval isolation.
+-D LLM-as-a-judge evaluations over the stored responses >0 :: Skips the managed retrieval metrics.
+@5:E6·Q37 #kb-metadata #rag-eval
+R fully managed Bedrock KB
+R inspect a candidate set larger than the default
+R capture source chunks and Bedrock's ranking signal
+R built-in metric for context relevance
++D Retrieve with managedSearchConfiguration and numberOfResults within range >1
++D store content, metadata and score >2
++D retrieve-only ContextRelevance evaluation >3
+-A numberOfRerankedResults above numberOfResults >1 :: Reranking only reorders; it can't widen the candidate set.
+-B vectorSearchConfiguration and overrideSearchType HYBRID >0 :: Fully managed KBs use managedSearchConfiguration.
+-C RetrieveAndGenerate with managedSearchConfiguration >0 :: RetrieveAndGenerate isn't available on managed KBs.
+@5:E6·Q38 #stream-metrics #request-metadata
+R weekly model comparisons covering successful usage, tokens, cost attribution, throttling, errors and latency percentiles
+R slow first-token behavior apart from slow completion
+R inspect request details for incidents
+B application inference profiles used for chargeback
++A Gen-AI observability with metrics grouped by ModelId >0
++A TimeToFirstToken for streaming, InvocationLatency for completion >1
++A invocation logging >2
+-B charting InvocationLatency as first-token latency >1 :: InvocationLatency runs to the last token.
+-C build custom model summaries >0 :: Custom reports when a managed view exists.
+-D TimeToFirstToken for every call >1 :: TimeToFirstToken exists for streaming calls only.
+@5:E6·Q51 #eval-gate-complete #human-eval
+R unattended CI/CD regression gate
+R quarterly human preference review comparing current and candidate models
+R never be promoted merely because a job was submitted
+R archived in S3
++A human-worker evaluation with the current and candidate inference configurations >1
++B Automated evaluation jobs per model version and task type >0
++B blocking promotion until each job is Completed and passes thresholds >2
+-C An LLM-as-a-judge evaluation used as the quarterly human preference review >1 :: A model judge isn't a human review.
+-D CloudWatch runtime metrics >0 :: Runtime metrics don't measure output quality.
+-E compared as soon as the jobArn returns >2 :: A jobArn only means submitted, and one job takes one model and task.
+@5:E6·Q62 #mantle-vs-runtime
+R Responses API on the bedrock-mantle endpoint
+R shows no invocation log records
+R capture inputs and outputs
+K without adding a logging proxy
+B under 100 KB
++B supported bedrock-runtime operation such as Converse >0
++B keep the same-Region CloudWatch Logs destination >2
+-A keep the current endpoint >0 :: Delivery-failure metrics don't add mantle coverage.
+-C Switch the logging destination to S3 >0 :: Invocation logging covers bedrock-runtime only, whatever the destination.
+-D CloudTrail data events >2 :: CloudTrail has no prompt or response bodies.

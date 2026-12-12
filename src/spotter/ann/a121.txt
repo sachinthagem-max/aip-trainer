@@ -1,0 +1,155 @@
+@2:F5.Q18 #validate-in-handler
+R sends plant codes in an unsupported format
+R keep managed agent orchestration
+R make the tool contract reusable for future agents
+R prevent invalid write operations from reaching the CMMS
++A action group Lambda handler to normalize and validate parameters >3
++A return structured errors before calling the CMMS >3
++B OpenAPI schema in Amazon S3 >2
++B parameter descriptions with valid value guidance >0
+-C detects validation failures after invocation :: After the fact; bad writes already reached the CMMS.
+-D rely on the agent to self-correct invalid tool arguments :: Prompts aren't a deterministic validation boundary.
+-E API Gateway request validator on the InvokeAgent client API :: Validates the user's request, not the agent's tool arguments.
+
+@2:F4.Q38 #apply-guardrail #timeouts
+R reject disallowed user input before any model invocation
+R validate generated responses before returning them
+R stop stalled model calls predictably
+R prevent application developers from invoking Bedrock models without the approved guardrail
++A ApplyGuardrail with source set to INPUT before inference >0
++A OUTPUT after inference >1
++A Configure Lambda and Task timeouts, catch States.Timeout >2
++A explicit IAM deny unless bedrock:GuardrailIdentifier matches the approved guardrail >3
+-B Keep the Step Functions Task timeout unset :: No timeout, and nothing forces developers to use the guardrail.
+-C TimeoutSeconds set above 60 seconds :: HTTP Tasks cap at 60 seconds, and metrics don't enforce anything.
+-D only after inference :: Disallowed input must be stopped before the model call.
+
+@2:F1.Q21 #stream-rest
+R see text as the model generates it
+R continue for several minutes
+R keep the existing REST endpoint and avoid client connection state
+R least-privilege access to Amazon Bedrock
++A Call ConverseStream from Lambda >0
++A allow bedrock:InvokeModelWithResponseStream >3
++B Set the REST API proxy integration to STREAM mode >2
++B return Lambda response-streaming output to the client >0
+-C use an API Gateway response mapping template to format SSE events :: Mapping templates don't work on streamed responses.
+-D API Gateway WebSocket API :: A new API type with connection state the team wanted to avoid.
+-E allow only bedrock:InvokeModel :: ConverseStream needs InvokeModelWithResponseStream.
+
+@2:F4.Q70 #model-routing
+R most traffic consists of simple bibliographic lookups and short passage summaries
+R smaller portion requires multi-step reasoning
+K reduce inference cost and median latency
+R preserve response quality for the complex requests
+K avoid managing model hosting infrastructure
++D invokes a smaller Bedrock FM for routine requests >0
++D invokes the larger FM only for low-confidence or complex requests >1
+-A continue routing every request to the current high-capability FM :: Caching helps a bit, but every simple query still pays big-model prices.
+-B Purchase provisioned throughput for the current Bedrock FM :: Buys capacity for the same expensive model on every request.
+-C Deploy the two FMs to a SageMaker multi-model endpoint :: Model hosting the team wants to avoid.
+
+@2:F4.Q66 #q-developer
+R Python and TypeScript generative AI applications
+R Visual Studio Code and JetBrains IDEs
+K cannot build a custom assistant or wait for an administrator-managed customization rollout
+R inline code suggestions, chat-based AWS API guidance in the IDE, security vulnerability scans, and repository-specific coding guidance
+K LEAST operational overhead
++B Install Amazon Q Developer in the supported IDEs >1
++B enable inline suggestions and chat, run IDE security scans >3
++B define project rules for repository conventions >3
+-A Extend an existing Bedrock-powered internal coding assistant :: Building a custom assistant is ruled out.
+-C Configure Amazon Q Developer customization :: Customizations need admin setup and rollout the team can't wait for.
+-D Deploy Amazon Q Business :: Q Business is enterprise knowledge chat, not IDE coding help.
+
+@2:F5.Q58 #callback-wait
+R must be reviewed by an operations manager
+R Reviews can take up to 10 days
+R submit decisions through an internal HTTPS endpoint
+R must not keep compute resources idle while waiting
++D Step Functions Standard Workflow with a Lambda callback task that uses .waitForTaskToken >1
++D pass $$.Task.Token to the review endpoint >2
++D call SendTaskSuccess or SendTaskFailure in the workflow account >2
+-A periodically invoke Lambda to poll the record :: Polling is extra orchestration; the callback pattern does this natively.
+-B send the task token to a shared tooling account :: Task tokens must be returned from the workflow's own account.
+-C Step Functions Express Workflow :: Express caps at 5 minutes, not 10 days.
+
+@2:F1.Q44 #lmi-config
+R one LMI/DJL container process with two approved LLM model directories
+R not a SageMaker multi-model endpoint
+R lower tensor parallel degree
+R different rolling batch limits
++B per-model serving.properties files >3
++B set endpoint environment variables only for shared LMI settings >0
+-A set tensor parallel and rolling batch values as endpoint environment variables :: Endpoint env vars apply to every model, so per-model limits are impossible.
+-C Use endpoint environment variables for all LMI settings :: Global settings can't differ per model.
+-D separate SageMaker models and production variants :: Splits the models out of the single LMI container.
+
+@2:F1.Q30 #retry-backoff
+R one shared Bedrock Runtime SDK client
+R intermittent 429, 503, and 529 responses
+R bounded recovery from transient failures
+K without slowing unaffected tenants on initial requests
++A standard SDK retries with a six-total-attempt budget >2
++A handle 529 with bounded Retry-After or jittered backoff >1
+-B Use adaptive SDK retries :: Adaptive mode's client-side limiter can delay first requests for every tenant.
+-C move tenant rate control to API Gateway usage plans :: Doesn't handle 529 overload responses.
+-D Use cross-Region inference for each 503 or 529 response :: Jumping Regions on every transient error isn't bounded retry.
+
+@2:F1.Q42 #callback-wait #bda-multimodal
+R PDF leases, inspection images, and recorded tenant calls
+R wait several hours for supervisor approval
+R durable history and minimal custom orchestration code
++A Create a Standard Step Functions workflow >2
++A start BDA asynchronous processing with a project >0
++A wait for CRM approval through a callback task >1
+-B call BDA synchronous processing for each file :: Synchronous BDA doesn't fit audio and multi-file packages.
+-C Create an Express Step Functions workflow :: Express caps at 5 minutes and keeps no durable history.
+-D poll the CRM until approval :: Polling is custom orchestration the callback avoids.
+
+@2:F1.Q15 #cris-geo #data-residency
+R Raw contracts must stay in the jurisdiction
+R processing remains within the same geography
+R local object access while connected to AWS
+R document allowed Bedrock processing locations before launch
++A Use geographic Bedrock inference profiles >1
++A call GetInferenceProfile in each source Region to verify the profile's destination model Regions >3
++B S3 on Outposts buckets >0
++B Outposts access points with Private endpoints >2
+-C Enable Bedrock model invocation logging :: Logging records calls; it doesn't constrain or document Regions.
+-D report additionalEventData.inferenceRegion after cross-Region inference requests complete :: Evidence after the fact, not documentation before launch.
+-E Create Bedrock runtime interface VPC endpoints :: Private networking doesn't constrain cross-Region destinations.
+
+@2:F1.Q28 #http-payload
+R public custom domain maps the API under /genai
+R sign the full request path plus repeated query parameters
+R wants managed throttling
++B payloadFormatVersion 1.0 >0
++B multiValueQueryStringParameters >1
+-A payloadFormatVersion 2.0, and read rawPath :: rawPath omits the custom domain mapping, so the signed path doesn't match.
+-C read path plus queryStringParameters :: queryStringParameters keeps only one value of repeated params.
+-D split comma-combined query values :: Format 2.0 merges repeats and drops the mapped path.
+
+@2:F1.Q56 #flows-native #version-alias
+R ask for missing risk details
+R fixed chain of prompts, conditions, and Lambda calls
+R visual workflow they can inspect
+R stable identifier across published revisions
++A Amazon Bedrock Flows with prompt, agent, condition, and Lambda nodes >2
++A publish a version and invoke an alias >3
++D calling InvokeFlow again with the same executionId >0
+-B Deploy a Strands Agents application :: Code-defined agent, not a visual inspectable workflow.
+-C Implement the routing with Agent Squad :: Multi-agent routing, not a fixed visual chain.
+-E InvokeHarness callback task tokens :: InvokeHarness supports only Request Response, not callbacks.
+
+@2:F1.Q50 #invocation-logs
+R InvokeModel and ConverseStream through the bedrock-runtime endpoint
+R less than 100 KB
+R ad hoc searches during incidents from the logging console
+K cannot change Lambda code
+K LEAST operational overhead
++D Bedrock model invocation logging to CloudWatch Logs >2
++D Logs Insights >2
+-A Create CloudWatch dashboards for Bedrock runtime metrics :: Metrics show trends, not the malformed bodies.
+-B with Athena :: Works, but S3 plus Athena isn't searching from the logging console.
+-C Instrument Lambda Bedrock clients with OpenTelemetry :: Needs Lambda code changes.

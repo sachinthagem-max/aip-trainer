@@ -1,0 +1,194 @@
+@5:E2·Q3 #synthetic-canary #auto-eval-builtin
+R exercise the browser and API workflow without real users
+R hallucination-style failures and answer relevance
+K minimal custom code
+B fixed dataset that includes source passages
++C CloudWatch Synthetics canaries >0
++C Builtin.Faithfulness and Builtin.Relevance >1
+-A Builtin.Robustness and Builtin.Toxicity >1 :: Robustness measures perturbation sensitivity, not hallucination.
+-B alarms on canary Duration and 5xx metrics >1 :: Logs and HTTP alarms don't score answer quality.
+-D contextual grounding check before each staging prompt >1 :: Grounding checks run on the output, and it's a runtime filter, not a quality score.
+@5:E2·Q14 #invocation-logs
+R start from real production cases
+R prompt bodies, response bodies, model IDs, caller identity, token counts and a prompt version tag
+K least custom code
+B one account and Region
++B invocation logging to a same-account, same-Region S3 bucket >0
++B prompt version in requestMetadata >1
+-A CloudWatch Logs only >0 :: Works, but needs an export step before it becomes a weekly corpus.
+-C custom application logging to S3 >2 :: Custom code when invocation logging already captures all of it.
+-D run judge evaluation jobs weekly >0 :: Evaluation comes after capturing real cases; it isn't the first step.
+@5:E2·Q19 #rag-eval
+R misses prerequisite rules
+R ground-truth answers
+R measure whether retrieval includes enough required context
++A retrieval-only RAG evaluation with Context coverage >2
++A using the prompt set and ground-truth answers >1
+-B Faithfulness and Citation precision >2 :: Generation metrics don't isolate retrieval completeness.
+-C KB APPLICATION_LOGS >2 :: Ingestion logs verify syncing, not context coverage.
+-D CloudWatch alarms on KB Invocations and Throttles >2 :: Operational metrics say nothing about retrieval quality.
+@5:E2·Q29 #agentcore-online-eval
+R measured on production traffic
+R sample a small percentage of traces
+R filter to high-risk request types
+R send scores to CloudWatch for alarms
++D online evaluation configuration >0
++D filters and 5% sampling >1
++D task-completion and tool-use evaluators >3
+-A Modify the prompt templates of Builtin.GoalSuccessRate >0 :: Built-in evaluators can't be modified.
+-B on-demand evaluations only for traces linked to user complaints >1 :: On-demand covers hand-picked traces, not sampled live traffic.
+-C batch evaluation jobs on exported sessions >0 :: Batch is offline, not live sampling.
+@5:E2·Q32 #rag-eval #xray-annotations
+R isolate source selection quality
+R inspect ranking scores
+R measure retrieval call latency
+B SME reference responses
++D retrieve-only RAG evaluation with ContextRelevance and ContextCoverage >0
++D analyze Retrieve scores >1
++D X-Ray traces for latency >2
+-A RetrieveAndGenerate with guardrails >0 :: Mixes in generation, so retrieval isn't isolated.
+-B track model InvocationLatency >2 :: Model latency isn't retrieval latency.
+-C use KB CloudWatch metrics for latency >2 :: KB metrics cover invocations, errors and throttles, not retrieval latency.
+@5:E2·Q42 #registry-rollback #invocation-logs
+R test candidate templates before release
+R keep a stable production reference
+R inspect later runtime prompt and response details
+B occasional malformed JSON
++D Compare variants >0
++D create approved versions >1
++D invocation logging with requestMetadata >2
+-A trace the Lambda with X-Ray >2 :: X-Ray doesn't keep prompt and response bodies.
+-B enforce structured outputs with textFormat >2 :: Fixes JSON shape but keeps no runtime evidence.
+-C Compare variants, turn on invocation logging with requestMetadata, and enforce structured outputs >1 :: No prompt versions, so there's no stable production reference.
+@5:E2·Q45 #judge-byo #human-eval
+R relevance, correctness against reference copy, coherence
+R subjective fluency and brand tone
+K Amazon Bedrock Evaluations output in an approved S3 bucket
+B partner model hosted outside Bedrock
++A reference responses for Builtin.Correctness, Relevance and Coherence >0
++A human custom metrics for fluency and brand tone >1
+-B Builtin.Faithfulness >0 :: Faithfulness checks prompt context, not correctness against reference copy.
+-C SageMaker Clarify FMEval human evaluations >2 :: Not Amazon Bedrock Evaluations, so it breaks the governance rule.
+-D RAG retrieve-and-generate evaluations >0 :: There's no RAG system to evaluate.
+@5:E2·Q72 #prompt-optimize
+R inconsistent tone and often miss policy citations
+R 8 templates, 90 labeled examples each, and 3 approved models
+R managed process that rewrites prompts and reports before-and-after quality
++B Advanced Prompt Optimization >2
++B ground-truth answers, three target models and a quality metric >1
+-A Create Prompt management variants >2 :: Variants compare prompts you wrote; they don't rewrite them.
+-C Compare Prompt management versions >2 :: Comparing and scoring never rewrites the templates.
+-D one automatic LLM-as-a-judge evaluation job >2 :: Scores outputs only; no rewrite loop.
+@5:E3·Q8 #count-tokens
+R some requests fail validation and some answers end mid-sentence
+K without storing full prompts or responses
+B Claude 3.7 extended thinking
+R more retrieved text was added
++D Run CountTokens for the same model and request >0
++D prune retrieved context >3
++D inspect usage and stopReason >0
+-A Raise numberOfResults >3 :: More retrieved text makes the overflow worse.
+-B keep the request size, and raise maxTokens >3 :: maxTokens limits output, and with thinking it can make failures worse.
+-C Turn on invocation logging >1 :: Logging stores the prompts the stem forbids.
+@5:E3·Q18 #modelid-dimension #native-body
+R HTTP 400 ValidationError
+R broken down by model shows no related spike
+R headers and bodies handled differently across SDKs
+R stop invalid requests
++D AWS/Bedrock metrics without ModelId >1
++D proxy error logs >2
++D Content-Type application/json >3
+-A Normalize only the request body >2 :: The header must be fixed too, and per-model metrics miss early failures.
+-B forward client Content-Type headers unchanged >2 :: Passing through inconsistent headers keeps the failures.
+-C metrics grouped by ModelId >1 :: Validation failures happen before a model is known.
+@5:E3·Q24 #contextual-grounding
+R adds repair actions that aren't in the report
+R validate each generated summary before users see it
+R using the uploaded report text and the request
++C Guardrails contextual grounding check >1
++C the report as grounding_source >2
++C the request as query >2
+-A before each release >1 :: An offline evaluation can't gate each live response.
+-B Builtin.Robustness >0 :: Robustness measures perturbation stability, not grounding.
+-D analyze inputs and outputs before approving the update >1 :: Logging blocks nothing at runtime.
+@5:E3·Q35 #custom-metrics
+R automated scores for correctness, harmfulness
+R custom rubric for fiduciary-disclosure tone
+R trend dashboards, not only narrative comments
+B 700 prompts
++A Automated ModelEvaluation with judge metrics >0
++A custom judge metric with an evaluator model, rubric prompt and rating scale >1
+-B Builtin.ProfessionalStyleAndTone and Builtin.FollowingInstructions >1 :: Built-ins don't encode the company-specific fiduciary rubric.
+-C A human ModelEvaluation job >0 :: Not automated scoring.
+-D no output schema >2 :: Without a rating scale the metric returns explanations only, nothing to trend.
+@5:E3·Q40 #sagemaker-deploy
+R A/B test two versions on live traffic
+R keep a test cohort pinned to one version
+R managed canary rollout with a bake period
++C deployment guardrails with canary traffic shifting >2
++C defined baking period >2
++D production variant weights >0
++D TargetVariant for the pinned cohort >1
+-A client-side weighted routing >2 :: Custom routing with no managed canary or bake.
+-B sending cohort requests without TargetVariant >1 :: Weights alone spread the cohort across versions.
+-E Bedrock evaluation job whose S3 report is used to shift endpoint traffic >2 :: Bedrock evaluations don't route SageMaker traffic.
+@5:E3·Q42 #retrieve-vs-rag
+R Retrieve sometimes returns fewer than 20 results
+R expected facts per query but no full ground-truth passages
+R isolate retrieval and show which expected facts were absent
+B larger parent sections
++A check the expected facts in retrievalResults >2
++A treat 20 as an upper bound >0
+-B Builtin.ContextCoverage, mapping the expected facts as ground truth >1 :: Coverage needs ground-truth passages and doesn't list missing facts.
+-C record the configured result count >0 :: numberOfResults is a maximum, and a relevance score doesn't name missing facts.
+-D Keep using RetrieveAndGenerate >2 :: Generation is mixed in, so retrieval isn't isolated.
+@5:E3·Q51 #invocation-logs #request-metadata
+R join each rating with the related model request and response
+K without storing customer identifiers in metadata
+B No managed annotation workforce is needed
++C Turn on invocation logging >0
++C non-sensitive requestMetadata >1
+-A recover prompt and response text from CloudTrail >0 :: CloudTrail has no prompt or response bodies.
+-B human evaluation job with a BYO work team >2 :: These are live user ratings, not an annotation job.
+-D modelResponseIdMap entries in human evaluation reports >0 :: Belongs to evaluation jobs, not live calls.
+@5:E3·Q58 #agentcore-batch-eval
+R 420 recorded test sessions
+R asynchronous predeployment evaluation with three evaluators
+R aggregate summaries and per-session details
+K minimal custom aggregation
++D AgentCore batch evaluation job >1
++D the 420 sessions with the three evaluators >0
+-A online evaluation configuration with 100% sampling >1 :: Online evaluation is for live traffic, not recorded sessions.
+-B merged in an external analysis job >3 :: Custom aggregation the stem wants to avoid.
+-C One on-demand evaluation >1 :: On-demand takes one evaluator per evaluation.
+@5:E4·Q2 #invocation-logs #modelid-dimension
+R managed reporting view
+R request and response records for incidents
+K Minimize custom metrics
+K keep log destinations within each account and Region
++C CloudWatch generative AI observability dashboards >0
++C invocation logging to CloudWatch Logs or S3 in each account and Region >1
+-A Invocations metric as the denominator >0 :: Invocations counts successes only, so it can't be the error denominator.
+-B custom cross-account comparison dashboards >2 :: Custom dashboards instead of the managed view.
+-D EstimatedTPMQuotaUsage as the main source >0 :: An approximation, not the usage comparison asked for.
+@5:E4·Q6 #human-eval
+R unhelpful, too verbose or poorly matched to their preferences
+R user-centered evaluation mechanism
+K without building a custom ML scoring pipeline
++D in-product ratings and comments >1
++D Bedrock model evaluations with human workers >0
+-A choose model configurations by policy violation rate >0 :: Guardrail rates don't measure helpfulness.
+-B choose models using only automated Bedrock metrics >1 :: Collects feedback but ignores it for selection.
+-C choose models with CloudWatch alarms >0 :: Ops metrics don't measure user preference.
+@5:E4·Q11 #synthetic-canary #invocation-logs
+R baseline prompt set and drift thresholds
+K not depend on real customer traffic
+R identify which workflow action failed
+K keep prompts and responses in the same account and Region
++B executeStep() per action >2
++B validation code that fails on fact or drift violations >0
++B Canaries against preproduction routes >1
++B invocation logging to CloudWatch Logs or S3 in the same account and Region >3
+-A calls the Responses API >3 :: The Responses API isn't covered by Bedrock invocation logging.
+-C Replaying sampled production requests >1 :: Depends on real traffic and logs leave the Region.
+-D alarms on SuccessPercent, 4xx and 5xx only >0 :: HTTP health doesn't catch quality or drift.

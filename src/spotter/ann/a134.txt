@@ -1,0 +1,148 @@
+@2:F1.Q1 #agentcore-memory
+R preferences retained across future sessions
+R strict tenant isolation
+R fewer memory API calls by setting batch_size to 5
++B Configure long-term memory strategies >0
++B hierarchical namespaces that include actorId with a trailing slash >1
++C call close() at session end, so buffered messages are sent >2
+-A Create only short-term events :: Without long-term strategies nothing is extracted for later sessions.
+-D Add aws-mcp:InvokeMcp :: Deprecated MCP actions don't authorize anything, and MCP isn't the memory path.
+-E Store planner preferences in event metadata :: Metadata isn't for sensitive content, and short-term events aren't durable recall.
+
+@2:F2.Q51 #uncompressed-model
+R 95 GB LLM checkpoint
+R many shard files in Amazon S3
+R one tar.gz object makes startup slow and sometimes fails during extraction
+R must remain a SageMaker real-time endpoint
++C Upload the model files under a common S3 prefix >1
++C ModelDataSource and S3DataSource using CompressionType None >2
+-A Upload the model as one tar.gz object. Create the SageMaker model with ModelDataUrl and increase ContainerStartupHealthCheckTimeoutInSeconds :: More time doesn't remove the slow tar extraction.
+-B ModelDataUrl pointed at the prefix :: Uncompressed prefixes use ModelDataSource, not ModelDataUrl.
+-D extend ModelDataDownloadTimeoutInSeconds :: Still extracts the tar.gz.
+
+@2:F2.Q41 #distill
+R p95 latency and inference cost are too high
+R stable prompt pattern
+R production invocation logs
+R supported compatible pair
+K avoid request-time routing logic
++C Model Distillation >0
++C existing invocation logs >2
++C smaller supported model >3
+-A cross-Region inference profile :: Adds capacity; same model, same cost.
+-B latency optimized inference :: Same large model and cost.
+-D prompt router >4 :: A router is request-time routing logic.
+
+@2:F2.Q18 #eventbridge-pipes
+R writes work-order events to an Amazon SQS queue
+R Only events with a customer-facing flag should be processed
+R enriched with account-tier data before inference
+R point-to-point integration with minimal custom orchestration code
++A EventBridge Pipes >3
++A Configure a filter and enrichment >1
+-B Perform filtering and enrichment in code :: Custom code where Pipes filters and enriches natively.
+-C Publish messages from the SQS queue to an EventBridge event bus :: A bus is many-to-many routing, more than point-to-point needs.
+-D Expose an API Gateway REST API :: Changes the adapter's existing SQS path.
+
+@2:F1.Q22 #mcp-context-keys
+R same agent role also calls several approved AWS APIs directly outside MCP
+R existing identity policies on that role to remain the authorization source
+R cannot change organization SCPs
+R audit rules must identify calls forwarded through MCP
++B Keep required downstream AWS service permissions on the agent role >1
++B use aws:ViaAWSMCPService or aws:CalledViaAWSMCP in audit and guardrail rules >3
+-A require aws:CalledViaAWSMCP on the same actions in identity policies >0 :: Requiring the key blocks the role's direct non-MCP calls.
+-C add aws-mcp:InvokeMcp :: The MCP preview actions are deprecated and authorize nothing.
+-D use documented MCP tool names to classify forwarded calls :: Tool names aren't the IAM context keys that mark forwarded calls.
+
+@2:F1.Q70 #amplify-ai-ui
+R React customer portal
+R accessibility review requirements
+R streaming assistant responses from an existing Amplify Gen 2 AI conversation backend
+K avoids building a custom chat component
++B @aws-amplify/ui-react-ai, render AIConversation >3
++B handleSendMessage from useAIConversation >2
+-A Build the chat from @aws-amplify/ui-react primitives :: Building from primitives is the custom chat component to avoid.
+-C manage streaming state with custom React effects :: useAIConversation already handles streaming.
+-D Install @aws-amplify/ui-react, render AIConversation :: AIConversation lives in ui-react-ai, not the base package.
+
+@2:F1.Q47 #stream-rest
+R see partial answers as the model generates them
+R run for 10 minutes
+R 45-second gaps between chunks
+R does not need response caching, compression, or response templates
++B Regional REST API with Lambda proxy >2
++B set response transfer mode to STREAM >0
+-A edge-optimized REST API :: Edge-optimized streams idle out after 30 seconds; gaps are 45.
+-C Keep the HTTP API :: Response streaming is REST API only.
+-D Lambda non-proxy integration, enable VTL response templates :: Streaming needs proxy integration and no templates.
+
+@2:F1.Q53 #sfn-orchestrate #model-routing
+R three specialized FMs from different model families
+R classifier result plus recent application latency and quality metrics
+R visible branch path and model invocation for each request
+R below 256 KiB
++D Standard Step Functions workflow with Choice states >2
++D optimized InvokeModel tasks that pass inline Body input >3
+-A API Gateway mapping templates :: Templates can't read live metrics or show a branch path.
+-B Use Lambda application code to read recent metrics :: Routing hidden in code; reviewers can't see the branch.
+-C configured Amazon Bedrock prompt router >0 :: Prompt routers stay in one model family and ignore your metrics.
+
+@2:F1.Q8 #flows-native #deterministic-in-code
+R separate specialist prompts
+R deterministic weighted score
+R stable deployed endpoint
+R AWS to manage the orchestration
++A Prompt nodes for the specialist calls >0
++A Lambda function node for weighted aggregation >1
++A alias for application invocation >2
+-B a final Prompt node for weighted scoring :: A model completion isn't deterministic arithmetic.
+-C intelligent prompt router :: Routing picks one model; it doesn't orchestrate three prompts.
+-D aggregate weighted scores before responding :: Client-side orchestration, not AWS-managed.
+
+@2:F2.Q4 #xray-annotations
+R start triage in X-Ray, filter traces before opening them
+R per-call latency
+R do not want large diagnostic payloads indexed
++D X-Ray subsegments for the Bedrock and content-rights calls >1
++D tenant and failure class as annotations >0
++D expanded diagnostics as metadata >2
+-A Create one X-Ray segment for the Lambda handler :: One segment gives no per-call latency.
+-B as structured log fields :: Log fields can't filter traces in X-Ray.
+-C Store tenant and failure class as CloudWatch Logs fields :: Operators filter in X-Ray first, which needs annotations.
+
+@2:F1.Q25 #q-developer
+R After the author pushed more commits, no new review appeared
+R author has Triage access
+R team lead has Write access
+R without changing the pull request state
++C Have the team lead add /q review as a new pull request comment >2
+-A wait for Amazon Q to review the pull request after the next commit :: New commits don't trigger a fresh automatic review.
+-B as a pull request review comment on the latest commit :: The trigger must be a new PR comment, not a review comment.
+-D Have the author add /q review :: Triage access isn't enough to trigger it.
+
+@2:F2.Q10 #mcp-gateway
+R a dozen lightweight, stateless lookup and validation functions that already run in AWS Lambda
+R single MCP tool source for the Bedrock Responses API
+R consolidated tool list, IAM authentication
+K lowest operational overhead
++B AgentCore Gateway with Lambda targets >0
++B define explicit tool schemas >2
++B use the gateway ARN as the MCP tool source >1
+-A Deploy a stateless MCP server in AgentCore Runtime :: You'd still build and run an MCP server container.
+-C remote MCP server behind API Gateway :: A server to build and run when Gateway takes Lambda directly.
+-D HTTP targets for Lambda Function URLs :: HTTP targets proxy by path; they don't aggregate tools.
+
+@2:F1.Q14 #sfn-orchestrate #distributed-map
+R daily Amazon S3 CSV file with tens of thousands of flagged transactions
+R ask an Amazon Bedrock model which tool to use next
+R repeat until a finding is ready
+R run for 20 minutes
+R inspect execution history
++B Distributed Map to read the S3 CSV >0
++B start Standard child workflows >3
++E AWS SDK integration for Bedrock Runtime Converse >1
++E invoke Lambda for the selected tools >2
+-A optimized bedrock:invokeModel for non-tool-use inference states :: No tool-use loop, so the model can't pick tools.
+-C start Express child workflows :: Express caps at 5 minutes and keeps no execution history.
+-D Use an Inline Map :: Too many items for one parent workflow's history.

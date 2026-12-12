@@ -1,0 +1,158 @@
+@1:F1.Q61 #managed-over-custom
+R same approved answers
+R teams reenter them manually and drift over time
+R same AWS Region
+K LEAST manual effort
++A review template with approved answers >0
++A Share the template with each account in the same Region >2
+-B custom AWS WA Tool lens that duplicates the Generative AI Lens questions :: A copied lens is unofficial content and still doesn't prefill the approved answers.
+-C Store the Well-Architected review decisions in project documentation :: IaC standardizes resources, not WA Tool review answers.
+-D Ask each team to enter the approved answers during each review :: Manual re-entry is exactly the drift problem.
+
+@1:F1.Q65 #embed-pick
+R text-only interview notes
+R about 700 tokens
+R 256-dimensional floating-point vectors
+R searchable within minutes after upload
+R existing Lambda pipeline
++B amazon.titan-embed-text-v2:0 >1
++B dimensions 256 >2
++B from the Lambda function through bedrock-runtime InvokeModel >3
+-A amazon.titan-embed-image-v1 :: Titan Multimodal accepts only 256 text tokens; 700-token chunks don't fit.
+-C tune topP for smaller vectors :: Embedding models take no topP; vector size is set by dimensions.
+-D Create a Bedrock batch inference job :: Batch jobs are offline and slow; chunks must be searchable within minutes.
+
+@1:F1.Q68 #lifecycle-active #custom-eval-data
+R classify incoming articles and draft short analyst notes
+K must remain within the EU geography
+R repeatable way to choose a production candidate
+K avoid models that new workloads cannot adopt
++D Shortlist only Active models >3
++D EU geographic inference support >1
++D task-specific evaluations with custom JSONL prompt datasets >0
+-A Global cross-Region inference support :: Global routing has no EU boundary, breaking the residency policy.
+-B Include Legacy models :: Legacy models can't be adopted by new workloads.
+-C built-in prompt datasets :: Generic built-in datasets don't test this classification and notes task.
+
+@1:F1.Q69 #prompt-regression
+R run a held-out set of edge-case prompts against the candidate prompt
+R validate expected fields and safety wording
+R alarm when the pass rate drops
+R managed AWS services
++B Run Step Functions over the held-out set >0
++B score responses in Lambda >1
++B alarm from CloudWatch Logs metric filters >2
+-A Advanced Prompt Optimization :: Optimization rewrites prompts to a top score; it isn't a pass/fail release gate with alarms.
+-C Enable Bedrock invocation logging for runtime calls :: Logging captures live traffic, not a held-out test run of the candidate.
+-D alarm on AWS/Bedrock runtime errors :: Runtime errors don't measure the quality pass rate.
+
+@1:F1.Q72 #glue-dq
+R nested package arrays
+R reject bad records before loading
+R track rule pass and fail counts in CloudWatch
+K avoid building a custom validation service
++A Transform nested fields that must be validated >0
++A run DQDL checks in AWS Glue ETL >3
++A publish CloudWatch metrics >2
++A branch failed records before loading >1
+-B SageMaker Canvas Data Quality and Insights Report :: An exploratory report on samples, not a record-level gate in the pipeline.
+-C Evaluate the cataloged table with AWS Glue Data Quality, use rule recommendations :: Catalog-level evaluation scores a table; it doesn't branch out bad records before loading.
+-D gate loading after successful evaluation runs :: Table evaluation plus a Lambda gate passes or blocks the batch, not individual bad records.
+
+@1:F2.Q11 #version-alias #pre-not-post
+R different field names and free-text reason codes
+R prompt changes must be versioned outside code
+R process the records that arrive in each Lambda batch
+R normalize each report before the summary model call
++D Prompt management prompt with variables >1
++D use the version ARN as modelId in Converse >1
++E Lambda event source mapping for Amazon SQS >2
++E Normalize each record, and send values in promptVariables >3
+-A template stored in application configuration :: App config isn't a versioned managed prompt, and entities alone don't map partner field names.
+-B Call Converse with a foundation model ID to convert each report to JSON :: Adds a model call for normalization and skips the versioned prompt.
+-C Store the prompt template in application configuration :: Not Prompt Management versioning outside code.
+
+@1:F2.Q15 #kb-direct-ingest
+R customer-managed Amazon Bedrock knowledge base
+R emits events for page creates, updates, and deletes
+B cannot be crawled
+K does not want to stage wiki content as files in Amazon S3
+R push each wiki change into the knowledge base
+K LEAST scheduled processing
++B custom data source >3
++B IngestKnowledgeBaseDocuments and DeleteKnowledgeBaseDocuments >1
+-A Amazon S3 data source with a custom transformation Lambda >2 :: Still an S3 source, so content must be staged in S3.
+-C call IngestKnowledgeBaseDocuments on a fixed interval :: Interval batching is the scheduled processing to avoid.
+-D write one object per changed page :: Stages wiki pages in S3, which the team ruled out.
+
+@1:F2.Q17 #filter-before-model
+R returns complete note records
+R fields that are not allowed in model context
+R cannot reach the model on a later turn
+R Bedrock Guardrails for normal prompt and response checks
++C Allowlist only permitted fields from each tool result in the application >2
++C keep guardrailConfig on user and model text >3
+-A Constrain the toolConfig input schema to approved note fields :: The input schema shapes the tool request, not which result fields go back to the model.
+-B Run post-generation validation before rendering each answer :: Too late; the fields already reached the model context.
+-D Convert tool-returned note text into separate guardContent text blocks :: Still sends the fields to Bedrock and relies on detection, not removal.
+
+@1:F2.Q23 #kb-direct-ingest #kb-metadata
+R direct ingestion from an internal application
+R supplies each report's document content from an S3 location
+R 65 metadata fields
+R individual fields available for retrieval filters
+K avoid custom retrieval code
++B DocumentMetadata type S3_LOCATION >2
++B Store the metadata in S3 >1
+-A Combine surplus fields into one JSON STRING inlineAttribute :: Packing fields into one string loses individual filterable attributes.
+-C S3 user-defined metadata :: x-amz-meta keys aren't KB document metadata.
+-D Send all fields in inlineAttributes :: Inline attributes cap at 50; 65 don't fit.
+
+@1:F2.Q24 #converse-stateless #reasoning-targeted
+R follow-up questions lose context after each call
+R multi-step eligibility answers are often wrong
+R prose answers with source citations
+R Simple classification prompts already meet latency targets
+K no curated evaluation samples
+K without broad latency increases
++A Include relevant prior user and assistant turns in the messages array >0
++D Use model reasoning only for supported eligibility prompts >1
++D keep simple classification requests on normal inference >5
+-B after curating evaluation samples >4 :: Needs samples the team doesn't have, so it won't land this sprint.
+-C Apply structured outputs with a JSON schema to eligibility answers :: Structured outputs aren't compatible with citations on Anthropic models.
+-E send inferenceConfig with each Converse call that uses the prompt ARN :: A prompt version ARN as modelId can't take inferenceConfig.
+
+@1:F2.Q25 #version-alias #prompt-vars
+R reviewed production version
+R contains variables for outage details
+R non-streaming Converse calls
+R keep model choice and inference settings from the prompt version
+R pass only per-request outage values
++A Call Converse with the managed prompt version ARN as modelId >3
++A promptVariables >4
+-B DRAFT version :: Draft is the mutable working copy, not the reviewed production version.
+-C Call InvokeModel :: Managed prompts with Nova text models run through Converse, not InvokeModel.
+-D provide runtime values in messages after the prompt :: Messages don't fill prompt variables; promptVariables does.
+
+@1:F2.Q28 #converse-stateless
+R stores each session's turns in DynamoDB
+R several intents
+R custom classifier
+R maintain context
++B Use Labels for routing >1
++B send stored user and assistant turns >3
++B ClassifyDocument with the custom classifier endpoint ARN >2
+-A without assistant turns :: Dropping assistant turns loses half the conversation context.
+-C Use Classes for routing :: Classes is the single-label field; multiple intents return Labels.
+-D send only the latest user turn :: Converse is stateless; one turn loses all context.
+
+@1:F2.Q35 #managed-over-custom #converse-portable
+R cited answers that respect document-level permissions
+R S3 and SharePoint
+R compare supported Amazon Bedrock chat invocation targets through one application code path
+K least custom retrieval and inference code
++C managed Amazon Bedrock Knowledge Base for retrieval and citations >0
++C through Converse with the selected modelId >2
+-A custom OpenSearch Service RAG layer :: A self-built RAG layer is the custom retrieval code to avoid.
+-B customer-managed Amazon Bedrock knowledge base :: Customer-managed KBs leave more of the pipeline and vector store to you.
+-D InvokeModel with target-specific bodies :: Per-model bodies break the one-code-path requirement.

@@ -1,0 +1,153 @@
+@1:F2.Q36 #managed-over-custom
+R separate managed Amazon OpenSearch Service domains
+R search across groups from one place
+K preserve fault isolation
+K minimize custom distributed-search logic
++D cross-cluster search between the managed domains >1
++D query the remote indexes through a connected search domain >3
+-A application-level fan-out :: Hand-built fan-out and merge is the custom distributed-search logic to avoid.
+-B Replicate selected enterprise vectors into a central managed domain :: Adds a copy pipeline and a shared domain the stem wants to avoid.
+-C use metadata matches to choose one group domain per query :: Picks one domain, so it never searches across groups.
+
+@1:F2.Q38 #appconfig-flags
+R switch between supported chat models and inference profiles per tenant
+R run gradual rollouts, and roll back quickly after CloudWatch alarms
+K must not change or redeploy application code
+K added latency must be low
++D AppConfig feature flag >1
++D through the AppConfig Agent extension >3
+-A API Gateway stage variables :: Stage variables need redeploys and give no gradual rollout or alarm rollback.
+-B call StartConfigurationSession and GetLatestConfiguration on each request :: Direct API calls per request add latency; the Agent caches for you.
+-C Lambda environment variables :: Env vars are frozen into a published version, so each change is a redeploy.
+
+@1:F2.Q40 #cris-global
+R allows routing to any supported commercial AWS Region
+R global cross-Region inference profile
+R SCP denies Bedrock outside us-east-1 unless an exception matches the resource
+R requests fail with AccessDenied
++D Regionless global foundation-model ARN >1
++D Regional inference profile ARN, Regional foundation-model ARN >2
+-A US geographic profile ARN :: A US geo profile limits routing to the US; the team chose global.
+-B provisioned throughput ARN :: Cross-Region inference profiles don't use Provisioned Throughput.
+-C all manually enabled destination Regions :: Misses the Regionless global model ARN that global inference needs.
+
+@1:F2.Q44 #durable-output
+R transcripts may be ingested several days after transcription
+R four separate audio channels
+R stored in a customer S3 bucket without relying on temporary service-managed URIs
++A Preprocess any four-channel recordings into one or two channels >1
++A batch jobs with an output S3 bucket >2
+-B batch jobs without an output S3 bucket :: Without an output bucket results sit behind temporary service URIs.
+-C streaming jobs :: Streaming is for live audio, not stored files in S3.
+-D three-channel WAV files :: Transcribe handles at most two channels.
+
+@1:F2.Q46 #flows-native
+R array of section objects
+R number of sections changes for each article
+R too large to send as one prompt
+R return one collection for the CMS
+K LEAST custom code
++C Iterator node to feed each section to a Prompt node >1
++C Collector node to return the summaries as an array >3
+-A fixed Prompt nodes for section positions :: Fixed positions can't handle a changing section count.
+-B DoWhile node :: DoWhile loops on a condition and returns one text, not a collection per item.
+-D receives the full section array :: Some articles are too large for one prompt.
+
+@1:F2.Q50 #glue-dq
+R AWS Glue Data Catalog tables
+R create initial validation rules quickly from the existing tables, review rule recommendations
+R repeat checks before each knowledge base refresh
+K managed first pass
+K does not need individual failed record extracts
++C AWS Glue Data Quality from the Data Catalog table >0
++C generate recommended DQDL rules >1
+-A prewritten DQDL ruleset :: The steward wants recommended rules generated, not hand-written ones in an ETL job.
+-B manually author DQDL rules :: Manual authoring skips the managed recommendations.
+-D Lambda validator :: Custom code where Glue Data Quality is the managed first pass.
+
+@1:F2.Q53 #kb-direct-ingest
+R a few small documents at a time
+R searchable within minutes
+K S3 bucket to remain the source of record
+R events can arrive while that sync is active
++D Write source changes to S3 >2
++D call IngestKnowledgeBaseDocuments or DeleteKnowledgeBaseDocuments for affected documents >1
++D serialize these calls with StartIngestionJob >3
+-A call StartIngestionJob for each event batch :: A full sync per event is slow and blocks behind the running sync.
+-B only after the scheduled sync completes :: Waiting for the daily sync delays updates past minutes.
+-C update S3 from an asynchronous worker :: S3 lags behind the KB, so a later sync can overwrite or reintroduce content.
+
+@1:F2.Q54 #query-decomp #sfn-orchestrate
+R mixes a route exception, contract clause, and customs rule
+R retrieval layer must return source chunks and ranking evidence
+R rewrite each broad question into focused searches
+K managed workflow state and data shaping over custom orchestration code
++D Step Functions workflow that invokes an Amazon Bedrock model >2
++D uses JSONata to shape rewritten subquery payloads >3
++E Retrieve API for each transformed subquery >1
++E use retrievalResults scores >1
+-A Lambda-only decomposer :: Keeps state and shaping in custom code instead of managed workflow.
+-B RetrieveAndGenerate query decomposition :: Generates answers; the app already has its own generation step and needs raw chunks and scores.
+-C choose source chunks from the broad query retrieval scores :: Still searches the broad question instead of focused subqueries.
+
+@1:F2.Q58 #chunk-strategy
+R step-by-step procedure manuals
+R table-heavy reference manuals
+R split some tables and returned narrow passages without the surrounding procedure
+R create separate new data sources
+K without FM-based semantic chunking costs
++B hierarchical chunking for long text manuals >0
++B parent chunks for the surrounding procedure context >2
++D custom transformation Lambda with no Bedrock text chunking for table-heavy manuals >1
++D write structure-aware chunks to S3 >2
+-A fixed-size token chunking with overlap for table-heavy manuals :: Fixed token windows still cut tables.
+-C Use no chunking for each original manual :: One chunk per file makes retrieval too coarse.
+-E changing the chunking strategy after :: Chunking can't change once a data source is created.
+
+@1:F2.Q64 #judge-byo
+R 600 representative prompts
+R answer quality, professional tone, and refusal behavior
+K without building a custom scoring service
+R cannot be invoked by Bedrock
+R export its prompt and response pairs to Amazon S3
++A Provide the proprietary model’s inference response data to LLM-as-a-judge >4
++A without invoking the model >3
++D LLM-as-a-judge evaluations for the Bedrock candidates >1
+-B built-in automatic evaluation datasets :: Built-in datasets ignore the team's 600 prompts.
+-C configuring the proprietary model as a generator :: Bedrock can't invoke that model; supply its responses instead.
+-E classification_accuracy_score :: Classification accuracy doesn't measure answer quality or tone.
+
+@1:F2.Q68 #retrieve-vs-rag
+R must not invoke a model or require MCP clients
+R log the exact passages, scores, and metadata
+R before it builds its own prompt
++B Knowledge Bases Retrieve API >0
++B returns retrievalResults to each application >1
+-A AgentCore Gateway target :: Gateway is an MCP tool layer; the apps aren't MCP clients.
+-C calls RetrieveAndGenerate :: That invokes a model, and citations aren't the full scored passages.
+-D Converse tool-use service :: Tool use runs inside a model call, which the layer must avoid.
+
+@1:F2.Q70 #prompt-vars #guardrails-io
+R not an Anthropic Claude or Meta Llama model
+R reusable role instructions
+R runtime values for claim details
+R standardized JSON response format
+R separate responsible AI controls for user input and model output
++A CHAT variant with system role instructions >1
++A variables such as {{claim_summary}} >2
++A JSON response rules >3
++E call Converse with the prompt ARN as modelId and promptVariables >0
++E apply a supported Bedrock Guardrail >4
+-B Call InvokeModel with the managed prompt :: InvokeModel with managed prompts is limited to Claude and Llama models.
+-C TEXT variant with chat history messages :: Role instructions and turns need a CHAT variant.
+-D rely on prompt versions for filtering :: Prompt text isn't a responsible-AI filter; Guardrails is.
+
+@1:F2.Q71 #hybrid-rerank
+R combine semantic meaning with keyword/raw-text matching
+R not in curated metadata fields
+R create and review the custom vector index
++C OpenSearch Serverless with a faiss vector index >2
++C HYBRID search >0
+-A SEMANTIC search with metadata filters :: Names live in the text, not metadata, and semantic misses exact codes.
+-B application-side keyword matching :: Keyword matching outside Bedrock breaks the single retrieval path.
+-D OpenSearch managed cluster :: The documented HYBRID path for this custom index is OpenSearch Serverless.

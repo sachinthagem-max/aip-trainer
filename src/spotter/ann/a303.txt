@@ -1,0 +1,168 @@
+@4:c01 #modelid-dimension
+R filters all CloudWatch runtime metrics by ModelId
+R failures before Bedrock identifies a target model
+R throttled requests
+R model comparisons and an accurate account-level reliability view
++B Graph AWS/Bedrock errors and throttles with no ModelId filter >1
++B keep ModelId-filtered widgets for per-model comparisons >3
+-A Graph AWS/Bedrock Invocations and errors with no ModelId filter :: Leaves throttles out, and throttles aren't counted in Invocations.
+-C use requestMetadata as the source for missing ModelId values :: requestMetadata is caller data, not the missing model dimension.
+-D keep ModelId-filtered throttles :: Throttles stay filtered, so the account view undercounts.
+
+@4:c02 #invocation-logs #anomaly-alarms
+R Converse and ConverseStream
+R can exceed 100 KB
+R token usage, invocation latency, streaming responsiveness, and token burst anomalies
+K without relying on static thresholds
+R retain detailed invocation records
++B Track runtime metrics in the AWS/Bedrock namespace >2
++B CloudWatch anomaly detection alarms on token metrics or metric math >3
++B model invocation logging to Amazon S3 >1
+-A primarily from EstimatedTPMQuotaUsage :: That metric is approximate, not real token usage.
+-C only to CloudWatch Logs for all prompt and response bodies :: Bodies over 100 KB need S3.
+-D AWS/BedrockMantle namespace :: That namespace is for bedrock-mantle traffic, not bedrock-runtime.
+
+@4:c03 #mantle-vs-runtime #anomaly-alarms
+R ConverseStream through the standard bedrock-runtime endpoint
+R Responses API through bedrock-mantle
+R response-quality score and a hallucination-risk score
+R token usage, streaming responsiveness, token-burst anomalies, and response-quality drift
+R wherever Bedrock logging can collect them
+K LEAST custom instrumentation
++C AWS/Bedrock runtime latency and token metrics and AWS/BedrockMantle token and error metrics >0
++C publish custom quality-risk metrics >2
++C apply anomaly detection alarms to token metric math and custom KPI metrics >3
++C enable runtime model invocation logging >4
+-A Create one AWS/BedrockMantle dashboard :: Mantle metrics don't cover runtime calls, and logging doesn't capture mantle.
+-B base token-burst alarms only on EstimatedTPMQuotaUsage :: Approximate metric, and logging doesn't cover mantle.
+-D Create one AWS/Bedrock dashboard :: Runtime metrics don't include mantle traffic.
+
+@4:c04 #invocation-logs #agent-trace
+R direct streaming model calls and also invokes a Bedrock Agent
+R can exceed 100 KB
+R complete prompt and response artifacts, agent tool decisions, and booking-completion rates
+K avoid creating many custom metrics
++A invocation logging to CloudWatch Logs and S3 >1
++A Set enableTrace on InvokeAgent calls >2
++A emit booking-completion metrics through EMF with stable dimensions >3
+-B CloudWatch Logs only :: Large payloads need S3.
+-C dashboard ModelId-filtered runtime metrics :: Undercounts failures that have no ModelId.
+-D Set enableTrace only on sampled InvokeAgent calls :: Sampling misses tool decisions.
+
+@4:c05 #invocation-logs #request-metadata
+R token use, latency, throttles, and errors
+R trace a customer ticket to the model input and output
+R payloads exceed 100 KB
+R attribute records to tenants
++C Use AWS/Bedrock metrics for dashboards >0
++C invocation logging to CloudWatch Logs with S3 large-data delivery >2
++C pass tenant IDs in requestMetadata >3
+-A invocation logging to CloudWatch Logs only :: Large payloads need S3.
+-B filtered by ModelId :: ModelId filters undercount errors with no model.
+-D in the X-Amzn-Bedrock-Request-Metadata header :: Converse takes requestMetadata in the body; the header is for InvokeModel.
+
+@4:c06 #invocation-logs #golden-diff
+R hallucinated part substitutions and inconsistent answers for the same golden test prompts
+R captures model inputs and outputs for supported invocations
+R offline response diffing against a golden dataset
+R avoids moving logs outside the source account and Region
++D model invocation logging to Amazon S3 in the same account and Region >1
++D run golden dataset comparisons >2
+-A Configure AWS CloudTrail data analysis :: CloudTrail lacks request and response bodies.
+-B Route the application through the Amazon Bedrock Responses API :: Invocation logging doesn't capture Responses API calls.
+-C centralized Amazon S3 bucket in a logging account :: Must be same account and Region.
+
+@4:c07 #mantle-vs-runtime
+R tutoring assistant calls the Converse API
+R OpenAI-compatible APIs on the bedrock-mantle endpoint
+R request and response payload records for both features
+R use managed Bedrock logging wherever it captures those payloads
++D model invocation logging for the tutoring assistant >0
++D application-level payload logging for the lab notebook feature >1
+-A Enable Bedrock model invocation logging for both features :: Invocation logging doesn't capture mantle calls.
+-B Add application-level payload logging for both features :: Skips managed logging where it works.
+-C Enable Bedrock model invocation logging for the lab notebook feature :: Reversed: managed logging covers Converse, not mantle.
+
+@4:c08 #invocation-logs #request-metadata
+R ConverseStream for chat and InvokeModel for image-based feedback
+R latency, throttling, token usage, and prompt caching
+R filtered by tenant ID and lesson ID
+R exceed 100 KB, and some responses include binary image data
+R avoid building a custom request logger
+R remain in the workload account and Region
++C CloudWatch Logs and S3 delivery >3
++C requestMetadata on ConverseStream calls and as the request metadata header on InvokeModel calls >2
++C dashboards from AWS/Bedrock runtime and delivery metrics >1
+-A from aggregated invocation log records only :: Log records alone don't give runtime metric dashboards.
+-B CloudWatch Logs delivery only :: Large and binary payloads need S3.
+-D as the request metadata header on all Bedrock runtime calls :: ConverseStream uses requestMetadata in the body.
+
+@4:c09 #agent-data-events
+R ConverseStream for chat, InvokeAgent for case intake, RetrieveAndGenerate for research, and ApplyGuardrail
+R already has a CloudTrail trail that records management events
+R who called each operation, when, and from where
+R must not overcount streaming chat requests
++C CloudTrail data events with advanced event selectors for the Bedrock resource types in use >1
++C keep stream-completion service events out of invocation totals >3
+-A Enable Bedrock model invocation logging :: Invocation logs don't cover agent, KB and guardrail calls for audit.
+-B count ConverseStream stream-completion AwsServiceEvent records as separate calls :: Double-counts streams.
+-D Add CloudTrail management-event filters :: Those operations are data events, not management events.
+
+@4:c10 #invocation-logs #agent-trace #agent-data-events
+R ConverseStream and an Agent
+R prompt and response logging where supported
+R per-tenant attribution, business KPIs, agent traces, and API auditing
++C AWS/Bedrock metrics >0
++C model invocation logging to CloudWatch Logs with S3 for large payloads >1
++C requestMetadata for tenant labels >2
++C InvokeAgent tracing >2
++C CloudTrail data events for AgentAlias resources >2
+-A audit all Agent calls as CloudTrail management events :: Agent calls are data events, and custom metrics rebuild managed ones.
+-B Use Responses API invocation logging for ConverseStream :: Wrong endpoint path for ConverseStream.
+-D rely on invocation logs alone to explain Agent orchestration :: Invocation logs don't show agent steps.
+
+@4:c11 #invocation-logs
+R ConverseStream for chat and InvokeModelWithResponseStream
+R invocation-log delivery health, caller identity, per-campus and workflow attribution
+R payloads over 100 KB
+R keep custom telemetry limited to application-specific KPIs
++B AWS/Bedrock runtime and invocation-log delivery metrics >1
++B model invocation logging to CloudWatch Logs with S3 large-data delivery >2
++B publish business KPIs with PutMetricData >3
+-A use CloudTrail management events for request-level payload visibility :: CloudTrail has no payloads.
+-C only to CloudWatch Logs :: Bodies over 100 KB need S3.
+-D build CloudWatch dashboards primarily from derived metrics :: Derived metrics replace the managed runtime metrics.
+
+@4:c12 #agent-trace #rag-eval
+R invented policy statements after prompt releases
+R different escalation steps for the same case
+R score whether generated answers are grounded in retrieved support content and logically consistent before release
+R show the agent's reasoning path during production failures
++A Enable Bedrock Agents tracing for InvokeAgent >3
++C Builtin.Faithfulness and Builtin.LogicalCoherence >2
+-B Build a CloudWatch dashboard :: Metrics are already normal; they don't score grounding.
+-D compare logged prompts and responses with an offline review job :: Logs aren't a grounding score or agent trace.
+-E Builtin.Correctness, Builtin.Coherence :: Not a RAG faithfulness evaluation against retrieved text.
+
+@4:c13 #tool-observability
+R the application executes the tool and sends the result back
+R correlates tool call patterns with model latency, token usage, client errors, server errors, and throttles
+R anomaly baselines by tenant and workflow while continuing to use Converse
++D Record each requested tool name, toolUseId, execution status, and execution latency in the application >1
++D add tenant and workflow values in requestMetadata >2
++D correlate logs with AWS/Bedrock metrics >1
+-A derive per-tool execution latency :: Model latency isn't tool execution time.
+-B infer tool utilization from token deltas :: Token deltas don't show tool calls.
+-C Set toolChoice to any for every Converse request :: Forces tool use, changing behavior.
+
+@4:c14 #agentcore-observability
+R AgentCore Gateway
+R identify the exact tool or target that caused each delay
+R usage baselines that alarm on unusual tool behavior
+K least custom code
++D Enable tracing on the selected AgentCore Gateway >0
++D Call Tool spans >1
++D Duration and TargetExecutionTime anomaly bands >2
+-A Enable Bedrock model invocation logging :: Model logs don't show Gateway tool calls.
+-B AgentCore runtime metrics :: Runtime metrics are agent-level, not per tool.
+-C Use AWS/Bedrock metrics by ModelId :: Model metrics don't identify tools.

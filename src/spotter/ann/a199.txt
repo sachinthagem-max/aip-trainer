@@ -1,0 +1,165 @@
+@2:F6.Q21 #flows-native #deterministic-in-code
+R classify each request by complexity
+R run allergen-sensitive responses through two different FMs before a deterministic policy check
+R adjust routing conditions and prompt steps without redeploying the application
+R small amount of aggregation code
++A Amazon Bedrock Flow with conditional branches to specialized prompt nodes >2
++A AWS Lambda node for deterministic aggregation >1
+-B Amazon Bedrock Agent with action groups :: Agents choose tools dynamically; this needs controlled branches.
+-C apply all routing logic in code :: Routing in code needs redeploys for every change.
+-D Amazon Bedrock prompt router :: A router picks one model; it can't run two and check policy.
+
+@2:F5.Q68 #invocation-logs
+R Converse through the bedrock-runtime endpoint and the Responses API through the bedrock-mantle endpoint
+R shows only some production requests
+R prompt content, response content, model IDs, caller ARNs, token counts, and a support case ID
+K without duplicating prompt logging in the application
+K LEAST operational overhead
++D Route requests that require payload troubleshooting through supported bedrock-runtime operations >1
++D CloudWatch Logs in the same account and Region >2
++D include the support case ID in requestMetadata >2
+-A Add the support case ID to the prompt instructions :: Correlation IDs belong in requestMetadata, not the prompt.
+-B through the Responses API on bedrock-mantle :: Invocation logging doesn't capture bedrock-mantle calls.
+-C S3 bucket in a centralized logging account :: Log destinations must be same account and Region.
+
+@2:F5.Q12 #q-developer
+R TypeScript Lambda action groups, Python evaluation utilities, and AWS CDK constructs
+R copying approved internal retry wrappers
+R Visual Studio Code and JetBrains IDEs
+R allow an administrator to use selected private repositories as reference material
+R review all generated changes inside the IDE
+K LEAST custom tooling
++D Amazon Q Developer Pro with IAM Identity Center >2
++D administrator-managed customization from approved repositories >3
++D use IDE chat, code generation, and security scans >4
+-A Configure Amazon Q Business :: A business knowledge assistant, not IDE code generation.
+-B Configure Amazon Q Apps :: Lightweight productivity apps, not IDE coding.
+-C Amazon Q Developer Free Tier :: No admin-managed customization from private repos.
+
+@2:F4.Q31 #validate-in-handler
+R missing terminal identifiers, non-ISO appointment times, or unsupported container types
+R keep Bedrock's managed agent orchestration
+R minimize client application changes
+R make invalid tool calls fail predictably
++B OpenAPI schema in Amazon S3 >0
++B Lambda executor to validate parameters, handle errors >3
+-A rely on prompt examples for parameter formatting :: Prompt examples aren't a reliable contract.
+-C return control enabled, validate parameters in the client application :: Pushes validation into client apps.
+-D validate parameters in prompt templates :: Prompt templates don't enforce validation.
+
+@2:F4.Q10 #callback-wait
+R must be reviewed by a human adjuster
+R Reviews can take several days
+R through an HTTPS endpoint without keeping compute resources idle
+R durable and auditable
++A API Gateway and Lambda callback endpoint >2
++A SendTaskSuccess or SendTaskFailure with the task token from the workflow account >0
++E Standard Step Functions workflow >3
++E .waitForTaskToken >1
+-B Express Step Functions workflow :: Express caps at 5 minutes.
+-C from the reviewer tooling account :: Task tokens must come back from the workflow account.
+-D scheduled EventBridge rule :: Scheduled scanning replaces the direct callback with polling.
+
+@2:F5.Q57 #provisioned-custom
+R AWS GovCloud (US-West)
+R imported a custom text model
+R predictable periods of high usage
+K avoid long-term capacity commitments
+R use the Amazon Bedrock runtime API rather than operating model servers
++C Provisioned Throughput for the custom model without a commitment duration >3
++C invoke the provisionedModelArn through bedrock-runtime >4
+-A with a OneMonth commitment :: A commitment is what policy forbids.
+-B Deploy the custom model to a SageMaker AI real-time endpoint :: Running model servers is ruled out.
+-D cross-Region inference profile for the custom model :: Profiles route across Regions and don't reserve capacity.
+
+@2:F5.Q47 #bda-multimodal #sfn-orchestrate
+R scanned FAA forms, PDF work orders, borescope photos, short inspection videos, and mechanic voice notes
+R generated transcripts and visual summaries
+R quarantine of failed packages for reprocessing
+R creation of a ServiceNow change record only after validation
+K minimize custom ML extraction code
+R retryable execution history for each package
++A Amazon Bedrock Data Automation with blueprints for the inspection schema >0
++A write JSON plus generated media artifacts to Amazon S3 >1
++C Step Functions Standard workflow that EventBridge starts from each manifest >5
++C quarantines failures, and updates ServiceNow >2
+-B Create an Amazon Bedrock Knowledge Base over the package files :: A KB answers questions; it doesn't extract normalized records.
+-D Create an AWS Lambda integration that reads extracted package metadata :: No extraction step and no retryable execution history.
+-E invokes Amazon Textract, Amazon Transcribe, Amazon Comprehend, and Amazon Rekognition :: Stitching four services is the custom extraction code to avoid.
+
+@2:F4.Q42 #least-privilege #deny-unapproved-models
+R enterprise SAML identity provider
+R Some users need Bedrock console access
+R application workloads use AWS SDK calls to invoke only approved models
+R prevent unapproved models from being used even during first invocation
+K avoid permissions that are unnecessary for API-only workloads
++A IAM Identity Center federation >0
++A role-based permission sets for console users >1
++A grant service roles only the required Bedrock runtime actions on approved model resources >4
++A explicit deny controls for unapproved model invocation >3
+-B Assign the same console permission set to users and service roles :: Service roles get console permissions they don't need.
+-C Grant Bedrock console list and view permissions to every principal :: API-only roles don't need console permissions, and denying Subscribe doesn't stop first invocation.
+-D rely on model access status to block unapproved invocation :: Broad policies, and access status isn't a deny.
+
+@2:F3.Q63 #usage-plans
+R Several partners use the same deployed stage and URL
+R source IPs can be shared or change
+R One partner’s burst traffic sometimes consumes shared capacity
+R managed per-partner throttle before the backend Lambda
+K no custom counter store
++D Attach API keys to usage plans with per-method throttles >3
+-A AWS WAF rate-based rules that aggregate by a partner ID header :: WAF runs before the authorizer, so the header is unverified.
+-B stage-level per-method throttles :: One shared bucket, so one partner can still starve others.
+-C usage-plan quotas without per-method throttles :: Quotas cap totals over a period; they don't shape bursts.
+
+@2:F6.Q65 #appconfig-flags #sfn-orchestrate
+R semantic intent and a confidence score from a lightweight classification step
+R Low-confidence requests must use a general-purpose model
+R adjust confidence thresholds during storm events without changing client applications
+R retry handling and route-level observability
++B reads thresholds from AWS AppConfig >2
++B classifies the prompt, branches to the selected Bedrock invocation >0
++B Start a Step Functions workflow >3
++B logs the route decision >3
+-A invokes all candidate Bedrock models in parallel :: Calling every model multiplies cost and latency.
+-C environment-variable thresholds, applies keyword rules :: Env vars need redeploys, and keywords aren't semantic intent.
+-D pass an explicit route hint :: Clients choose the route; no classifier or thresholds.
+
+@2:F6.Q2 #invocation-logs #logs-insights-index
+R invocation logging is already enabled to deliver request data, response data, and metadata to CloudWatch Logs
+R identify which operations, models, and caller roles produced the largest token volumes
+R inspect the related prompts and responses
+K avoid adding duplicate full-body logging in Lambda
+K LEAST operational overhead
++D saved CloudWatch Logs Insights queries on the Bedrock invocation log group >0
++D project operation, modelId, identity.arn, and token-count fields >1
++D open matching request and response payloads for drilldown >2
+-A Use CloudTrail Lake queries :: CloudTrail lacks token counts and bodies.
+-B Send new Bedrock invocation logs to Amazon S3 :: Extra cataloging when logs are already in CloudWatch.
+-C Create structured Lambda logs beside each Bedrock call :: Duplicates the full-body logging.
+
+@2:F5.Q67 #q-developer
+R Maven-based Java 8 service
+R move the service to Java 17 this quarter
+R add unit-test coverage for Bedrock request builders
+R catch common security issues before code review
+K minimize custom automation
+K LEAST custom tooling
++B Amazon Q Developer Agent for code transformation >1
++D generate unit-test scaffolding >2
++D run security scans before opening pull requests >3
+-A Create an Amazon Q Business application :: Q Business isn't a code refactoring tool.
+-C Build an Amazon Bedrock Flows workflow :: Custom automation to rewrite code.
+-E rely on customized suggestions to perform the Java 17 migration :: Customization tunes suggestions; it doesn't migrate or scan.
+
+@2:F5.Q70 #mcp-hosting
+R containerized MCP server that uses native GIS libraries
+R multi-step tool invocations with progress notifications
+R must run in the team's VPC behind existing ALB, WAF
+R existing MCP-aware clients that expect normal MCP tool access
++C Amazon ECS on Fargate service in the VPC >2
++C front it with the existing ALB and WAF controls >2
++C use the server's MCP endpoint from MCP clients >3
+-A keep stateless_http=True :: Progress notifications need stateful MCP, and the path must be /mcp on port 8000.
+-B AgentCore Gateway Lambda targets :: Rewrites the container as Lambdas and loses native GIS libraries.
+-D AgentCore Gateway HTTP target :: HTTP targets don't aggregate MCP tools.

@@ -1,0 +1,142 @@
+@4:c41 #hybrid-rerank
+R Course codes and exact terms often matter
+R students also ask semantic questions
+R faster retrieval and more consistent ranking
+K without moving to a Bedrock Knowledge Base
+B merges scores in Lambda
++D search pipeline for score normalization >2
++D hybrid query that combines BM25 text matching and k-NN search >0
+-A without a search pipeline >2 :: Raw BM25 and k-NN scores sit on different scales, so ranking stays inconsistent.
+-B Merge the vector results with BM25 text matches in Lambda >4 :: Keeps the slow custom merge in Lambda.
+-C Keep separate BM25 and vector requests >2 :: Memory tuning doesn't fix two requests and an inconsistent blend.
+@4:c42 #knn-size #anomaly-alarms
+R user-created Amazon OpenSearch Service managed domain with an HNSW knn_vector index
+R detect vector-index pressure before new vectors are rejected
+R CloudWatch alarms and an automated runbook
+B many new embeddings arrive
++C KNNGraphMemoryUsagePercentage, KNNCircuitBreakerTriggered, and KNNGraphIndexErrors >1
++C slow ingestion and tune capacity >2
+-A CPUUtilization, JVMMemoryPressure, and IndexingLatency >1 :: Broad cluster signals, not k-NN graph memory pressure.
+-B KNNGraphIndexRequests, KNNGraphQueryRequests, and KNNCacheCapacityReached >1 :: Request and cache counts don't warn of circuit-breaker rejection.
+-D AWS/Bedrock/KnowledgeBases metrics >0 :: KB metrics don't expose OpenSearch k-NN memory pressure.
+@4:c43 #kb-metadata
+R Amazon S3 Vectors
+R many optional tags
+R some ingestion jobs fail before the vector index is populated
+K without removing the current useful filters
++A pre-ingestion validation step >2
++A keeps required filter keys >3
++A caps custom metadata at 1 KB and 35 keys >1
+-B CSV metadata linter >0 :: CSV rules don't address S3 Vectors metadata size and key limits.
+-C CloudWatch alarm on RawDataSize after each ingestion job >2 :: Reacts after the job; doesn't prevent the failure.
+-D Bedrock-managed metadata field >3 :: That field is for Bedrock's own source metadata and isn't filterable.
+@4:c44 #kb-index-validate
+R validates the vector index during deployment
+R detects managed knowledge base runtime failures and throttling
+R reports storage only when ingestion data is ready for reliable measurement
+K low-overhead
+B index definitions drifted
++D verifies a faiss vector field with model-compatible dimensions >0
++D metadataField >0
++D Invocations, ClientErrors, ServerErrors, Throttles >1
++D post-ingestion RawDataSize >2
+-A an external metadata table >0 :: The KB config needs the Bedrock metadataField, not an external table.
+-B in-progress RawDataSize >2 :: RawDataSize is reliable only after ingestion completes.
+-C verifies an nmslib vector field >0 :: Bedrock KBs on OpenSearch Serverless need a faiss vector field.
+@4:c45 #binary-embeddings
+R prevents unsupported migrations
+R keeps nonbinary workloads on their current stores
+R favors serverless operations unless an exception accepts cluster administration
+B teams can choose embedding models independently
++A embedding model supports BINARY >3
++A OPENSEARCH_SERVERLESS by default >2
++A OPENSEARCH_MANAGED_CLUSTER only through an exception >2
++A leaves other valid storage targets on float embeddings >1
+-B OPENSEARCH_SERVERLESS, RDS, and MONGO_DB_ATLAS >0 :: RDS and MongoDB Atlas don't support binary vectors for Bedrock KBs.
+-C every valid StorageConfiguration type >0 :: Enables binary on stores that don't support it.
+-D validating embedding dimensions only >3 :: Matching dimensions doesn't prove the model supports BINARY.
+@5:E1·Q13 #invocation-logs #modelid-dimension
+R weekly view of invocation volume, latency, token use by model, throttles and errors
+R open request details by request ID in Logs Insights
+R fail before Bedrock determines the target model
+K least custom code
++D Send invocation logs to CloudWatch Logs >1
++D CloudWatch gen-AI observability dashboards >0
++D without ModelId >2
+-A Send invocation logs to S3 only >1 :: Logs Insights needs CloudWatch Logs, and Glue plus Athena is custom work.
+-B filtered by ModelId >2 :: Early failures carry no ModelId, so errors get undercounted.
+-C central reporting Region >1 :: Invocation logging must go to the same Region, and S3 isn't Logs Insights.
+@5:E1·Q26 #retrieve-vs-rag
+R For each failing question
+R find out whether the KB retrieves relevant chunks
+K before touching retrieval settings
+B ingestion dashboard shows no failed documents
++B Call Retrieve for each failing question >0
++B inspect retrievalResults content, metadata, location and score >1
+-A Invocations, ClientErrors, ServerErrors and Throttles >1 :: Operational metrics don't show which chunks came back.
+-C compare average Context relevance and Context coverage scores >0 :: Dataset averages, not the chunks for each failing question.
+-D Attach a guardrail to the KB >1 :: Guardrails don't evaluate retrieved references.
+@5:E1·Q29 #agent-trajectory
+R must call CheckIdentity before ProvisionLine
+R may be called in between
+R automated evaluation of tool usage, not response wording
+B production session traces from a pilot
++C Builtin.TrajectoryInOrderMatch >1
++C AgentCore on-demand evaluation >3
+-A Builtin.TrajectoryExactOrderMatch >1 :: Exact order rejects valid sessions with optional calls in between.
+-B Builtin.TrajectoryAnyOrderMatch >0 :: Any-order doesn't enforce CheckIdentity before ProvisionLine.
+-D Builtin.Correctness >2 :: Correctness scores the response, not the tool trajectory.
+@5:E1·Q45 #rag-eval
+R both retrieval quality and generated answer quality
+R context relevance, faithfulness, harmfulness and citation coverage
+B JSONL in S3
++D retrieval-only for Context relevance >0
++D retrieve-and-generate for Faithfulness, Citation coverage >1
+-A A retrieval-only RAG evaluation >0 :: Misses generated answer quality.
+-B SageMaker Clarify FMEval >0 :: FMEval isn't Bedrock KB RAG evaluation and has no citation metrics.
+-C A Bedrock judge-model evaluation >1 :: Skips the retrieval layer and has no citation metrics.
+@5:E1·Q59 #custom-eval-data #eval-gate-complete
+R does not use a knowledge base
+R reuses the same internal test prompts every run
+R checks correctness, completeness and faithfulness
+R stores evidence in S3
+R can poll an async job
++B applicationType ModelEvaluation and judge metrics >0
++B gate on the S3 results >4
++E JSON Lines .jsonl file >1
+-A applicationType RagEvaluation >0 :: No knowledge base, so RAG evaluation doesn't apply.
+-C general text generation accuracy >2 :: RWK accuracy isn't correctness, completeness and faithfulness.
+-D gate on the HTTP 202 response >4 :: 202 only means the job was accepted, not finished.
+@5:E1·Q62 #judge-byo #invocation-logs
+R weekly automated quality scores
+R stored artifacts for audit
+R production latency, token usage and cost
+B No SageMaker endpoints
++B Bedrock model-as-judge evaluations >0
++B store results in S3 >1
++C Bedrock runtime CloudWatch metrics plus model invocation logging >2
+-A Split live requests among the candidates >0 :: Live traffic and preference events aren't automated, repeatable quality scores.
+-D a new source name for each run >1 :: BYO source names must match modelIdentifier consistently.
+-E S3 result files as the main source for latency, token and cost trends >2 :: Evaluation reports aren't production telemetry.
+@5:E1·Q66 #human-eval
+R subject matter experts must compare
+R responses are generated outside Bedrock
+R managed annotation workflow
+K no custom rating portal
++D Bedrock human evaluation job >2
++D bring-your-own work team >0
++D one precomputed response source >1
+-A An LLM-as-a-judge job >0 :: Automated scoring, not expert rating.
+-B Invocation logging to S3 and CloudWatch Logs >2 :: Logging isn't an annotation workflow.
+-C An API Gateway feedback endpoint >3 :: That's the custom rating portal the stem rules out.
+@5:E1·Q73 #rag-eval #human-eval
+R retrieval coverage against SME reference context
+R conversations of up to four turns
+R tone preference from support specialists
+B JSONL in S3
++C retrieve-only RAG on a single-turn dataset >0
++C retrieve-and-generate RAG on four-turn conversations >1
++C human model evaluation with a work team >2
+-A One RagEvaluation job with automated and human evaluationConfig sections >2 :: evaluationConfig is automated or human, never both.
+-B reviewer ratings as custom metrics >2 :: Custom metrics are still model-scored, not specialist preference.
+-D Retrieve-only and retrieve-and-generate jobs on the same four-turn dataset >0 :: Retrieve-only is single-turn, and log feedback isn't a human evaluation.

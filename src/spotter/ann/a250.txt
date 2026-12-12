@@ -1,0 +1,149 @@
+@3:F6.Q10 #layered-checks #pre-not-post
+R reduce sensitive values that reach the model
+R enforce safety policies against abusive or disallowed content on both user messages and generated replies
+R return only JSON that matches the mobile app contract
+K layered protections with minimal custom ML development
++B Lambda preprocessor that applies Amazon Comprehend and pattern matching >0
++B call Amazon Bedrock with guardrails >1
++B validate and redact the response in Lambda before returning JSON >2
+-A call Amazon Bedrock without guardrails :: No managed safety on messages or replies.
+-C invoke Amazon Comprehend on the generated response :: Sensitive values reach the model before anything is removed.
+-D add prohibited content rules to the system prompt :: Prompt rules and retries aren't safety controls.
+
+@3:F1.Q16 #apply-guardrail
+R sensitive information filters and denied topics
+R application adds the tool result to the next model turn
+R same guardrail policies on that tool result before the model sees it
+K without another FM invocation
++D Call ApplyGuardrail with source set to INPUT for each tool result >2
++D use the action and outputs fields before adding the content to Converse >1
+-A InvokeGuardrailChecks :: Detect-only; it doesn't block or redact.
+-B Pass each tool result to Converse with guardrailConfig enabled :: Converse guardrails don't evaluate tool results.
+-C contextual grounding checks :: Grounding checks model responses, not tool results.
+
+@3:F1.Q71 #prompt-attack
+R calling InvokeModel from AWS Lambda
+R builds one prompt from system instructions, retrieved FAQ text, and a user question
+R jailbreak and prompt injection attempts
+R block these attempts before the model processes the user question
+K minimal application changes
++C PROMPT_ATTACK content filter with inputAction BLOCK >3
++C wrap user-controlled text in guardrail XML tags with a random tagSuffix >1
+-A Configure Automated Reasoning checks :: Not an injection defense, and detect-only.
+-B Call ApplyGuardrail with source OUTPUT after model inference :: The model already processed the attack.
+-D pass the assembled prompt as untagged text :: With InvokeModel, prompt-attack filtering needs user text tagged.
+
+@3:F4.Q29 #prompt-attack #guardrail-ci
+R adversarial natural-language prompts that try to override system instructions
+R managed runtime blocking for these inputs
+R repeatable adversarial regression test in the CI/CD pipeline
+K without training a custom classifier
++C Amazon Bedrock Guardrails with prompt attack and content policies >1
++C Invoke the guardrail in the application path >1
++C run Step Functions and Lambda adversarial prompt tests for each release >2
+-A Compare prompts with a curated injection-pattern library :: A hand-kept pattern list isn't managed detection.
+-B API Gateway request validators :: Schema checks can't spot malicious intent.
+-D AWS WAF managed rules :: WAF blocks HTTP exploits, not natural-language jailbreaks.
+
+@3:F2.Q66 #guardrail-ci
+R adversarial prompts that include jailbreak and prompt injection attempts
+R check whether the guardrail intervenes and must capture policy assessments
+K must not invoke a foundation model
++A Call ApplyGuardrail with source INPUT for each test prompt >2
++A inspect the action and assessments in the result >1
+-B Automated Reasoning checks :: Not an injection detector.
+-C inspect only the outputs field :: Outputs lack the action and assessments.
+-D source OUTPUT :: Test prompts are user input, so INPUT.
+
+@3:F2.Q39 #guard-content-scope
+R approved static instructions, a researcher question, and article excerpts from an external partner feed
+R evaluate all untrusted text, but not the approved static instructions
+R wrap only the researcher question in guardContent
++D Put the researcher question and partner article excerpts in guardContent blocks >1
++D leave approved instructions outside >1
+-A Move partner article excerpts into Converse tool results :: Converse guardrails don't evaluate tool results.
+-B Enable guardrail trace :: Tracing doesn't change what is evaluated.
+-C Remove guardContent blocks :: Static instructions would be evaluated too.
+
+@3:F3.Q62 #apply-guardrail #prompt-attack
+R returns them to Converse as tool results
+R model follows that text as an instruction
+R Direct user messages are already filtered
+K least change
++B Run each ticket note through ApplyGuardrail with source INPUT before returning it to Converse >1
++B block or rewrite the note on intervention >1
+-A Enable Automated Reasoning checks :: Not an injection defense.
+-C rely on the attached PROMPT_ATTACK filter to block attacks from notes :: The filter doesn't evaluate tool results.
+-D Switch the tool flow to InvokeModel :: A big rewrite for something ApplyGuardrail handles.
+
+@3:F1.Q40 #private-endpoint
+R ECS tasks in private subnets
+R call Amazon Bedrock only for runtime inference
+R private model access and endpoint-level restrictions for the app
++A interface endpoint for bedrock-runtime >1
++A Attach a custom endpoint policy >2
++A require aws:SourceVpce >2
+-B Create an interface endpoint for bedrock. :: The bedrock endpoint is control plane, not runtime.
+-C require aws:SourceIp :: aws:SourceIp isn't present for calls through a VPC endpoint.
+-D Keep the default endpoint policy :: The default policy allows full access.
+
+@3:F5.Q60 #private-endpoint #lakeformation
+R from compute resources in private VPC subnets
+R inference traffic to stay off the public internet
+R approved principals and approved model ARNs
+R Lake Formation table permissions to be enforced rather than bypassed by broad IAM compatibility settings
+R retained for review in the deployment account and Region
++D com.amazonaws.<region>.bedrock-runtime, attach a restrictive endpoint policy >1
++D IAM policies scoped to approved model ARNs >2
++D remove IAMAllowedPrincipals or use Lake Formation hybrid access >3
++D model invocation logging to CloudWatch Logs or S3 in the same account and Region >4
+-A central S3 bucket in a separate security account :: Default policy, wildcard scope, and logs in another account.
+-B bedrock-agent-runtime and com.amazonaws.<region>.bedrock-agent :: Agent endpoints don't serve direct model calls, and metrics hold no content.
+-C leave IAMAllowedPrincipals with Super :: Control-plane endpoint, and Super bypasses Lake Formation.
+
+@3:F6.Q28 #private-endpoint #invocation-logs
+R without internet access
+R both IAM and endpoint-policy restrictions
+R payloads larger than 100 KB and binary output
+R same account and Region
++A bedrock-runtime VPC endpoint with private DNS >0
++A restrictive endpoint and IAM policies >1
++A CloudWatch Logs plus an S3 destination >2
+-B default policy :: No endpoint-policy restriction.
+-C send invocation logs only to CloudWatch Logs :: Large and binary payloads need the S3 destination.
+-D bedrock control-plane VPC endpoint :: Inference uses bedrock-runtime.
+
+@3:F2.Q63 #lakeformation
+R same S3 bucket stores unrelated lab exports outside the document prefixes
+R move table permissions from IAMAllowedPrincipals to Lake Formation
+R remove direct S3 read permissions
+R least privilege
++C Register the specific document prefixes as Lake Formation data locations >0
++C lakeformation:GetDataAccess >2
+-A Leave document prefixes unregistered :: Unregistered prefixes leave S3 access outside Lake Formation.
+-B grant query roles only Lake Formation table permissions :: Roles still need lakeformation:GetDataAccess.
+-D Register the shared bucket root :: The bucket root covers the unrelated lab exports.
+
+@3:F1.Q9 #pre-not-post #guardrails-io
+R English tenant messages, each under 40 KB
+R keep useful non-sensitive text
+R prevent PII from being sent to the FM
+R mask PII in drafts
+R near real time
++A DetectPiiEntities in the Lambda preprocessor >2
++A redact spans from BeginOffset and EndOffset >1
++B ANONYMIZE selected PII types in responses >3
+-C ContainsPiiEntities :: Returns labels but no offsets, so it can't redact spans.
+-D StartPiiEntitiesDetectionJob :: An async batch job, not near real time.
+-E Amazon Macie :: Macie scans S3 data at rest, not live prompts.
+
+@3:F1.Q51 #pre-not-post
+R English or Spanish messages that are less than 100 KB
+R masked before content reaches Bedrock, tool-call storage, or model invocation logs
+R answer during the active session
++B Run Amazon Comprehend DetectPiiEntities before Bedrock >1
++B Mask spans by using returned offsets >1
++B pass the masked text to tools and the model >2
+-A Bedrock guardrail sensitive information filter with ANONYMIZE :: Guardrails don't clean invocation logs or tool calls.
+-C Start an Amazon Comprehend PII job :: Async batch, too slow for a live chat.
+-D Run Amazon Comprehend ContainsPiiEntities :: No offsets to mask.

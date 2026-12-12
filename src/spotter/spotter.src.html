@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIP-C01 Answer Spotter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/*COMMON*/
+:root{--ck:light-dark(#b35a00,#f0a050);--cr:light-dark(#0062a0,#56b4e9);--cb:light-dark(#a2156b,#f08cc8)}
+.top{padding-bottom:8px}
+.sub{margin-top:8px;max-width:70ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.tabs button{min-height:40px}.tabs button[aria-pressed=true]{background:var(--indf);border-color:var(--indf);color:#fff}
+.legend{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mut);margin-top:14px}
+.legend .cue,.legend .mk,.legend .kill{color:var(--ink)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0}
+.ctl input[type=search]{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:6px 10px;flex:1 1 200px}
+.ctl select{max-width:100%}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{min-height:36px;padding:4px 12px;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--indt);border-color:var(--ind)}
+.qcard{position:relative}
+.qcard svg.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}
+.lines path{fill:none;stroke-width:2;opacity:.55;transition:opacity .15s}
+.lines circle{opacity:.7}
+.lines .k{stroke:var(--ck);fill:var(--ck)}.lines .r{stroke:var(--cr);fill:var(--cr)}.lines .b{stroke:var(--cb);fill:var(--cb)}
+.lines path.k,.lines path.r,.lines path.b{fill:none}
+.qcard.hov .lines path,.qcard.hov .lines circle{opacity:.12}.qcard.hov .lines .hot{opacity:1;stroke-width:3}
+.meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.ref{font-weight:700;font-variant-numeric:tabular-nums}
+.stem{position:relative;z-index:1}
+.cue{border-radius:4px;padding:0 2px;margin:0 -1px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.cue.k{background:color-mix(in srgb,var(--ck) 20%,transparent);border-bottom:2.5px solid var(--ck)}
+.cue.r{background:color-mix(in srgb,var(--cr) 18%,transparent);border-bottom:2.5px solid var(--cr)}
+.cue.b{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--cb) 16%,transparent) 0 6px,transparent 6px 10px);border-bottom:2.5px dashed var(--cb)}
+.cue.hot{outline:2px solid var(--focus);outline-offset:1px}
+.tk{border-radius:3px;cursor:pointer}
+.ask .tk:hover{background:var(--bg3)}
+.tk.on{background:var(--hl);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 25%,transparent)}
+.done .tk.on{background:none;box-shadow:none;text-decoration:underline 3px var(--ink);text-underline-offset:4px}
+.done .tk.stray{text-decoration:underline wavy 2px var(--mut);text-underline-offset:4px}
+.done .tk{cursor:default}
+.opt{cursor:default;position:relative;z-index:1}
+.ask .opt{cursor:pointer}
+.opt .tx{display:block}
+.mk{border-radius:4px;padding:0 2px;background:color-mix(in srgb,var(--ok) 20%,transparent);box-decoration-break:clone;-webkit-box-decoration-break:clone;font-weight:600}
+.mk.k{border-bottom:2.5px solid var(--ck)}.mk.r{border-bottom:2.5px solid var(--cr)}.mk.b{border-bottom:2.5px dashed var(--cb)}.mk.n{border-bottom:2.5px solid var(--ok)}
+.mk.hot{outline:2px solid var(--focus);outline-offset:1px}
+.kill{text-decoration:line-through 2.5px var(--red);color:var(--red);font-weight:600}
+.opt .why{display:block;font-size:14px;margin-top:6px;font-weight:400;color:var(--ink)}
+.opt .why b{color:var(--red)}.opt .why.okw b{color:var(--ok)}
+.opt .why q{color:var(--mut)}
+.pat{display:grid;gap:6px;margin-top:16px}
+.rule{display:flex;gap:10px;align-items:baseline;border:1px solid var(--line);border-left:4px solid var(--ind);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.rule .fam{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ind);white-space:nowrap}
+.rule .rt{font-weight:600}
+details.ex{margin-top:14px}details.ex summary{cursor:pointer;font-weight:600;color:var(--ind)}
+.ex p{margin-top:8px;font-size:15px;line-height:1.6}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+.step{font-size:14px;font-weight:600;color:var(--ind);margin:4px 0 10px}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px}
+.score div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.score b{display:block;font:700 24px/1.1 "Space Grotesk",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.score .good b{color:var(--ok)}.score .poor b{color:var(--red)}
+.setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+.setup label{display:grid;gap:6px;font-size:14px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.stats div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stats b{display:block;font:700 26px/1.1 "Space Grotesk",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.fam{margin-top:18px}
+.fam h3{margin-bottom:8px}
+.rl{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.rl .acts{display:flex;gap:6px}
+.rl .acts button{min-height:36px;padding:4px 10px;font-size:14px}
+.res{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.okc{color:var(--ok);font-weight:700}.badc{color:var(--red);font-weight:700}
+.banner{border:1px solid var(--ind);background:var(--indt);border-radius:12px;padding:10px 14px;margin-bottom:14px}
+.banner .fam{margin:0}
+.dc1{--dc:var(--d1)}.dc2{--dc:var(--d2)}.dc3{--dc:var(--d3)}.dc4{--dc:var(--d4)}.dc5{--dc:var(--d5)}
+.empty{padding:20px 0}
+.navrow{flex-wrap:nowrap}.navrow select{flex:1 1 0;width:0}.navrow span{white-space:nowrap}
+.rule{flex-wrap:wrap;gap:4px 10px}.rule .fam{white-space:normal}
+.stem,.opt .tx,.opt .why{overflow-wrap:anywhere}
+@media (max-width:600px){.rl{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="wrap top">
+  <p class="eyebrow">AIP-C01 · exam tool</p>
+  <h1>Answer Spotter</h1>
+  <p class="sub mut">All 396 practice questions with the words that decide each answer marked. Learn to see the cue in the stem, the matching phrase in the right option, and the phrase that kills each wrong one.</p>
+  <div class="tabs" role="group" aria-label="Mode">
+    <button data-tab="study">Study</button><button data-tab="spot">Spot</button><button data-tab="drill">Pattern drill</button><button data-tab="prog">Progress</button>
+  </div>
+  <div class="legend" aria-label="Legend">
+    <span><span class="cue k">constraint</span> limits the answer (least overhead, no retraining)</span>
+    <span><span class="cue r">requirement</span> what must be delivered</span>
+    <span><span class="cue b">distractor bait</span> pulls you toward a wrong option</span>
+    <span><span class="mk n">matching phrase</span> in the right option</span>
+    <span><span class="kill">killer phrase</span> in a wrong option</span>
+  </div>
+</header>
+<main class="wrap" id="view" style="padding-top:8px"></main>
+<script>
+const D=/*DATA*/null;
+const KEY='aip-spotter-v1',MKEY='aip-missed-v1',L='ABCDE',TN={k:'constraint',r:'requirement',b:'distractor bait'};
+const Q=D.q.map((a,i)=>({i,g:a[0],d:a[1],f:a[2],t:a[3],s:a[4],o:a[5],k:a[6],x:a[7],c:a[8],m:a[9],w:a[10],p:a[11]}));
+const BYG={};Q.forEach(q=>BYG[q.g]=q);
+const RULES={};Q.forEach(q=>q.p.forEach(p=>(RULES[p]=RULES[p]||[]).push(q.i)));
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function put(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function load(){let o=null;try{o=JSON.parse(get(KEY)||'null')}catch(e){}if(!o||o.v!==1||typeof o.q!=='object'||!o.q)o={v:1,q:{},days:{},cur:null};o.days=o.days||{};return o}
+function save(){put(KEY,JSON.stringify(S))}
+let S=load();
+function rec(g){return S.q[g]||(S.q[g]={})}
+/* shared missed-question log, same rules as the other trainers: a miss opens the entry, a later right answer closes it */
+function logAns(g,ok,yours){let o=null;try{o=JSON.parse(get(MKEY)||'null')}catch(e){}if(!o||o.v!==1||typeof o.items!=='object'||!o.items)o={v:1,items:{}};
+  const x=o.items[g],d=today();
+  if(!ok)o.items[g]={n:(x?x.n||0:0)+1,first:x&&x.first||d,last:d,yours:String(yours||'').slice(0,400),from:'spotter',open:1};
+  else if(x&&x.open){x.open=0;x.fixed=d}else return;put(MKEY,JSON.stringify(o))}
+function openMisses(){let o=null;try{o=JSON.parse(get(MKEY)||'null')}catch(e){}const out=[];if(o&&o.items)for(const g in o.items)if(o.items[g].open&&BYG[g])out.push(BYG[g].i);return out}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const V=document.getElementById('view');
+let tab='study';
+
+/* ---------- rendering one question ---------- */
+function tokens(s){const t=[];const re=/\S+/g;let m;while((m=re.exec(s)))t.push([m.index,m.index+m[0].length]);return t}
+function stemHTML(q,show,taps){
+  const tk=tokens(q.s),cues=q.c,b=new Set([0,q.s.length]);
+  tk.forEach(([a,e])=>{b.add(a);b.add(e)});cues.forEach(c=>{if(c){b.add(c[0]);b.add(c[1])}});
+  const pts=[...b].sort((x,y)=>x-y);let h='',open=-1,ti=0;
+  for(let n=0;n<pts.length-1;n++){const a=pts[n],e=pts[n+1];
+    let ci=-1;for(let j=0;j<cues.length;j++){const c=cues[j];if(c&&a>=c[0]&&e<=c[1]){ci=j;break}}
+    if(!show)ci=-1;
+    if(ci!==open){if(open>=0)h+='</span>';if(ci>=0)h+=`<span class="cue ${cues[ci][2]}" data-c="${ci}" title="${TN[cues[ci][2]]}">`;open=ci}
+    while(ti<tk.length&&tk[ti][1]<=a)ti++;
+    const txt=esc(q.s.slice(a,e));
+    if(ti<tk.length&&a>=tk[ti][0]&&e<=tk[ti][1]){let cl='tk';if(taps&&taps.has(ti)){cl+=' on';if(show&&!inCue(q,tk[ti]))cl+=' stray'}h+=`<span class="${cl}" data-t="${ti}">${txt}</span>`}
+    else h+=txt}
+  if(open>=0)h+='</span>';return h}
+function inCue(q,[a,e]){return q.c.some(c=>c&&a<c[1]&&e>c[0])}
+function optHTML(q,j,show){
+  const t=q.o[j][0];if(!show)return esc(t);
+  const sp=[];
+  if(q.o[j][1])q.m.filter(m=>m[0]===j).forEach(m=>sp.push([m[1],m[2],'mk',m[3]]));
+  else q.w.filter(w=>w[0]===j).forEach(w=>sp.push([w[1],w[2],'kill',w[4]]));
+  sp.sort((x,y)=>x[0]-y[0]);let h='',p=0;
+  for(const [a,e,cl,c] of sp){if(a<p)continue;h+=esc(t.slice(p,a));
+    if(cl==='mk'){const ty=c>=0&&q.c[c]?q.c[c][2]:'n';h+=`<span class="mk ${ty}" data-c="${c}">${esc(t.slice(a,e))}</span>`}
+    else h+=`<s class="kill" data-c="${c}">${esc(t.slice(a,e))}</s>`;p=e}
+  return h+esc(t.slice(p))}
+function cueText(q,c){return c>=0&&q.c[c]?q.s.slice(q.c[c][0],q.c[c][1]):''}
+function whyHTML(q,j){
+  if(q.o[j][1]){const cs=[...new Set(q.m.filter(m=>m[0]===j&&m[3]>=0).map(m=>m[3]))];
+    return `<span class="why okw"><b>✓ Right.</b> ${cs.length?'Answers '+cs.map(c=>'<q>'+esc(cueText(q,c))+'</q>').join(', '):''}</span>`}
+  const w=q.w.find(w=>w[0]===j);if(!w)return '';
+  return `<span class="why"><b>✗</b> ${esc(w[3])}${w[4]>=0?' <span class="mut">Fails on <q>'+esc(cueText(q,w[4]))+'</q>.</span>':''}</span>`}
+function patHTML(q){return '<div class="pat">'+q.p.map(p=>{const r=D.pat[p];return `<div class="rule"><span class="fam">${esc(D.fam[r[0]])}</span><span class="rt">${esc(r[1])}</span></div>`}).join('')+'</div>'}
+/* st: {show, taps:Set, pick:Set, ask} */
+function cardHTML(q,st){
+  const show=st.show,cls=st.ask?'ask':show&&st.taps?'done':'';
+  let h=`<article class="panel qcard ${cls}" data-q="${q.i}"><div class="meta"><span class="dchip dc${q.d}"><i></i>D${q.d}</span><span class="pill ref">${esc(q.f)}</span><span class="pill">Task ${esc(q.t.replace(/^t/,''))}</span>${q.k>1?'<span class="pill">Choose '+q.k+'</span>':''}</div>`;
+  if(st.ask)h+=`<p class="step">${st.pick&&st.pick.size?'Step 2: pick '+(q.k>1?q.k+' answers':'your answer')+', then check.':'Step 1: tap the words in the question that decide the answer. Then pick '+(q.k>1?q.k+' answers':'an answer')+'.'}</p>`;
+  h+=`<p class="stem">${stemHTML(q,show,st.taps)}</p><div class="opts">`;
+  q.o.forEach((o,j)=>{let oc='opt';if(show){if(o[1])oc+=' ok';else if(st.pick&&st.pick.has(j))oc+=' bad'}else if(st.pick&&st.pick.has(j))oc+=' sel';
+    h+=`<div class="${oc}" data-o="${j}" ${st.ask?'role="button" tabindex="0" aria-pressed="'+(st.pick&&st.pick.has(j))+'"':''}><span class="l">${L[j]}</span><span><span class="tx">${optHTML(q,j,show)}</span>${show?whyHTML(q,j):''}</span></div>`});
+  h+='</div>';
+  if(show){h+=patHTML(q);if(q.x)h+=`<details class="ex"><summary>Full explanation</summary><p>${esc(q.x)}</p></details>`}
+  return h+'<svg class="lines" aria-hidden="true"></svg></article>'}
+function drawLines(card){
+  const svg=card.querySelector('svg.lines');if(!svg)return;svg.innerHTML='';
+  const R=card.getBoundingClientRect();let h='';
+  card.querySelectorAll('.mk').forEach(mk=>{const c=+mk.dataset.c;if(c<0)return;const cu=card.querySelector('.cue[data-c="'+c+'"]');if(!cu)return;
+    const cr=[...cu.getClientRects()],mr=[...mk.getClientRects()];if(!cr.length||!mr.length)return;
+    const a=cr[cr.length-1],b=mr[0],ty=[...cu.classList].find(x=>'krb'.includes(x)&&x.length===1)||'r';
+    const x1=a.left+Math.min(a.width,60)/2-R.left,y1=a.bottom-R.top,x2=b.left+Math.min(b.width,40)/2-R.left,y2=b.top-R.top,dy=Math.max(30,(y2-y1)/2);
+    h+=`<path class="${ty}" data-c="${c}" d="M${x1},${y1} C${x1},${y1+dy} ${x2},${y2-dy} ${x2},${y2}"/><circle class="${ty}" data-c="${c}" cx="${x1}" cy="${y1}" r="3"/><circle class="${ty}" data-c="${c}" cx="${x2}" cy="${y2}" r="3.5"/>`});
+  svg.innerHTML=h}
+function hookHover(card){
+  card.addEventListener('mouseover',e=>{const el=e.target.closest('.mk,.cue,.kill');if(!el||el.dataset.c==null||+el.dataset.c<0)return;const c=el.dataset.c;
+    card.classList.add('hov');card.querySelectorAll('[data-c="'+c+'"]').forEach(x=>x.classList.add('hot'))});
+  card.addEventListener('mouseout',e=>{const el=e.target.closest('.mk,.cue,.kill');if(!el)return;card.classList.remove('hov');card.querySelectorAll('.hot').forEach(x=>x.classList.remove('hot'))})}
+function after(){V.querySelectorAll('.qcard').forEach(c=>{drawLines(c);hookHover(c)})}
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>V.querySelectorAll('.qcard').forEach(drawLines),80)});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>V.querySelectorAll('.qcard').forEach(drawLines));
+
+/* ---------- Study ---------- */
+const SV={d:0,qs:'',rule:null,pos:0};
+function studyList(){let l=SV.rule?RULES[SV.rule].map(i=>Q[i]):Q;if(SV.d)l=l.filter(q=>q.d===SV.d);
+  const s=SV.qs.trim().toLowerCase();if(s)l=l.filter(q=>(q.f+' '+q.s+' '+q.o.map(o=>o[0]).join(' ')).toLowerCase().includes(s));return l}
+function renderStudy(){
+  const l=studyList();if(SV.pos>=l.length)SV.pos=Math.max(0,l.length-1);const q=l[SV.pos];
+  let h=SV.rule?`<div class="banner"><p class="fam eyebrow">${esc(D.fam[D.pat[SV.rule][0]])} · rule</p><p><b>${esc(D.pat[SV.rule][1])}</b></p><p class="small" style="margin-top:6px"><button id="clr">Show all questions</button></p></div>`:'';
+  h+=`<div class="ctl"><div class="chips" role="group" aria-label="Domain">${[0,1,2,3,4,5].map(d=>`<button data-d="${d}" aria-pressed="${SV.d===d}">${d?'D'+d:'All'}</button>`).join('')}</div>
+  <input type="search" id="qs" placeholder="Search a ref like F1.Q3 or any words" value="${esc(SV.qs)}" aria-label="Search questions"></div>
+  <div class="ctl navrow"><button id="prev" aria-label="Previous">←</button><select id="jump" aria-label="Jump to question">${l.map((x,i)=>`<option value="${i}" ${i===SV.pos?'selected':''}>D${x.d} · ${esc(x.f)} · ${esc(x.s.slice(0,60))}…</option>`).join('')}</select><button id="next" aria-label="Next">→</button><span class="mut small">${l.length?SV.pos+1+' of '+l.length:'No matches'}</span></div>`;
+  h+=q?cardHTML(q,{show:true}):'<p class="empty mut">No question matches that search.</p>';
+  V.innerHTML=h;
+  if(q){const r=rec(q.g);if(!r.st){r.st=1;S.days[today()]=(S.days[today()]||0)+1;save()}}
+  V.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{SV.d=+b.dataset.d;SV.pos=0;renderStudy()});
+  const qs=V.querySelector('#qs');qs.oninput=()=>{SV.qs=qs.value;SV.pos=0;const p=qs.selectionStart;renderStudy();const n=V.querySelector('#qs');n.focus();n.setSelectionRange(p,p)};
+  V.querySelector('#jump').onchange=e=>{SV.pos=+e.target.value;renderStudy()};
+  V.querySelector('#prev').onclick=()=>{if(SV.pos>0){SV.pos--;renderStudy()}};
+  V.querySelector('#next').onclick=()=>{if(SV.pos<l.length-1){SV.pos++;renderStudy()}};
+  const c=V.querySelector('#clr');if(c)c.onclick=()=>{SV.rule=null;SV.pos=0;renderStudy()};
+  after()}
+
+/* ---------- Spot sessions ---------- */
+let CUR=null; /* {list,i,res,title,rule,taps,pick,checked} */
+const SET={d:0,n:20,ord:'unseen'};
+function startSession(list,title,rule){CUR={list,i:0,res:[],title,rule:rule||null};resetQ();S.cur={list,i:0,res:[],title,rule:rule||null};save();tab='spot';setTabs();render()}
+function resetQ(){CUR.taps=new Set();CUR.pick=new Set();CUR.checked=false;CUR.score=null}
+function pickList(){let l=Q.filter(q=>!SET.d||q.d===SET.d);
+  if(SET.ord==='miss'){const m=new Set(openMisses());l=l.filter(q=>m.has(q.i));shuffle(l)}
+  else if(SET.ord==='weak'){l=l.filter(q=>(S.q[q.g]||{}).n);shuffle(l);l.sort((a,b)=>acc(a)-acc(b))}
+  else if(SET.ord==='unseen'){shuffle(l);l.sort((a,b)=>((S.q[a.g]||{}).n||0)-((S.q[b.g]||{}).n||0))}
+  else shuffle(l);
+  return (SET.n?l.slice(0,SET.n):l).map(q=>q.i)}
+function acc(q){const r=S.q[q.g]||{};const n=(r.r||0)+(r.w||0);const a=n?(r.r||0)/n:1;const c=r.ct?(r.ch||0)/r.ct:1;return a*0.7+c*0.3}
+function renderSpotSetup(){
+  const seen=Q.filter(q=>(S.q[q.g]||{}).n).length,om=openMisses().length;
+  let h=`<section class="panel"><h2>Spot the cue, then answer</h2><p class="mut" style="margin-top:6px">Marks are hidden. Tap the words that decide the answer, pick your option, then check. You get a score for the cue words you found and for the answer.</p>
+  <div class="setup"><label>Domain<select id="sd">${[0,1,2,3,4,5].map(d=>`<option value="${d}" ${SET.d===d?'selected':''}>${d?'Domain '+d:'All domains'}</option>`).join('')}</select></label>
+  <label>Questions<select id="sn">${[10,20,40,0].map(n=>`<option value="${n}" ${SET.n===n?'selected':''}>${n||'All in the domain'}</option>`).join('')}</select></label>
+  <label>Order<select id="so">${[['unseen','New questions first'],['weak','Weakest first'],['rand','Random'],['miss','Open misses only ('+om+')']].map(([v,t])=>`<option value="${v}" ${SET.ord===v?'selected':''}>${t}</option>`).join('')}</select></label></div>
+  <p class="row" style="margin-top:16px"><button class="pri" id="go">Start</button><span class="mut small">${seen} of ${Q.length} questions spotted so far.</span></p></section>`;
+  if(S.cur&&S.cur.list&&S.cur.i<S.cur.list.length)h=`<section class="panel" style="margin-bottom:14px"><p><b>Unfinished session:</b> ${esc(S.cur.title)}, question ${S.cur.i+1} of ${S.cur.list.length}.</p><p class="row" style="margin-top:10px"><button class="pri" id="resume">Resume</button></p></section>`+h;
+  V.innerHTML=h;
+  V.querySelector('#sd').onchange=e=>SET.d=+e.target.value;V.querySelector('#sn').onchange=e=>SET.n=+e.target.value;V.querySelector('#so').onchange=e=>SET.ord=e.target.value;
+  V.querySelector('#go').onclick=()=>{const l=pickList();if(!l.length){V.querySelector('#go').insertAdjacentHTML('afterend','<span class="badc small"> Nothing matches that choice.</span>');return}
+    startSession(l,(SET.d?'Domain '+SET.d:'All domains')+' · '+({unseen:'new first',weak:'weakest first',rand:'random',miss:'open misses'}[SET.ord]))};
+  const r=V.querySelector('#resume');if(r)r.onclick=()=>{CUR={...S.cur};resetQ();render()}}
+function renderSpot(){
+  if(!CUR)return renderSpotSetup();
+  if(CUR.i>=CUR.list.length)return renderSummary();
+  const q=Q[CUR.list[CUR.i]];
+  let h='';
+  if(CUR.rule)h+=`<div class="banner"><p class="fam eyebrow">Pattern drill · ${esc(D.fam[D.pat[CUR.rule][0]])}</p><p><b>${esc(D.pat[CUR.rule][1])}</b></p></div>`;
+  h+=`<div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="small mut">${esc(CUR.title)}</span><span class="small num">Question ${CUR.i+1} of ${CUR.list.length}</span></div><div class="bar" style="margin-bottom:14px"><span style="width:${CUR.i/CUR.list.length*100}%"></span></div>`;
+  h+=cardHTML(q,{show:CUR.checked,taps:CUR.taps,pick:CUR.pick,ask:!CUR.checked});
+  if(CUR.checked){const s=CUR.score;
+    h+=`<div class="score"><div class="${s.ok?'good':'poor'}"><span class="small mut">Answer</span><b>${s.ok?'Right':'Wrong'}</b></div><div class="${s.h===s.t?'good':s.h?'':'poor'}"><span class="small mut">Cue words found</span><b>${s.h} of ${s.t}</b></div>${s.bt?`<div><span class="small mut">Bait spotted</span><b>${s.bh} of ${s.bt}</b></div>`:''}<div><span class="small mut">Taps outside a cue</span><b>${s.stray}</b></div></div>`;
+    h+=`<div class="nav"><button id="quit">End session</button><button class="pri" id="nx">${CUR.i+1<CUR.list.length?'Next question':'See results'}</button></div>`}
+  else h+=`<div class="nav"><button id="quit">End session</button><span class="row"><button id="clrt">Clear taps</button><button class="pri" id="chk" ${CUR.pick.size===q.k?'':'disabled'}>Check</button></span></div>`;
+  V.innerHTML=h;
+  const card=V.querySelector('.qcard');
+  if(!CUR.checked){
+    card.querySelector('.stem').onclick=e=>{const t=e.target.closest('.tk');if(!t)return;const i=+t.dataset.t;CUR.taps.has(i)?CUR.taps.delete(i):CUR.taps.add(i);card.querySelectorAll('.tk[data-t="'+i+'"]').forEach(x=>x.classList.toggle('on',CUR.taps.has(i)))};
+    card.querySelectorAll('.opt').forEach(o=>{const f=()=>{const j=+o.dataset.o;if(CUR.pick.has(j))CUR.pick.delete(j);else{if(CUR.pick.size>=q.k)CUR.pick.delete([...CUR.pick][0]);CUR.pick.add(j)}renderSpot()};o.onclick=f;o.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
+    V.querySelector('#chk').onclick=check;V.querySelector('#clrt').onclick=()=>{CUR.taps.clear();renderSpot()}}
+  else V.querySelector('#nx').onclick=()=>{CUR.i++;resetQ();S.cur.i=CUR.i;save();render();scrollTo(0,0)};
+  V.querySelector('#quit').onclick=()=>{CUR.list=CUR.list.slice(0,CUR.i+(CUR.checked?1:0));CUR.i=CUR.list.length;S.cur=null;save();render()};
+  after()}
+function check(){const q=Q[CUR.list[CUR.i]],tk=tokens(q.s);
+  const hit=c=>tk.some(([a,e],i)=>CUR.taps.has(i)&&a<c[1]&&e>c[0]);
+  let h=0,t=0,bh=0,bt=0;q.c.forEach(c=>{if(!c)return;if(c[2]==='b'){bt++;if(hit(c))bh++}else{t++;if(hit(c))h++}});
+  let stray=0;CUR.taps.forEach(i=>{if(!inCue(q,tk[i]))stray++});
+  const right=new Set(q.o.map((o,j)=>o[1]?j:-1).filter(j=>j>=0));const ok=CUR.pick.size===right.size&&[...CUR.pick].every(j=>right.has(j));
+  CUR.score={ok,h,t,bh,bt,stray};CUR.checked=true;
+  const r=rec(q.g);r.n=(r.n||0)+1;if(ok)r.r=(r.r||0)+1;else r.w=(r.w||0)+1;r.ch=h;r.ct=t;r.ok=ok?1:0;r.l=today();r.bc=Math.max(r.bc||0,t?Math.round(h/t*100):100);
+  S.days[today()]=(S.days[today()]||0)+1;
+  const res={qi:q.i,ok,h,t};CUR.res.push(res);if(S.cur){S.cur.res=CUR.res;}save();
+  logAns(q.g,ok,[...CUR.pick].sort().map(j=>L[j]+'. '+q.o[j][0]).join(' | '));
+  renderSpot()}
+function renderSummary(){
+  const r=CUR.res,ok=r.filter(x=>x.ok).length,h=r.reduce((a,x)=>a+x.h,0),t=r.reduce((a,x)=>a+x.t,0),miss=r.filter(x=>!x.ok);
+  S.cur=null;save();
+  let s=`<section class="panel"><p class="eyebrow">Session done</p><h2 style="margin-top:4px">${esc(CUR.title)}</h2>
+  <div class="score"><div class="${r.length&&ok/r.length>=.72?'good':'poor'}"><span class="small mut">Answers right</span><b>${ok} of ${r.length}</b></div><div><span class="small mut">Cue words found</span><b>${t?Math.round(h/t*100):0}%</b></div></div>`;
+  if(miss.length)s+=`<h3 style="margin-top:20px">Questions you missed</h3>`+miss.map(x=>{const q=Q[x.qi];return `<div class="res"><span class="badc">✗</span><span class="ref">D${q.d} · ${esc(q.f)}</span><span class="mut small">${esc(q.s.slice(0,110))}…</span></div>`}).join('');
+  const weak=r.filter(x=>x.ok&&x.t&&x.h<x.t);
+  if(weak.length)s+=`<h3 style="margin-top:20px">Right answer, missed some cue words</h3>`+weak.map(x=>{const q=Q[x.qi];return `<div class="res"><span class="okc">✓</span><span class="ref">D${q.d} · ${esc(q.f)}</span><span class="mut small">${x.h} of ${x.t} cues</span></div>`}).join('');
+  s+=`<p class="row" style="margin-top:18px">${miss.length?'<button class="pri" id="retry">Retry the missed ones</button>':''}<button id="again">New session</button></p></section>`;
+  V.innerHTML=s;const rt=V.querySelector('#retry');const title=CUR.title,rule=CUR.rule;
+  if(rt)rt.onclick=()=>startSession(miss.map(x=>x.qi),'Retry: '+title,rule);
+  V.querySelector('#again').onclick=()=>{CUR=null;render()}}
+
+/* ---------- Pattern drill ---------- */
+function ruleStats(ids){let n=0,ok=0,seen=0;ids.forEach(i=>{const r=S.q[Q[i].g];if(r&&r.n){seen++;n+=(r.r||0)+(r.w||0);ok+=r.r||0}});return {seen,pct:n?Math.round(ok/n*100):null}}
+function renderDrill(){
+  const by={};for(const p in RULES){const f=D.pat[p][0];(by[f]=by[f]||[]).push(p)}
+  let h=`<section class="panel"><h2>Pattern drill</h2><p class="mut" style="margin-top:6px">The same few rules decide most questions. Pick a rule to spot every question it decides, with the rule shown on top, or study them with all marks on.</p>
+  <div class="ctl"><input type="search" id="rq" placeholder="Filter rules, for example guardrail or Converse" aria-label="Filter rules"></div></section>`;
+  D.fam.forEach((f,fi)=>{const ps=(by[fi]||[]).sort((a,b)=>RULES[b].length-RULES[a].length);if(!ps.length)return;
+    const tot=new Set(ps.flatMap(p=>RULES[p])).size;
+    h+=`<section class="fam" data-f="${fi}"><h3>${esc(f)} <span class="mut small">${ps.length} rules · ${tot} questions</span></h3>`+ps.map(p=>{const st=ruleStats(RULES[p]);
+      return `<div class="rl" data-r="${p}" data-txt="${esc((f+' '+D.pat[p][1]).toLowerCase())}"><div><b>${esc(D.pat[p][1])}</b><div class="small mut">${RULES[p].length} question${RULES[p].length>1?'s':''} · ${st.seen?st.seen+' spotted · '+(st.pct==null?'':st.pct+'% right'):'not tried yet'}</div></div><div class="acts"><button data-sp="${p}">Spot</button><button data-st="${p}">Study</button></div></div>`}).join('')+'</section>'});
+  V.innerHTML=h;
+  V.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const p=b.dataset.sp;startSession(shuffle(RULES[p].slice()),'Rule: '+D.pat[p][1],p)});
+  V.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{SV.rule=b.dataset.st;SV.d=0;SV.qs='';SV.pos=0;tab='study';setTabs();render()});
+  const rq=V.querySelector('#rq');rq.oninput=()=>{const s=rq.value.trim().toLowerCase();V.querySelectorAll('.rl').forEach(r=>r.classList.toggle('hide',!!s&&!r.dataset.txt.includes(s)));
+    V.querySelectorAll('section.fam').forEach(f=>f.classList.toggle('hide',![...f.querySelectorAll('.rl')].some(r=>!r.classList.contains('hide'))))}}
+
+/* ---------- Progress ---------- */
+let resetArm=false;
+function renderProg(){
+  const st=Q.filter(q=>(S.q[q.g]||{}).st).length,sp=Q.filter(q=>(S.q[q.g]||{}).n);let n=0,ok=0,h=0,t=0;
+  sp.forEach(q=>{const r=S.q[q.g];n+=(r.r||0)+(r.w||0);ok+=r.r||0;h+=r.ch||0;t+=r.ct||0});
+  let s=`<section class="panel"><h2>Your progress</h2><div class="stats"><div><span class="small mut">Studied</span><b>${st}</b><span class="small mut">of ${Q.length}</span></div><div><span class="small mut">Spotted</span><b>${sp.length}</b><span class="small mut">of ${Q.length}</span></div><div><span class="small mut">Answers right</span><b>${n?Math.round(ok/n*100)+'%':'–'}</b><span class="small mut">${n} answers</span></div><div><span class="small mut">Cue words found</span><b>${t?Math.round(h/t*100)+'%':'–'}</b><span class="small mut">latest try per question</span></div></div>
+  <table class="tbl" style="margin-top:18px"><thead><tr><th>Domain</th><th>Studied</th><th>Spotted</th><th>Answers right</th><th>Cues found</th></tr></thead><tbody>`;
+  for(let d=1;d<=5;d++){const qs=Q.filter(q=>q.d===d);let a=0,b=0,c=0,e=0,ss=0,sv=0;qs.forEach(q=>{const r=S.q[q.g];if(!r)return;if(r.st)sv++;if(r.n){ss++;a+=r.r||0;b+=(r.r||0)+(r.w||0);c+=r.ch||0;e+=r.ct||0}});
+    s+=`<tr><td><span class="dchip dc${d}"><i></i>D${d}</span></td><td class="num">${sv} / ${qs.length}</td><td class="num">${ss} / ${qs.length}</td><td class="num">${b?Math.round(a/b*100)+'%':'–'}</td><td class="num">${e?Math.round(c/e*100)+'%':'–'}</td></tr>`}
+  s+='</tbody></table>';
+  const rs=Object.keys(RULES).map(p=>[p,ruleStats(RULES[p])]).filter(x=>x[1].pct!=null&&x[1].pct<100).sort((a,b)=>a[1].pct-b[1].pct).slice(0,8);
+  if(rs.length)s+=`<h3 style="margin-top:20px">Rules to work on</h3>`+rs.map(([p,x])=>`<div class="rl"><div><b>${esc(D.pat[p][1])}</b><div class="small mut">${x.pct}% right over ${x.seen} questions</div></div><div class="acts"><button data-sp="${p}">Spot</button></div></div>`).join('');
+  s+=`<p class="row" style="margin-top:20px"><button id="rst">${resetArm?'Tap again to erase Spotter progress':'Reset Spotter progress'}</button><span class="small mut">Missed questions also go to the shared list in the review queue.</span></p></section>`;
+  V.innerHTML=s;
+  V.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const p=b.dataset.sp;startSession(shuffle(RULES[p].slice()),'Rule: '+D.pat[p][1],p)});
+  V.querySelector('#rst').onclick=()=>{if(!resetArm){resetArm=true;renderProg();return}resetArm=false;S={v:1,q:{},days:{},cur:null};CUR=null;save();renderProg()}}
+
+/* ---------- shell ---------- */
+function setTabs(){document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab))}
+function render(){({study:renderStudy,spot:renderSpot,drill:renderDrill,prog:renderProg})[tab]()}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;if(tab==='spot'&&CUR&&CUR.i>=CUR.list.length)CUR=null;resetArm=false;setTabs();render()});
+addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;
+  if(tab==='study'){if(e.key==='ArrowRight')V.querySelector('#next')?.click();if(e.key==='ArrowLeft')V.querySelector('#prev')?.click()}
+  if(tab==='spot'&&CUR&&CUR.i<CUR.list.length){const q=Q[CUR.list[CUR.i]];
+    if(!CUR.checked){const j='abcde'.indexOf(e.key.toLowerCase());const n='12345'.indexOf(e.key);const k=j>=0?j:n;if(k>=0&&k<q.o.length&&!e.ctrlKey&&!e.metaKey){V.querySelector('.opt[data-o="'+k+'"]').click()}
+      if(e.key==='Enter'&&CUR.pick.size===q.k&&!e.target.closest('.opt'))check()}
+    else if(e.key==='Enter')V.querySelector('#nx')?.click()}});
+setTabs();render();
+</script>
+</body>
+</html>

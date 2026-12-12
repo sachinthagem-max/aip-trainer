@@ -1,0 +1,101 @@
+@2:F5.Q35 #sfn-orchestrate #deterministic-in-code
+R Most complaints are routine and should use a low-cost model
+R reviewed by two different FMs in parallel
+R deterministic business rule must compare their risk scores
+R explicit retries, timeouts, and execution history for each complaint
++D AWS Step Functions state machine >3
++D uses Choice routing after triage >0
++D runs two reviewer tasks in a Parallel state >1
++D invokes a Lambda function to aggregate scores >2
+-A lets the agent orchestrate the review steps :: An agent plans freely; the process is fixed with explicit controls.
+-B intelligent prompt routing layer :: Routing picks one model; parallel review, retries and history are custom.
+-C Build an Amazon Bedrock Flow :: Flows lack per-step retries, timeouts and durable execution history.
+
+@2:F6.Q69 #bda-multimodal #sfn-orchestrate
+R repair estimate PDFs, roof damage photos, signed work orders, and inspection notes
+R require supervisor approval when confidence is low or totals exceed thresholds
+R per-package workflow history, controlled retries around partner APIs
+K minimal custom document parsing code
++B AWS Step Functions Standard workflow >3
++B Amazon Bedrock Data Automation with configured extraction blueprints >0
++B branch exceptions to approval >1
+-A Step Functions Express workflow :: Express can't hold for approvals and keeps no history; polling is extra work.
+-C invokes one Lambda function :: One function can't wait for approvals or keep per-step history.
+-D Amazon Textract, Amazon Rekognition, and custom Lambda parsers :: Custom parsing code the team wants to avoid.
+
+@2:F5.Q8 #deny-unapproved-models #least-privilege
+R create IAM roles in accounts within an AWS Organizations OU
+R stream Amazon Bedrock responses only through two approved inference profiles
+R may manage prompts but must not invoke models
+R OU-level guardrail and least privilege
++C SCP that denies Bedrock streaming and non-streaming model invocation on unapproved model and inference-profile resources >3
++C identity policy limited to streaming through the approved profiles >1
++C separate prompt-management policy with no inference permissions >2
+-A scoped only to unapproved foundation-model ARNs :: Inference profiles are resources too and slip past the deny.
+-B denies only non-streaming invocation :: Leaves unapproved streaming open.
+-D Use only permissions boundaries on existing application roles :: Not OU-level; new roles can skip the boundary.
+
+@2:F5.Q44 #converse-portable #queue-visibility
+R synchronous multi-turn chat
+R change supported models without changing the public client contract
+R reject malformed request bodies, missing required fields, and nonnumeric generation settings before invoking Lambda
+R same work item is delivered more than once
++B request body models for required fields and numeric settings >2
++B Invoke Bedrock Runtime Converse from the chat Lambda >1
++B make workers idempotent before deleting messages >3
+-A treat the visibility timeout as successful processing :: Visibility timeout isn't success; duplicates still arrive.
+-C rely on the validator to reject nonnumeric query values :: Gateway checks parameters only for presence.
+-D InvokeModel from the chat Lambda with one shared message payload :: InvokeModel bodies are model-specific.
+
+@2:F5.Q50 #sfn-orchestrate #callback-wait
+R fixed process
+R invoke two Amazon Bedrock prompt-based checks in parallel
+R revise the draft up to three times
+R Reviewer decisions can take up to 7 days
+R deterministic transitions, durable state, and an auditable execution history
++A AWS Step Functions Standard workflow >4
++A Parallel and Choice states >1
++A bounded revision paths >2
++A task-token callback for reviewer approval >3
+-B Create an Amazon Bedrock Flow :: Flows don't do 7-day callbacks or durable audit history.
+-C Strands Agents application with AWS Agent Squad routing :: Agent routing for a fixed process, with hand-built state.
+-D let the agent choose the next tool :: Non-deterministic for a fixed process.
+
+@2:F6.Q73 #least-privilege #deny-unapproved-models
+R Active Directory
+R centrally managed short-term access
+R non-streaming Amazon Bedrock Converse API through one approved inference profile
+R prevent every account role from invoking unapproved models
++B Use IAM Identity Center with Active Directory >1
++B bedrock:InvokeModel on the approved inference profile >2
++B SCP to deny bedrock:InvokeModel and bedrock:InvokeModelWithResponseStream on unapproved model and inference-profile resources >3
+-A grant the task role bedrock:Converse :: There's no bedrock:Converse action, and denying Subscribe doesn't block invocation.
+-C separate IAM federation in each account :: Not central, and grants every model.
+-D IAM users synchronized from Active Directory :: Long-lived users and full access break least privilege.
+
+@2:F5.Q59 #private-api
+R EC2 instances in private subnets
+R vessel metadata from an internal HTTPS microservice
+R return the generated text synchronously
+R reachable only from the VPC
+R malformed JSON should be rejected before compute
+R throttled to stay within downstream model capacity
+K LEAST custom integration code
++A API Gateway private REST API through an interface VPC endpoint >3
++A request validation, throttling >4
++A Lambda proxy integration that calls the metadata service and Amazon Bedrock Runtime >1
+-B direct AWS service integration that invokes Amazon Bedrock Runtime :: Can't call the metadata service before Bedrock.
+-C regional REST API with a Cognito authorizer :: A public endpoint, not VPC-only.
+-D HTTP API with a VPC link :: A VPC link reaches private backends; the API itself stays public.
+
+@2:F6.Q45 #sfn-orchestrate #callback-wait
+R repeat until it produces a final recommendation or reaches six tool calls
+R wait up to 4 hours for approval
+R durable execution history, per-step retry with exponential backoff
+K minimal custom orchestration code
++B Standard AWS Step Functions state machine >2
++B gates remediation with callback approval >1
++B stops after a fixed iteration count >0
+-A Express AWS Step Functions workflow :: Express can't wait 4 hours or keep history.
+-C Amazon Bedrock Flow :: No long approval wait or per-state retries.
+-D Implement a Lambda function :: Loop, retry and approval logic all hand-built.
