@@ -1,0 +1,17 @@
+module.exports=[
+{id:'guard-iam',x:'guardrail',y:'\\bIAM\\b|policy condition|SCP|condition key',tx:'content|topic|PII|harmful|prompt attack|response|output|ground',ty:'only (approved|specific)|least privilege|prevent .* (from )?(invoking|calling|using)|which models|permission|role'},
+{id:'kb-kendra',x:'Knowledge Base',y:'Kendra|Q Business'},
+{id:'pt-ondemand',x:'Provisioned Throughput|provisioned model',y:'on-demand|cross-Region inference|inference profile',tx:'guaranteed|predictable|steady|baseline|committed|custom model',ty:'spiky|unpredictable|burst|must not buy|without (buying|purchasing)|intermittent|variable'},
+{id:'agents-sfn',x:'Bedrock Agents?|agent|AgentCore',y:'Step Functions',tx:'decide|reason|choose which|natural language|conversation|tools? (selection|choice)|dynamic',ty:'deterministic|fixed (order|sequence)|retries|timeouts|wait|approval|execution history|audit|parallel'},
+{id:'converse-invoke',x:'\\bConverse(Stream)?\\b',y:'\\bInvokeModel',tx:'switch|swap|several models|different models|model-agnostic|multi-turn|tool',ty:'native|existing request body|cannot switch|embedding|Titan.*Embed|image generation'},
+{id:'std-express',x:'Standard (workflow|state machine)',y:'Express',tx:'hours|days|wait|approval|exactly-once|execution history|audit|callback',ty:'high-volume|short|seconds|at-least-once|thousands per second'},
+{id:'trail-invlog',x:'CloudTrail',y:'invocation logging|model invocation log',tx:'who|API call|caller|identity|principal|changed|management',ty:'prompt|response|request and response|bod(y|ies)|payload|input and output|content'},
+{id:'cw-xray',x:'CloudWatch',y:'X-Ray|trac',tx:'alarm|metric|threshold|dashboard|count|token usage',ty:'which (step|service|component)|end-to-end|segment|downstream|bottleneck|trace'},
+{id:'comprehend-guard',x:'Comprehend|DetectPii',y:'guardrail',tx:'before (Bedrock|the model|invocation)|preprocess|offset|batch|documents in S3|entities',ty:'response|output|model (input and )?output|anonymi|chat|prompts and responses'},
+{id:'pcache-semcache',x:'prompt caching|cachePoint|cache point',y:'semantic cache|ElastiCache|Valkey|MemoryDB|DynamoDB cache',tx:'long (shared|system|common)|prefix|same (system prompt|instructions|context)|large document',ty:'same questions|repeated (questions|requests)|similar questions|identical (questions|requests)|FAQ'},
+{id:'kb-finetune',x:'Knowledge Base|retriev|RAG',y:'fine-?tun|customiz|continued pre-training',tx:'changes|daily|latest|citation|source|documents',ty:'tone|style|format|labeled|behavior|terminology'},
+{id:'lambda-sfn',x:'\\bLambda\\b',y:'Step Functions',tx:'simple|single|transform|validate|short',ty:'retries|wait|approval|branch|parallel|hours|orchestrat|human'},
+{id:'batch-flex',x:'batch inference|CreateModelInvocationJob|batch job',y:'\\bflex\\b',tx:'S3|JSONL|records|files|millions',ty:'API|individual requests|same code path|service_tier'},
+{id:'opensearch-aurora',x:'OpenSearch',y:'Aurora|pgvector|PostgreSQL',tx:'hybrid|keyword|serverless|scale',ty:'existing (Aurora|PostgreSQL|relational)|join|SQL|transaction'},
+{id:'sqs-eventbridge',x:'\\bSQS\\b',y:'EventBridge',tx:'buffer|decouple|retry|DLQ|backlog|throttl|spike',ty:'route|rule|pattern|schedule|several targets|fan out|events from'},
+];

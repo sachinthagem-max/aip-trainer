@@ -23,3 +23,4 @@ Everything saves in your browser's localStorage, and nothing is sent anywhere. T
 - `g/bank.js` is the shared question bank used by the mock exam, the review queue and the weak-spot panels.
 - `src/` holds the build scripts that produced the site. They are kept for reference, and the original data inputs are not included.
 - `src/spotter/` holds the Answer Spotter sources: one annotation file per batch of questions (`ann/`), the rule list (`patterns.txt`), a validator (`parse.js`) and the build script (`build.js`).
+- `src/decoder/` holds the Keyword Decoder sources: cue, combo, trap and look-alike definitions (`defs.js`, `combodefs.js`, `trapdefs.js`, `splitdefs.js` plus text files), `build_data.js` (counts every hit rate from `g/bank.js` and the Spotter annotations) and `build.js`.

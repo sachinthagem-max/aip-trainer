@@ -33,6 +33,7 @@ CAT += [
  ('mock', 0, 'mock', 'Mock exam', T + 'mock.html', 'aip-mock-v1', True, '75 questions in 180 minutes with a scaled score, or 20-question drills by domain or weak spot.'),
  ('review', 0, 'review', 'Review queue', T + 'review.html', 'aip-review-v1', True, 'Every due palace card in one queue, new cards each day, and every question you missed with one-click retry.'),
  ('spotter', 0, 'spot', 'Answer Spotter', PF + 'practice-site/src/spotter/out/spotter.html', 'aip-spotter-v1', True, 'All 396 questions with the deciding words marked: study the marks, spot them yourself, or drill one rule at a time.'),
+ ('decoder', 0, 'decode', 'Keyword Decoder', PF + 'practice-site/src/decoder/out/decoder.html', 'aip-decoder-v1', True, 'Stem keywords mapped to the answer they point to, with honest hit rates from all 396 questions, combos, trap words, look-alikes and three drills.'),
  ('coverage', 0, 'map', 'Coverage map', T + 'coverage.html', None, True, 'All 98 official skills, checked against your questions, with notes on the thin ones.'),
 ]
 KEYS = {'review': ['aip-review-v1', 'aip-missed-v1', 'aip-d1-palace-v1', 'aip-d2-palace-v1', 'aip-d3-palace-v2', 'aip-d4-palace-v2', 'aip-d5-palace-v1']}

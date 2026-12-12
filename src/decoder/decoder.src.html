@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIP-C01 Keyword → Answer Decoder</title>
+<meta name="claude:search" content="An exam-practice guide that maps recurring question keywords to the AWS service or approach they point to, with hit rates computed from 396 practice questions, combination rules, trap words, look-alike service pairs, a 30-second scan method on 10 hard questions, and three drills that track accuracy per keyword.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/*COMMON*/
+:root{--ck:light-dark(#b35a00,#f0a050);--cr:light-dark(#0062a0,#56b4e9);--cb:light-dark(#a2156b,#f08cc8);--cy:light-dark(#3a1fd1,#9d8cff)}
+.sub{margin-top:8px;max-width:72ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.tabs button{min-height:40px}.tabs button[aria-pressed=true]{background:var(--indf);border-color:var(--indf);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:16px}
+.stats div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stats b{display:block;font:700 26px/1.1 "Space Grotesk",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.note{border:1px solid var(--line);border-left:4px solid var(--ind);background:var(--bg2);border-radius:12px;padding:12px 14px;margin-top:16px;font-size:15px}
+.note b{font-weight:700}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0 8px}
+.ctl input[type=search]{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:6px 10px;flex:1 1 220px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{min-height:36px;padding:4px 12px;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--indt);border-color:var(--ind)}
+.list{display:grid;gap:12px;margin-top:12px}
+.cue-card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.cue-hd{display:flex;gap:8px 10px;flex-wrap:wrap;align-items:center}
+.cue-hd h3{font-size:18px;margin-right:4px}
+.kw{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;background:color-mix(in srgb,var(--ck) 18%,transparent);border-bottom:2.5px solid var(--ck);border-radius:4px;padding:0 4px}
+.arrow{margin-top:8px;font-size:15px}.arrow b{color:var(--ind)}
+.v{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;letter-spacing:.02em;white-space:nowrap}
+.v.rel{background:var(--okt);color:var(--ok)}.v.nec{background:var(--indt);color:var(--ind)}.v.use{background:var(--bg3);color:var(--ink)}
+.v.weak{background:var(--redt);color:var(--red)}.v.ctx{background:var(--bg3);color:var(--mut);border:1px dashed var(--mut)}
+.mets{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 14px;margin-top:12px}
+.met{font-size:13px;color:var(--mut)}.met b{color:var(--ink);font-variant-numeric:tabular-nums;font-size:15px}
+.met .bar{margin-top:4px;height:6px}
+.refs{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:13px}
+.refs .lab{color:var(--mut);font-weight:600;margin-right:2px}
+.rf{min-height:32px;padding:3px 10px;font-size:13px;font-weight:600;border-radius:999px;background:var(--bg)}
+.rf small{font-weight:400;color:var(--mut);margin-left:4px}
+.rf.bad{border-color:color-mix(in srgb,var(--red) 50%,var(--line))}
+.mine{font-size:13px;margin-top:8px;color:var(--mut)}
+.combo{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-weight:600}
+.combo .plus{color:var(--mut);font-weight:700}
+.lift{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;margin-top:10px;font-size:14px}
+.lift .bar{height:8px}
+.lift .bar.alt span{background:var(--mut)}
+.tbl td .rf{margin:2px 0}
+.split{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;margin-top:10px}
+.split .side{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.split .side h4{margin:0 0 4px;font:700 16px/1.2 "Space Grotesk",Inter,sans-serif}
+.split .vs{align-self:center;font-weight:700;color:var(--mut)}
+.split .tip{font-size:14px}.split .tip em{font-style:normal;font-weight:600;color:var(--ind)}
+@media (max-width:640px){.split{grid-template-columns:1fr}.split .vs{justify-self:center}}
+.rec{font-size:14px;margin-top:10px}
+.steps{counter-reset:s;display:grid;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--indf);color:#fff;display:grid;place-items:center;font-weight:700}
+.wk{margin-top:14px}
+.wk>summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-weight:600}
+.wk>summary::-webkit-details-marker{display:none}
+.wk[open]>summary{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.wkb{border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;padding:14px 16px}
+.scan{margin-top:12px;border-left:4px solid var(--line);padding:6px 0 6px 12px}
+.scan.on{border-color:var(--ind)}
+.scan h4{margin:0 0 6px;font:600 15px/1.3 Inter,sans-serif;color:var(--ind)}
+.stem{font-size:16px;line-height:1.65}
+.c-k{background:color-mix(in srgb,var(--ck) 20%,transparent);border-bottom:2.5px solid var(--ck);border-radius:3px}
+.c-r{background:color-mix(in srgb,var(--cr) 18%,transparent);border-bottom:2.5px solid var(--cr);border-radius:3px}
+.c-b{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--cb) 16%,transparent) 0 6px,transparent 6px 10px);border-bottom:2.5px dashed var(--cb)}
+.c-y{outline:2px solid var(--cy);outline-offset:1px;border-radius:3px;font-weight:600}
+.c-q{background:color-mix(in srgb,var(--ind) 12%,transparent);font-weight:600;border-radius:3px}
+.kill{text-decoration:line-through 2.5px var(--red);color:var(--red);font-weight:600}
+.mk{background:color-mix(in srgb,var(--ok) 20%,transparent);border-radius:3px;font-weight:600}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:10px}
+.legend span>span{color:var(--ink)}
+dialog{max-width:min(880px,94vw);width:100%;border:1px solid var(--line);border-radius:16px;padding:0;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+.dlg-hd{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:1}
+.dlg-bd{padding:16px 18px 22px}
+.opt{cursor:default}.opt .tx{display:block}
+.ask .opt{cursor:pointer}
+.opt .why{color:var(--ink)}.opt .why b{color:var(--red)}
+.dr-setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+.dr-setup label{display:grid;gap:6px;font-size:14px;font-weight:600}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:14px}
+.mode{text-align:left;display:grid;gap:4px;padding:14px;border-radius:14px;background:var(--bg2)}
+.mode[aria-pressed=true]{border-color:var(--ind);background:var(--indt)}
+.mode b{font:700 17px/1.2 "Space Grotesk",Inter,sans-serif}.mode span{font-weight:400;font-size:14px;color:var(--mut)}
+.flash{text-align:center;padding:26px 12px 8px}
+.flash .big{font:700 clamp(26px,4vw,36px)/1.15 "Space Grotesk",Inter,sans-serif}
+.flash .ctx{margin-top:10px;font-size:15px;color:var(--mut);max-width:60ch;margin-inline:auto}
+.choices{display:grid;gap:8px;margin-top:16px}
+.choice{text-align:left;font-weight:500}
+.choice.ok{border-color:var(--ok);background:var(--okt)}.choice.bad{border-color:var(--red);background:var(--redt)}
+.prog{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--mut);margin-bottom:12px}
+.tk{border-radius:3px;cursor:pointer;padding:0 1px}
+.hunt .tk:hover{background:var(--bg3)}
+.tk.on{background:var(--hl)}
+.done .tk{cursor:default}
+.done .tk.on{background:none;text-decoration:underline 3px var(--ink);text-underline-offset:4px}
+.wopt{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;background:var(--bg)}
+.wopt.rt{border-color:var(--ok);background:var(--okt)}
+.wopt .l{font-weight:700;margin-right:6px}
+.wopt.found{border-color:var(--ok)}.wopt.miss{border-color:var(--red)}
+.res-row{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;border-top:1px solid var(--line);padding:8px 0}
+.okc{color:var(--ok);font-weight:700}.badc{color:var(--red);font-weight:700}
+.acc{display:grid;grid-template-columns:minmax(120px,2fr) 3fr auto auto;gap:6px 10px;align-items:center;font-size:14px;margin-top:10px}
+.acc .bar{height:8px}.acc .n{color:var(--mut);font-size:13px}
+.empty{color:var(--mut);font-size:15px;margin-top:10px}
+.sec-hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="eyebrow">AIP-C01 · exam tool</div>
+ <h1>Keyword → Answer Decoder</h1>
+ <p class="sub mut">Which stem words point at the answer, how often they really decide it, and what to do when they don't. Every number on this page is counted from the 396 questions in your bank, using the Answer Spotter's cue marks.</p>
+ <div class="stats" id="topstats"></div>
+ <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+</header>
+<main id="main"></main>
+</div>
+<dialog id="dlg" aria-labelledby="dlgt"><div class="dlg-hd"><h3 id="dlgt">Question</h3><button id="dlgx" aria-label="Close">Close</button></div><div class="dlg-bd" id="dlgb"></div></dialog>
+<script>
+const D=/*DATA*/null;
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L='ABCDE',DC=['','var(--d1)','var(--d2)','var(--d3)','var(--d4)','var(--d5)'];
+const CUE={};D.cues.forEach(c=>CUE[c.id]=c);const TRAP={};D.traps.forEach(t=>TRAP[t.id]=t);
+const VL={rel:'Reliable',nec:'Needed, not enough',use:'Useful signal',weak:'Unreliable alone',ctx:'Context word'};
+const VH={rel:'The answer follows this word most of the time, and it cuts options on its own.',nec:'The right answer almost always has it, but so do most wrong options. Use it to confirm, then split on the detail.',use:'Points the right way more often than not. Check it against the other constraints.',weak:'Fewer than half the right answers follow the obvious reading. Do not answer from this word alone.',ctx:'Mostly scenery in this bank. It describes the setup rather than picking the answer.'};
+/* ---------- storage ---------- */
+const KEY='aip-decoder-v1',MKEY='aip-missed-v1';
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsPut(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function today(){return iso(new Date())}
+function load(){let o=null;try{o=JSON.parse(lsGet(KEY)||'null')}catch(e){}if(!o||o.v!==1)o={v:1,k:{},t:{},q:{},days:{},ses:[]};for(const f of ['k','t','q','days'])if(!o[f]||typeof o[f]!=='object')o[f]={};if(!Array.isArray(o.ses))o.ses=[];return o}
+function apply(fn){const o=load();fn(o);lsPut(KEY,JSON.stringify(o));return o}
+function credit(kind,id,ok){apply(o=>{const x=o[kind][id]||(o[kind][id]={r:0,w:0});ok?x.r++:x.w++;x.l=ok?1:0;x.d=today();const d=today();o.days[d]=(o.days[d]||0)+1})}
+function logAns(g,ok,yours){let o=null;try{o=JSON.parse(lsGet(MKEY)||'null')}catch(e){}if(!o||o.v!==1||typeof o.items!=='object'||!o.items)o={v:1,items:{}};const x=o.items[g],d=today();
+ if(!ok)o.items[g]={n:(x?x.n||0:0)+1,first:x&&x.first||d,last:d,yours:String(yours||'').slice(0,400),from:'decoder',open:1};else if(x&&x.open){x.open=0;x.fixed=d}else return;lsPut(MKEY,JSON.stringify(o))}
+function acc(x){return x&&(x.r+x.w)?x.r/(x.r+x.w):null}
+function weight(x){if(!x||!(x.r+x.w))return 1.6;return .4+3*(x.w+1)/(x.r+x.w+2)+(x.l===0?1:0)}
+function pickW(items,wf){const ws=items.map(wf),t=ws.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<items.length;i++){r-=ws[i];if(r<=0)return items[i]}return items[items.length-1]}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/* ---------- text rendering ---------- */
+function paint(text,ranges){ // ranges: [start,end,cls]
+ const n=text.length,cls=Array.from({length:n},()=>[]);ranges.forEach(([s,e,c])=>{if(s<0)return;for(let i=Math.max(0,s);i<Math.min(n,e);i++)cls[i].push(c)});
+ let out='',cur=null,buf='';const flush=()=>{if(!buf)return;out+=cur?`<span class="${cur}">${esc(buf)}</span>`:esc(buf);buf=''};
+ for(let i=0;i<n;i++){const c=cls[i].join(' ')||null;if(c!==cur){flush();cur=c}buf+=text[i]}flush();return out}
+function lastSentence(s){const t=s.trim();const m=t.match(/[^.?!]*\?\s*$/)||t.match(/[^.!?]*[.!?]\s*$/);if(!m)return [0,0];const st=t.lastIndexOf(m[0].trim());return [st,st+m[0].trim().length]}
+function refLabel(g){return g.split(':')[1]}
+function dchip(d){return `<span class="dchip" style="--dc:${DC[d]}"><i></i>Domain ${d}</span>`}
+function rf(g,sub,bad){return `<button class="rf${bad?' bad':''}" data-q="${esc(g)}"${sub?` data-hl="${esc(sub)}"`:''}>${esc(refLabel(g))}${sub?`<small>“${esc(sub)}”</small>`:''}</button>`}
+/* full question view: Spotter marks, kills with reasons */
+function qView(g,opt={}){const q=D.Q[g];if(!q)return '<p class="mut">Not found.</p>';const [d,s,o,k,a,cu,kills,marks,x]=q;
+ const R=cu.map(c=>[c[0],c[1],'c-'+c[2]]);if(opt.hl){const re=new RegExp(opt.hl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i');const m=s.match(re);if(m)R.push([m.index,m.index+m[0].length,'c-y'])}
+ let h=`<div class="row" style="margin-bottom:10px">${dchip(d)}<span class="pill">${esc(refLabel(g))}</span>${k>1?'<span class="pill">Pick TWO</span>':''}</div><p class="stem">${paint(s,R)}</p>`;
+ h+=`<div class="legend"><span><span class="c-k">orange</span> constraint</span><span><span class="c-r">blue</span> requirement</span><span><span class="c-b">striped</span> bait</span>${opt.hl?'<span><span class="c-y">boxed</span> this keyword</span>':''}</div><div class="opts">`;
+ o.forEach((op,j)=>{const t=op[0];const rr=[];if(op[1])marks.filter(m=>m[0]===j).forEach(m=>rr.push([m[1],m[2],'mk']));else if(kills[j])rr.push([kills[j][0],kills[j][1],'kill']);
+  h+=`<div class="opt ${op[1]?'ok':'bad'}"><span class="l">${L[j]}</span><span><span class="tx">${paint(t,rr)}</span>${!op[1]&&kills[j]?`<span class="why"><b>Killer:</b> ${esc(kills[j][2])}</span>`:''}</span></div>`});
+ h+=`</div>${a?`<p class="expl"><b>Answer in short:</b> ${esc(a)}</p>`:''}`;return h}
+function openQ(g,hl){$('#dlgt').textContent='Question '+refLabel(g);$('#dlgb').innerHTML=qView(g,{hl});const dl=$('#dlg');if(dl.showModal)dl.showModal();else dl.setAttribute('open','')}
+$('#dlgx').onclick=()=>$('#dlg').close();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b){openQ(b.dataset.q,b.dataset.hl);}});
+/* ---------- header ---------- */
+const nRel=D.cues.filter(c=>c.v==='rel'||c.v==='nec').length;
+$('#topstats').innerHTML=[[D.cues.length,'keywords scored'],[D.meta.q,'bank questions'],[D.combos.length,'combo rules'],[D.traps.length,'trap phrases'],[D.splits.filter(s=>s.n).length,'look-alike pairs']].map(([n,l])=>`<div><b>${n}</b><span class="small mut">${l}</span></div>`).join('');
+const TABS=[['map','Keyword map'],['combo','Combos'],['trap','Trap words'],['split','Look-alikes'],['method','30-second method'],['drill','Drills'],['prog','Progress']];
+let tab=(location.hash||'').slice(1);if(!TABS.some(t=>t[0]===tab))tab='map';
+function tabs(){$('#tabs').innerHTML=TABS.map(([id,l])=>`<button data-tab="${id}" aria-pressed="${tab===id}">${l}</button>`).join('')}
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;try{history.replaceState(null,'','#'+tab)}catch(x){}render()};
+function render(){tabs();({map:rMap,combo:rCombo,trap:rTrap,split:rSplit,method:rMethod,drill:rDrill,prog:rProg})[tab]();window.scrollTo({top:0})}
+/* ---------- keyword map ---------- */
+let mf={v:'all',fam:'all',q:''};
+function met(label,val,sub){return `<div class="met">${label}<br><b>${val}%</b>${sub?` <span>${sub}</span>`:''}<div class="bar"><span style="width:${val}%"></span></div></div>`}
+function cueCard(c,st){const mine=st.k[c.id],a=acc(mine);
+ return `<article class="cue-card" id="cue-${c.id}"><div class="cue-hd"><h3><span class="kw">${esc(c.label)}</span></h3><span class="v ${c.v}" title="${esc(VH[c.v])}">${VL[c.v]}</span><span class="pill">${esc(c.fam)}</span><span class="pill">in ${c.n} stems</span></div>
+ <p class="arrow">→ <b>${esc(c.ans)}.</b> ${esc(c.points)}</p>
+ <div class="mets">${met('Decides the answer',c.lk,'Spotter linked it to the pick or a kill')}${c.neg?met('Right answer avoids custom build',c.hit)+met('Kills at least one option',c.dec):met('Right answer follows it',c.hit)+met('Splits it alone',c.dec,`wrong options with it: ${c.ws}%`)}</div>
+ <p class="small" style="margin-top:8px">${esc(VH[c.v])}</p>
+ <div class="refs"><span class="lab">Proof</span>${c.proof.map(p=>rf(p[0],p[1])).join('')}${c.counter.length?`<span class="lab" style="margin-left:8px">Where it misleads</span>${c.counter.map(p=>rf(p[0],p[1],1)).join('')}`:''}</div>
+ ${mine?`<p class="mine">Your drills: ${mine.r} right, ${mine.w} wrong (${Math.round(a*100)}%)</p>`:''}</article>`}
+function rMap(){const st=load();const fams=[...new Set(D.cues.map(c=>c.fam))];
+ $('#main').innerHTML=`<div class="note"><b>How to read the numbers.</b> <i>Decides the answer</i>: in what share of stems containing the word the Answer Spotter linked it to the right option or to a wrong option's killer. <i>Right answer follows it</i>: share where a right option contains what the word points to. <i>Splits it alone</i>: share where only the right option(s) contain it, so the word alone would have been enough. In this bank distractors are built from the same services, so "splits alone" is low for almost every word. That is the honest picture: keywords narrow, constraints decide.</div>
+ <div class="ctl"><input type="search" id="mq" placeholder="Search keywords or services" value="${esc(mf.q)}" aria-label="Search keywords"></div>
+ <div class="chips" id="mv">${['all','rel','nec','use','weak','ctx'].map(v=>`<button data-v="${v}" aria-pressed="${mf.v===v}">${v==='all'?'All verdicts':VL[v]}</button>`).join('')}</div>
+ <div class="chips" id="mfam" style="margin-top:6px">${['all',...fams].map(f=>`<button data-f="${esc(f)}" aria-pressed="${mf.fam===f}">${f==='all'?'All families':esc(f)}</button>`).join('')}</div>
+ <div class="list" id="ml"></div>
+ <div class="sec-hd"><h2>Words you asked about that this bank barely uses</h2></div>
+ <p class="small mut" style="margin-top:6px">Counted in stems. A word that never appears cannot be scored, so it gets no rule here.</p>
+ <table class="tbl" style="margin-top:8px"><thead><tr><th>Word</th><th class="num">Stems</th><th>Examples</th></tr></thead><tbody>${D.rare.map(r=>`<tr><td>${esc(r[0])}</td><td class="num">${r[1]}</td><td>${r[2].map(g=>rf(g)).join(' ')||'<span class="mut">none</span>'}</td></tr>`).join('')}</tbody></table>`;
+ const draw=()=>{const q=mf.q.toLowerCase();const L=D.cues.filter(c=>(mf.v==='all'||c.v===mf.v)&&(mf.fam==='all'||c.fam===mf.fam)&&(!q||(c.label+' '+c.ans+' '+c.points+' '+c.fam).toLowerCase().includes(q)));
+  $('#ml').innerHTML=L.length?L.map(c=>cueCard(c,st)).join(''):'<p class="empty">No keyword matches.</p>'};
+ draw();$('#mq').oninput=e=>{mf.q=e.target.value;draw()};
+ $('#mv').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;mf.v=b.dataset.v;rMap()};
+ $('#mfam').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;mf.fam=b.dataset.f;rMap()}}
+/* ---------- combos ---------- */
+function rCombo(){const pc=(a,b)=>b?Math.round(100*a/b):0;
+ $('#main').innerHTML=`<div class="note">Each rule compares stems that have <b>both</b> words with stems that have the first word <b>without</b> the second. If the combined hit rate is much higher, the pair changes the meaning. Low pairs are kept on purpose so you can see where a combo does not help.</div>
+ <div class="list">${D.combos.slice().sort((x,y)=>pc(y.bh,y.both)-pc(y.ah,y.ao)-(pc(x.bh,x.both)-pc(x.ah,x.ao))).map(c=>{const b=pc(c.bh,c.both),a=pc(c.ah,c.ao);return `<article class="cue-card"><div class="combo"><span class="kw">${esc(c.a)}</span><span class="plus">+</span><span class="kw">${esc(c.b)}</span><span class="plus">→</span><span>${esc(c.ptr)}</span></div>
+ <p class="arrow">${esc(c.rule)}</p>
+ <div class="lift"><span>Both words</span><span class="bar"><span style="width:${b}%"></span></span><b class="num">${b}% <span class="mut small">(${c.bh} of ${c.both})</span></b>
+ <span>First word only</span><span class="bar alt"><span style="width:${a}%"></span></span><b class="num">${a}% <span class="mut small">(${c.ah} of ${c.ao})</span></b></div>
+ <p class="small" style="margin-top:6px">${b-a>=25?'<span class="okc">Strong combo.</span> The second word changes what the first one means.':b-a>=10?'Helps: the pair is a better signal than the first word alone.':'<span class="badc">Weak combo.</span> Adding the second word barely changes the odds here.'}</p>
+ <div class="refs"><span class="lab">Proof</span>${c.hits.map(g=>rf(g)).join('')}${c.miss.length?`<span class="lab" style="margin-left:8px">Exceptions</span>${c.miss.map(g=>rf(g,'',1)).join('')}`:''}</div></article>`}).join('')}</div>`}
+/* ---------- traps ---------- */
+function rTrap(){const st=load();const base=D.meta.wrongBase;
+ $('#main').innerHTML=`<div class="note"><b>Base rate first.</b> ${base}% of all ${D.meta.opts} options in the bank are wrong, simply because most questions have one or two right answers out of four or five. A trap word matters only when it beats ${base}% by a clear margin. The list is sorted by how often an option containing the phrase is wrong.</div>
+ <div class="list">${D.traps.slice().sort((a,b)=>b.rate-a.rate||b.n-a.n).map(t=>{const lift=t.rate-base,mine=st.t[t.id];return `<article class="cue-card"><div class="cue-hd"><h3><span class="kill" style="font-family:'Space Grotesk',Inter,sans-serif">${esc(t.label)}</span></h3><span class="v ${t.rate>=95?'rel':t.rate>=85?'nec':'weak'}">${t.rate}% wrong</span><span class="pill">${t.n} options</span><span class="pill">+${lift} pts over base</span></div>
+ <p class="arrow"><b>When it is right:</b> ${esc(t.rescue)}</p>
+ <div class="refs"><span class="lab">Killed in</span>${t.wr.map(w=>`<button class="rf" data-q="${esc(w[0])}" title="${esc(w[3])}">${esc(refLabel(w[0]))} ${L[w[1]]}</button>`).join('')}${t.ex.length?`<span class="lab" style="margin-left:8px">Right in</span>${t.ex.map(x=>`<button class="rf" data-q="${esc(x[0])}">${esc(refLabel(x[0]))} ${L[x[1]]}</button>`).join('')}`:''}</div>
+ ${mine?`<p class="mine">Trap hunt: found ${mine.r}, missed ${mine.w}</p>`:''}</article>`}).join('')}</div>`}
+/* ---------- look-alikes ---------- */
+function rSplit(){
+ $('#main').innerHTML=`<div class="note">Counted over questions where <b>both</b> services appear somewhere in the options. "Tip accuracy" checks the tip words: among questions with a single winner where only one side's tip words appear in the stem, how often that side won.</div>
+ <div class="list">${D.splits.map(s=>{if(!s.n)return `<article class="cue-card"><div class="cue-hd"><h3>${esc(s.x)} vs ${esc(s.y)}</h3><span class="v ctx">Not in your bank</span></div><p class="small" style="margin-top:8px">${esc(s.note)}</p></article>`;
+ return `<article class="cue-card"><div class="cue-hd"><h3>${esc(s.x)} vs ${esc(s.y)}</h3><span class="pill">${s.n} questions</span>${s.tn?`<span class="v ${s.tok/s.tn>=.8?'rel':s.tok/s.tn>=.6?'use':'weak'}">tip accuracy ${s.tok} of ${s.tn}</span>`:'<span class="v ctx">tip not testable</span>'}</div>
+ <div class="split"><div class="side"><h4>${esc(s.x)}</h4><p class="tip">Tip: <em>${esc(s.tx)}</em></p><p class="small mut">won ${s.xw}</p></div><div class="vs">vs</div><div class="side"><h4>${esc(s.y)}</h4><p class="tip">Tip: <em>${esc(s.ty)}</em></p><p class="small mut">won ${s.yw}</p></div></div>
+ <p class="rec">${esc(s.note)} ${s.both?`<span class="mut">Both were right ${s.both}×, neither ${s.none}×.</span>`:s.none?`<span class="mut">Neither was right ${s.none}×.</span>`:''}</p>
+ <div class="refs"><span class="lab">Proof</span>${s.qs.map(q=>`<button class="rf" data-q="${esc(q[0])}">${esc(refLabel(q[0]))}<small>${q[1]==='x'?esc(s.x):q[1]==='y'?esc(s.y):'both'}</small></button>`).join('')}</div></article>`}).join('')}</div>`}
+/* ---------- 30-second method ---------- */
+function firedCues(g){const s=D.Q[g][1];return D.cues.filter(c=>c.qs.some(q=>q[0]===g)).map(c=>c)}
+function rMethod(){
+ $('#main').innerHTML=`<h2 style="margin-top:22px">The fixed scan order</h2>
+ <ol class="steps"><li><span><b>Read the last sentence first.</b> It tells you the answer type (an action, a design, a configuration), how many to pick, and the deciding adjective: MOST cost-effective, LEAST overhead, FASTEST.</span></li>
+ <li><span><b>Circle the constraint words.</b> These are the "must not", "least", "without", "stay within" phrases (orange in the Spotter). They are the filter, and in this bank they decide far more often than the service nouns.</span></li>
+ <li><span><b>List the requirements.</b> The blue phrases are things every right option must deliver. Count them: a right option covers all of them, a distractor usually drops one.</span></li>
+ <li><span><b>Eliminate by killer phrase.</b> Scan each option for a trap word (rely on, directly, all, keep the, Express, management events) and for anything that breaks a constraint. Strike it and move on.</span></li>
+ <li><span><b>Confirm what is left.</b> The survivor should contain a phrase that answers a constraint from step 2. If two survive, use the look-alike tip words.</span></li></ol>
+ <div class="sec-hd"><h2>Worked through on 10 hard questions</h2><span class="small mut">Long stems, mostly pick-two. Reveal one step at a time.</span></div>
+ ${D.method.map((g,i)=>{const q=D.Q[g];return `<details class="wk" data-g="${esc(g)}"><summary>${dchip(q[0])}<span>${i+1}. ${esc(refLabel(g))}</span><span class="small mut" style="font-weight:400">${q[1].length} characters${q[3]>1?' · pick TWO':''}</span></summary><div class="wkb"></div></details>`}).join('')}`;
+ document.querySelectorAll('.wk').forEach(d=>d.addEventListener('toggle',()=>{if(d.open&&!d.dataset.built){d.dataset.built=1;buildWorked(d)}}))}
+function buildWorked(d){const g=d.dataset.g,q=D.Q[g],[dm,s,o,k,a,cu,kills,marks]=q;const box=d.querySelector('.wkb');let step=0;const ls=lastSentence(s);
+ const K=cu.filter(c=>c[2]==='k'),R=cu.filter(c=>c[2]==='r'),B=cu.filter(c=>c[2]==='b');const fired=firedCues(g);
+ const draw=()=>{const rs=[];if(step>=1)rs.push([ls[0],ls[1],'c-q']);if(step>=2)K.forEach(c=>rs.push([c[0],c[1],'c-k']));if(step>=3){R.forEach(c=>rs.push([c[0],c[1],'c-r']));B.forEach(c=>rs.push([c[0],c[1],'c-b']))}
+  let h=`<p class="stem">${paint(s,rs)}</p>`;
+  if(step>=1)h+=`<div class="scan on"><h4>1 · Last sentence</h4><p>${esc(s.slice(ls[0],ls[1]))}</p><p class="small mut">${k>1?'Two answers needed, so expect a pair that splits the requirements.':'One answer.'}</p></div>`;
+  if(step>=2)h+=`<div class="scan on"><h4>2 · Constraint words</h4><p>${K.length?K.map(c=>`<span class="c-k">${esc(s.slice(c[0],c[1]))}</span>`).join(' · '):'<span class="mut">No hard constraint word here, so the requirements carry the decision.</span>'}</p>${fired.length?`<p class="small" style="margin-top:6px">Decoder keywords in this stem: ${fired.map(c=>`<b>${esc(c.label)}</b> <span class="v ${c.v}">${VL[c.v]}</span>`).join(' ')}</p>`:''}</div>`;
+  if(step>=3)h+=`<div class="scan on"><h4>3 · Requirements${B.length?' (and bait)':''}</h4><p>${R.map(c=>`<span class="c-r">${esc(s.slice(c[0],c[1]))}</span>`).join(' · ')||'<span class="mut">none marked</span>'}</p>${B.length?`<p class="small" style="margin-top:6px">Bait: ${B.map(c=>`<span class="c-b">${esc(s.slice(c[0],c[1]))}</span>`).join(' · ')}</p>`:''}</div>`;
+  if(step>=4){h+=`<div class="scan on"><h4>4 · Eliminate</h4>`;o.forEach((op,j)=>{if(op[1])return;const kl=kills[j];h+=`<div class="wopt"><span class="l">${L[j]}</span>${paint(op[0],kl?[[kl[0],kl[1],'kill']]:[])}${kl?`<div class="small" style="margin-top:4px"><b class="badc">Killer:</b> ${esc(kl[2])}</div>`:''}</div>`});h+=`</div>`}
+  if(step>=5){h+=`<div class="scan on"><h4>5 · Confirm</h4>`;o.forEach((op,j)=>{if(!op[1])return;h+=`<div class="wopt rt"><span class="l">${L[j]}</span>${paint(op[0],marks.filter(m=>m[0]===j).map(m=>[m[1],m[2],'mk']))}</div>`});h+=`${a?`<p class="small" style="margin-top:6px"><b>In short:</b> ${esc(a)}</p>`:''}</div>`}
+  h+=`<div class="row" style="margin-top:12px">${step<5?`<button class="pri" data-step>${['Start the scan','Next: constraints','Next: requirements','Next: eliminate','Show the answer'][step]}</button>`:''}${step?'<button data-reset>Start over</button>':''}</div>`;
+  box.innerHTML=h;const n=box.querySelector('[data-step]');if(n)n.onclick=()=>{step++;draw()};const r=box.querySelector('[data-reset]');if(r)r.onclick=()=>{step=0;draw()}};draw()}
+/* ---------- drills ---------- */
+let dr={mode:'flash',len:10,weak:true,run:null};
+function rDrill(){if(dr.run)return drawRun();
+ $('#main').innerHTML=`<h2 style="margin-top:22px">Pick a drill</h2><div class="modes" id="modes">
+ <button class="mode" data-m="flash" aria-pressed="${dr.mode==='flash'}"><b>Flash</b><span>A keyword appears. Name what it points to. Every answer shows how reliable that keyword really is.</span></button>
+ <button class="mode" data-m="stem" aria-pressed="${dr.mode==='stem'}"><b>Stem-only</b><span>Read only the stem, predict where the answer goes, then the options appear and you answer. Misses go to your missed list.</span></button>
+ <button class="mode" data-m="hunt" aria-pressed="${dr.mode==='hunt'}"><b>Trap hunt</b><span>Tap the killer word in each wrong option. Right options are shown in green so you only hunt.</span></button></div>
+ <div class="dr-setup"><label>Round length<select id="dlen">${[10,20,30].map(n=>`<option ${dr.len===n?'selected':''}>${n}</option>`).join('')}</select></label>
+ <label>Order<select id="dweak"><option value="1" ${dr.weak?'selected':''}>Weak keywords come up more</option><option value="0" ${dr.weak?'':'selected'}>Even mix</option></select></label></div>
+ <div class="row" style="margin-top:16px"><button class="pri" id="dgo">Start</button></div>`;
+ $('#modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;dr.mode=b.dataset.m;rDrill()};
+ $('#dlen').onchange=e=>dr.len=+e.target.value;$('#dweak').onchange=e=>dr.weak=e.target.value==='1';$('#dgo').onclick=startRun}
+function wf(kind){const st=load();return id=>dr.weak?weight(st[kind][id]):1}
+function startRun(){dr.run={mode:dr.mode,i:0,items:[],res:[]};nextItem();drawRun()}
+function flashItem(){const c=pickW(D.cues,x=>wf('k')(x.id));const q=c.qs.find(z=>z[1]&&z[3])||c.qs[0];const others=shuffle(D.cues.filter(x=>x.id!==c.id&&x.ans!==c.ans&&x.fam!==c.fam)).slice(0,3);return {type:'flash',c:c.id,g:q[0],at:q[4],len:q[5],ch:shuffle([c,...others].map(x=>x.id)),pick:null}}
+function stemItem(){const pool=D.cues.filter(c=>c.qs.some(q=>q[1]));for(let t=0;t<40;t++){const c=pickW(pool,x=>wf('k')(x.id));const qs=c.qs.filter(q=>q[1]);const q=qs.find(z=>z[3]&&!dr.run.items.some(it=>it.g===z[0]))&&shuffle(qs.filter(z=>z[3]))[0]||shuffle(qs)[0];
+  if(dr.run.items.some(it=>it.g===q[0]))continue;const fired=D.cues.filter(x=>x.qs.some(z=>z[0]===q[0]));const okIds=fired.filter(x=>x.qs.find(z=>z[0]===q[0])[1]).map(x=>x.id);
+  const dis=shuffle(D.cues.filter(x=>!fired.includes(x)&&!okIds.some(id=>CUE[id].ans===x.ans))).slice(0,3);return {type:'stem',c:c.id,g:q[0],ok:okIds,ch:shuffle([c.id,...dis.map(x=>x.id)]),pick:null,stage:0,sel:[],done:false}}}
+function trapOf(g,j){const t=D.Q[g][2][j][0];return D.traps.filter(x=>new RegExp(x.r,'i').test(t)).map(x=>x.id)}
+function huntItem(){const st=load();const G=Object.keys(D.Q).filter(g=>!dr.run.items.some(it=>it.g===g));
+ const g=pickW(G,g=>{const q=D.Q[g];let w=.5;q[2].forEach((o,j)=>{if(!o[1])trapOf(g,j).forEach(id=>w+=dr.weak?weight(st.t[id])/2:.3)});const x=st.q[g];if(x&&x.hw)w+=1;return w});return {type:'hunt',g,tap:{},done:false}}
+function nextItem(){const r=dr.run;const it=r.mode==='flash'?flashItem():r.mode==='stem'?stemItem():huntItem();r.items.push(it)}
+function drawRun(){const r=dr.run,it=r.items[r.i];const hd=`<div class="prog"><span>${{flash:'Flash',stem:'Stem-only',hunt:'Trap hunt'}[r.mode]} · ${r.i+1} of ${dr.len}</span><span>${r.res.filter(x=>x).length} right so far</span><button id="dquit">End round</button></div>`;
+ let h='';if(it.type==='flash')h=drawFlash(it);else if(it.type==='stem')h=drawStem(it);else h=drawHunt(it);
+ $('#main').innerHTML=`<div class="panel" style="margin-top:18px">${hd}${h}</div>`;$('#dquit').onclick=endRun;wire(it)}
+function next(){const r=dr.run;if(r.i+1>=dr.len)return endRun();r.i++;nextItem();drawRun()}
+function endRun(){const r=dr.run;if(!r)return;const n=r.res.length,ok=r.res.filter(x=>x).length;if(n)apply(o=>{o.ses.push({d:today(),m:r.mode,n,ok});o.ses=o.ses.slice(-60)});
+ const rows=r.items.slice(0,n).map((it,i)=>`<div class="res-row"><span class="${r.res[i]?'okc':'badc'}">${r.res[i]?'Right':'Missed'}</span><span>${it.c?esc(CUE[it.c].label):''}</span>${rf(it.g)}</div>`).join('');
+ dr.run=null;$('#main').innerHTML=`<div class="panel" style="margin-top:18px"><h2>Round done</h2><p style="margin-top:8px">${ok} of ${n} right${n?` (${Math.round(ok/n*100)}%)`:''}.</p><div style="margin-top:10px">${rows}</div><div class="row" style="margin-top:14px"><button class="pri" id="again">Another round</button><button id="toprog">See progress</button></div></div>`;
+ $('#again').onclick=startRun;$('#toprog').onclick=()=>{tab='prog';render()}}
+function snippet(g,at,len){const s=D.Q[g][1];const a=Math.max(0,s.lastIndexOf(' ',Math.max(0,at-70))),b=s.indexOf(' ',Math.min(s.length,at+len+70));const e=b<0?s.length:b;return (a>0?'…':'')+esc(s.slice(a,at))+`<span class="c-k">${esc(s.slice(at,at+len))}</span>`+esc(s.slice(at+len,e))+(e<s.length?'…':'')}
+function drawFlash(it){const c=CUE[it.c];let h=`<div class="flash"><div class="eyebrow">The stem says</div><div class="big">${esc(c.label)}</div><p class="ctx">${snippet(it.g,it.at,it.len)}</p></div><div class="choices">`;
+ it.ch.forEach(id=>{const x=CUE[id];const cls=it.pick?(id===it.c?' ok':id===it.pick?' bad':''):'';h+=`<button class="choice${cls}" data-c="${id}" ${it.pick?'disabled':''}>${esc(x.ans)}</button>`});h+='</div>';
+ if(it.pick){const ok=it.pick===it.c;h+=`<div class="verdict ${ok?'ok':'bad'}">${ok?'Right.':'Not quite.'} ${esc(c.ans)}.</div><p class="expl">${esc(c.points)}</p><p class="small" style="margin-top:8px"><span class="v ${c.v}">${VL[c.v]}</span> In your bank it decides ${c.lk}% of the ${c.n} stems that contain it; the right answer follows it ${c.hit}% of the time.</p><div class="refs"><span class="lab">See</span>${c.proof.map(p=>rf(p[0],p[1])).join('')}${rf(it.g,D.Q[it.g][1].substr(it.at,it.len))}</div><div class="nav"><span></span><button class="pri" id="dnext">Next</button></div>`}
+ return h}
+function drawStem(it){const q=D.Q[it.g],[d,s,o,k]=q;let h=`<div class="row" style="margin-bottom:10px">${dchip(d)}${k>1?'<span class="pill">Pick TWO</span>':''}</div>`;
+ const fired=D.cues.filter(x=>x.qs.some(z=>z[0]===it.g));const rs=it.stage?fired.map(x=>{const z=x.qs.find(z=>z[0]===it.g);return [z[4],z[4]+z[5],'c-k']}):[];h+=`<p class="stem">${paint(s,rs)}</p>`;
+ if(it.stage===0){h+=`<p class="step" style="margin-top:14px">Options hidden. Where will the answer go?</p><div class="choices">${it.ch.map(id=>`<button class="choice" data-c="${id}">${esc(CUE[id].ans)}</button>`).join('')}</div>`}
+ else{const okp=it.ok.includes(it.pick);h+=`<div class="verdict ${okp?'ok':'bad'}">${okp?'Good read.':'Different read.'} The keyword${it.ok.length>1?'s':''} here: ${it.ok.map(id=>`<b>${esc(CUE[id].label)}</b> → ${esc(CUE[id].ans)}`).join('; ')}.</div>`;
+  h+=`<p class="step" style="margin-top:14px">${it.done?'Answer':'Now pick '+(k>1?'TWO':'the answer')}</p><div class="opts ${it.done?'':'ask'}">`;
+  o.forEach((op,j)=>{let cls='';if(it.done)cls=op[1]?' ok':it.sel.includes(j)?' bad':'';else if(it.sel.includes(j))cls=' sel';const kl=q[6][j];
+   h+=`<button class="opt${cls}" data-o="${j}" ${it.done?'disabled':''}><span class="l">${L[j]}</span><span><span class="tx">${it.done&&!op[1]&&kl?paint(op[0],[[kl[0],kl[1],'kill']]):esc(op[0])}</span>${it.done&&!op[1]&&kl?`<span class="why"><b>Killer:</b> ${esc(kl[2])}</span>`:''}</span></button>`});h+='</div>';
+  if(!it.done)h+=`<div class="nav"><span></span><button class="pri" id="dsub" ${it.sel.length===k?'':'disabled'}>Check</button></div>`;
+  else h+=`<div class="verdict ${it.right?'ok':'bad'}">${it.right?'Right.':'Missed. Logged to your missed questions.'}</div>${q[4]?`<p class="expl"><b>In short:</b> ${esc(q[4])}</p>`:''}<div class="nav">${rf(it.g)}<button class="pri" id="dnext">Next</button></div>`}
+ return h}
+function tokens(t){const out=[];const re=/[A-Za-z0-9_$.:/'’-]+|\s+|[^\sA-Za-z0-9]/g;let m;while(m=re.exec(t))out.push([m[0],m.index]);return out}
+function drawHunt(it){const q=D.Q[it.g],[d,s,o,k,a,cu,kills]=q;let h=`<div class="row" style="margin-bottom:10px">${dchip(d)}<span class="pill">${esc(refLabel(it.g))}</span></div><details ${it.done?'open':''}><summary class="small" style="cursor:pointer;font-weight:600;color:var(--ind)">Stem</summary><p class="stem" style="margin-top:8px">${paint(s,cu.map(c=>[c[0],c[1],'c-'+c[2]]))}</p></details>`;
+ h+=`<p class="step" style="margin-top:12px">${it.done?'Result':'Tap the word that kills each wrong option'}</p><div class="${it.done?'done':'hunt'}">`;
+ o.forEach((op,j)=>{if(op[1]){h+=`<div class="wopt rt"><span class="l">${L[j]}</span>${esc(op[0])}</div>`;return}
+  const kl=kills[j],tp=it.tap[j]||[];let cls='';if(it.done)cls=it.found[j]?' found':' miss';
+  h+=`<div class="wopt${cls}"><span class="l">${L[j]}</span>`;if(it.done){h+=paint(op[0],[...(kl?[[kl[0],kl[1],'kill']]:[])])+`<div class="small" style="margin-top:4px">${it.found[j]?'<b class="okc">Found.</b>':'<b class="badc">Missed.</b>'} ${kl?esc(kl[2]):''}${trapOf(it.g,j).length?` <span class="mut">Trap word: ${trapOf(it.g,j).map(id=>esc(TRAP[id].label)).join(', ')}</span>`:''}</div>`}
+  else h+=tokens(op[0]).map(([w,i])=>/\S/.test(w)&&/[A-Za-z0-9]/.test(w)?`<span class="tk${tp.includes(i)?' on':''}" data-j="${j}" data-i="${i}" role="button" tabindex="0">${esc(w)}</span>`:esc(w)).join('');
+  h+='</div>'});h+='</div>';
+ if(!it.done)h+=`<div class="nav"><span class="small mut">Tap again to clear a word.</span><button class="pri" id="dsub">Check</button></div>`;else h+=`<div class="nav">${rf(it.g)}<button class="pri" id="dnext">Next</button></div>`;return h}
+function wire(it){const n=$('#dnext');if(n)n.onclick=next;
+ if(it.type==='flash'&&!it.pick)document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{it.pick=b.dataset.c;const ok=it.pick===it.c;credit('k',it.c,ok);dr.run.res.push(ok);drawRun()});
+ if(it.type==='stem'){if(it.stage===0)document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{it.pick=b.dataset.c;it.stage=1;credit('k',it.c,it.ok.includes(it.pick));drawRun()});
+  else if(!it.done){const k=D.Q[it.g][3];document.querySelectorAll('.opt[data-o]').forEach(b=>b.onclick=()=>{const j=+b.dataset.o;if(it.sel.includes(j))it.sel=it.sel.filter(x=>x!==j);else{if(k===1)it.sel=[j];else if(it.sel.length<k)it.sel.push(j)}drawRun()});
+   const sb=$('#dsub');if(sb)sb.onclick=()=>{const o=D.Q[it.g][2];const right=it.sel.length===k&&it.sel.every(j=>o[j][1]);it.right=right;it.done=true;const pred=it.ok.includes(it.pick);dr.run.res.push(right&&pred);
+    apply(x=>{const z=x.q[it.g]||(x.q[it.g]={r:0,w:0});right?z.r++:z.w++});logAns(it.g,right,it.sel.map(j=>L[j]+'. '+o[j][0].slice(0,90)).join(' + '));drawRun()}}}
+ if(it.type==='hunt'&&!it.done){document.querySelectorAll('.tk').forEach(t=>{const tg=()=>{const j=+t.dataset.j,i=+t.dataset.i;const a=it.tap[j]||(it.tap[j]=[]);const p=a.indexOf(i);p<0?a.push(i):a.splice(p,1);t.classList.toggle('on')};t.onclick=tg;t.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}}});
+  $('#dsub').onclick=()=>{const q=D.Q[it.g];it.found={};let f=0,n=0;q[2].forEach((op,j)=>{if(op[1])return;n++;const kl=q[6][j];const tp=it.tap[j]||[];const toks=tokens(op[0]);
+   const hit=!!kl&&tp.some(i=>{const tk=toks.find(t=>t[1]===i);const e=i+(tk?tk[0].length:1);return i<kl[1]&&e>kl[0]});it.found[j]=hit;if(hit)f++;trapOf(it.g,j).forEach(id=>credit('t',id,hit))});
+   it.done=true;const ok=f===n;dr.run.res.push(ok);apply(x=>{const z=x.q[it.g]||(x.q[it.g]={r:0,w:0});z.hf=(z.hf||0)+f;z.hw=(z.hw||0)+(n-f)});drawRun()}}}
+/* ---------- progress ---------- */
+function rProg(){const st=load();const rows=D.cues.map(c=>({c,x:st.k[c.id]})).filter(r=>r.x&&(r.x.r+r.x.w));rows.sort((a,b)=>acc(a.x)-acc(b.x));
+ const tr=D.traps.map(t=>({t,x:st.t[t.id]})).filter(r=>r.x&&(r.x.r+r.x.w)).sort((a,b)=>acc(a.x)-acc(b.x));
+ const tot=rows.reduce((a,r)=>a+r.x.r+r.x.w,0),ok=rows.reduce((a,r)=>a+r.x.r,0);
+ const col=a=>a>=.8?'var(--ok)':a>=.6?'var(--indf)':'var(--red)';
+ $('#main').innerHTML=`<div class="stats"><div><b>${rows.length} / ${D.cues.length}</b><span class="small mut">keywords drilled</span></div><div><b>${tot?Math.round(ok/tot*100)+'%':'—'}</b><span class="small mut">keyword accuracy</span></div><div><b>${st.ses.length}</b><span class="small mut">rounds played</span></div><div><b>${Object.keys(st.days).length}</b><span class="small mut">days practiced</span></div></div>
+ <div class="sec-hd"><h2>Keywords, weakest first</h2><span class="small mut">Flash and Stem-only predictions. Weak ones come up more often.</span></div>
+ ${rows.length?`<div class="acc">${rows.map(r=>{const a=acc(r.x);return `<a href="#map" data-cue="${r.c.id}">${esc(r.c.label)}</a><span class="bar"><span style="width:${Math.round(a*100)}%;background:${col(a)}"></span></span><b class="num">${Math.round(a*100)}%</b><span class="n">${r.x.r+r.x.w} tries</span>`}).join('')}</div>`:'<p class="empty">No keyword drills yet. Start a Flash round.</p>'}
+ <div class="sec-hd"><h2>Trap words</h2><span class="small mut">From Trap hunt: did you find the killer in options that contain this word?</span></div>
+ ${tr.length?`<div class="acc">${tr.map(r=>{const a=acc(r.x);return `<span>${esc(r.t.label)}</span><span class="bar"><span style="width:${Math.round(a*100)}%;background:${col(a)}"></span></span><b class="num">${Math.round(a*100)}%</b><span class="n">${r.x.r+r.x.w} options</span>`}).join('')}</div>`:'<p class="empty">No trap hunts yet.</p>'}
+ <div class="sec-hd"><h2>Recent rounds</h2></div>${st.ses.length?st.ses.slice(-10).reverse().map(s=>`<div class="res-row"><span class="num">${esc(s.d)}</span><span>${{flash:'Flash',stem:'Stem-only',hunt:'Trap hunt'}[s.m]||esc(s.m)}</span><b class="num">${s.ok} of ${s.n}</b></div>`).join(''):'<p class="empty">None yet.</p>'}
+ <p class="small mut" style="margin-top:18px">Stem-only misses are added to your shared missed-questions list (the Review queue shows them with retry).</p>
+ <div class="row" style="margin-top:12px"><button id="reset">Reset decoder progress</button></div>`;
+ document.querySelectorAll('[data-cue]').forEach(a=>a.onclick=e=>{e.preventDefault();mf={v:'all',fam:'all',q:CUE[a.dataset.cue].label};tab='map';render()});
+ $('#reset').onclick=()=>{const b=$('#reset');if(b.dataset.c){lsPut(KEY,JSON.stringify({v:1,k:{},t:{},q:{},days:{},ses:[]}));rProg()}else{b.dataset.c=1;b.textContent='Tap again to erase decoder progress'}}}
+render();
+</script>
+</body>
+</html>

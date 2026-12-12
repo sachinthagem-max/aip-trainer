@@ -1,0 +1,17 @@
+module.exports={
+'guard-iam':['Bedrock Guardrails','IAM / SCP','content, topics, PII, prompt attacks, what the model says','who may call which model or action','Guardrails judge content; IAM decides who can call what. In the bank they usually appear together as a two-part answer.'],
+'kb-kendra':['Knowledge Bases','Kendra / Q Business','',' ','Not tested in this bank: no option mentions Kendra or Q Business, so there is no bank proof for this split.'],
+'pt-ondemand':['Provisioned Throughput','on-demand / cross-Region profile','guaranteed, predictable, steady baseline, custom model','spiky, unpredictable, must not buy capacity','Buy capacity for the steady baseline; send bursts to on-demand or a cross-Region profile.'],
+'agents-sfn':['Bedrock Agents / AgentCore','Step Functions','the model decides which tool, natural language, conversation','fixed order, retries, timeouts, waits, approval, execution history','If the path is known in advance, Step Functions. If the model must choose the path, an agent.'],
+'converse-invoke':['Converse','InvokeModel','switch or compare models, multi-turn, tool use','native body, embeddings, cannot switch','Converse is the default answer; InvokeModel wins when the stem pins a native body or an embeddings model.'],
+'std-express':['Standard workflow','Express workflow','hours, waits, approval, exactly-once, execution history','short, high-volume, seconds','Any wait or audit trail means Standard.'],
+'trail-invlog':['CloudTrail','model invocation logging','who called, API calls, identity, changes','prompts, responses, bodies, payloads','CloudTrail records the call; invocation logging records the content.'],
+'cw-xray':['CloudWatch','X-Ray / tracing','alarms, metrics, thresholds, token counts','which step, end-to-end, downstream, bottleneck','Numbers and alarms: CloudWatch. Where the time went across services: X-Ray.'],
+'comprehend-guard':['Comprehend','Bedrock Guardrails','before the model, preprocessing, offsets, documents in S3','model output, anonymize in chat, prompts and responses','Comprehend cleans data before it reaches the model; Guardrails filter what goes in and out of the model call.'],
+'pcache-semcache':['Prompt caching','semantic cache','long shared prefix, same instructions','same or similar questions repeated','Same prefix: prompt caching. Same question: a semantic cache.'],
+'kb-finetune':['RAG / Knowledge Base','fine-tuning','changing facts, citations, documents','tone, style, format, labeled examples','Knowledge goes in retrieval; behavior goes in the weights.'],
+'lambda-sfn':['Lambda','Step Functions','simple, single step, transform, validate','retries, waits, approval, branching, parallel, hours','One short step: Lambda. Anything with state, waits or branches: Step Functions.'],
+'batch-flex':['Batch inference','Flex tier','S3 files, JSONL, millions of records','same API path, individual requests','Not tested head-to-head in this bank.'],
+'opensearch-aurora':['OpenSearch','Aurora pgvector','hybrid search, keyword, scale','existing Aurora tables, joins, SQL','Already on Aurora and need joins: pgvector. Otherwise OpenSearch.'],
+'sqs-eventbridge':['SQS','EventBridge','buffer, retry, DLQ, spikes','route by pattern, several targets, schedule','Buffer: SQS. Route: EventBridge.'],
+};

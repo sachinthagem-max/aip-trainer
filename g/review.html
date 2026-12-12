@@ -110,7 +110,7 @@ function missCard(c,yours,extra){return `<div class="mq"><div class="row" style=
  <div class="mrow bad"><span class="k">Your answer</span><span>${yours&&yours.length?yours.map(esc).join('<br>'):'<i>not answered</i>'}</span></div>
  <div class="mrow good"><span class="k">Correct answer</span><span>${ansText(c,rightIdx(c)).map(esc).join('<br>')}</span></div>
  ${c.x?`<p class="expl"><b>Why:</b> ${esc(c.x)}</p>`:''}${c.tw?`<details style="margin-top:8px"><summary class="small">The trap: ${esc(c.tr)}</summary><p class="small" style="margin-top:6px">${esc(c.tw)}</p></details>`:''}</div>`}
-const FROM={palace:'palace session',review:'review queue',mock:'mock exam'};
+const FROM={palace:'palace session',review:'review queue',mock:'mock exam',spotter:'Answer Spotter',decoder:'Keyword Decoder'};
 let MF='open',MSHOW=30;
 function missPanel(){const L=h.missLog().items,all=Object.entries(L).filter(([g])=>BY[g]).sort((a,b)=>(b[1].last||'').localeCompare(a[1].last||'')||(b[1].n-a[1].n));
  const open=all.filter(([,x])=>x.open),rows=(MF==='open'?open:all);

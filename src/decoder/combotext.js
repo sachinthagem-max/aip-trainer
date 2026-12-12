@@ -1,0 +1,18 @@
+module.exports={
+'lat-cost':['latency / real-time / faster','cost / budget / no premium','When speed meets a money limit, the answer trims work (prune context, cap tokens, cache, route to a smaller model) instead of buying a faster tier.','trim, cache, cap, route'],
+'lat-quality':['latency / real-time / faster','keep quality / same model','When speed must not cost quality or the model, look for latency-optimized inference or trimming the prompt, not a smaller model.','latency-optimized or prune and cap'],
+'ops-audit':['least custom / least overhead','audit / logs / evidence','Low effort plus evidence means the managed log: invocation logging, CloudTrail, execution history. Never a custom logging Lambda.','managed logging'],
+'pii-logs':['PII / sensitive','logs / audit / store','PII that will be logged or stored means redact or mask first (Guardrails mask, Comprehend offsets) before anything is written.','redact or mask before storing'],
+'docs-change':['knowledge base / documents','added, revised, deleted / daily','Documents that change mean a KB data source sync or ingestion job (with metadata sidecars), not fine-tuning or a re-index script.','KB sync / ingestion'],
+'stream-guard':['stream','guardrail / safety / block','Streaming plus safety means guardrails applied to the stream (synchronous mode checks before chunks reach the user).','guardrail on ConverseStream'],
+'human-lowcode':['pause until / wait for a reviewer','(context)','Waiting for a person without idle compute means Step Functions Standard with .waitForTaskToken, or Agents return of control.','task token callback'],
+'tenant-rag':['tenant / customer / team','retrieval / knowledge base','Per-tenant data inside one retrieval system means metadata filtering on Retrieve, not a KB per tenant.','metadata filter'],
+'thr-steady':['throttling / capacity / quota','steady / baseline / committed','Steady, predictable load that throttles means Provisioned Throughput (invoke the provisioned model ARN).','Provisioned Throughput'],
+'thr-burst':['throttling / capacity / quota','spikes / bursts / must not buy','Bursty throttling with no new commitment means a cross-Region inference profile, backoff or a queue. Not more Provisioned Throughput.','cross-Region profile, backoff, queue'],
+'region-capacity':['Region','throttling / capacity / spikes','A Region word next to a capacity problem points to a cross-Region (geographic or global) inference profile.','inference profile'],
+'eval-rag':['evaluate / measure / compare','retrieval / KB / chunks','Evaluating a RAG system means a Bedrock RAG evaluation (retrieve-only or retrieve-and-generate), not a plain model evaluation.','RAG evaluation job'],
+'eval-subjective':['evaluate / score','helpfulness / tone / correctness / faithfulness','Qualities with no exact answer mean LLM-as-a-judge or human evaluation, not BLEU or exact match.','LLM-as-a-judge or human job'],
+'json-lowcode':['JSON / schema','least custom / avoid','JSON plus low effort means enforce the schema natively (outputConfig textFormat or a tool input schema) instead of parsing and retrying in code.','native schema enforcement'],
+'offline-cost':['nightly / offline / replay','cost / budget','Offline work with a cost limit goes to the Flex tier or batch inference.','Flex or batch'],
+'agent-lowcode':['agent / tool','least custom / minimal','Agent plus low effort means the managed agent pieces: action groups, AgentCore Gateway or MCP targets, return of control.','managed agent features'],
+};

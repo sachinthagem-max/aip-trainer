@@ -1,0 +1,18 @@
+module.exports=[
+{id:'lat-cost',a:'latency|real[- ]time|faster',b:'\\bcosts?\\b|budget|premium|cheap|will not approve',p:'cach|prune|cap|max_tokens|router|smaller|flex|optimi|CountTokens'},
+{id:'lat-quality',a:'latency|real[- ]time|faster',b:'quality|accura|keep the same (FM|model)|same model',p:'latency.optimi|performanceConfig|provisioned|stream|prune|cap'},
+{id:'ops-audit',a:'least (custom|operational)|minimal custom|operational overhead',b:'audit|log|record|evidence',p:'invocation logging|CloudTrail|execution history|logging'},
+{id:'pii-logs',a:'PII|sensitive',b:'log|audit|store|retain',p:'redact|mask|anonymi|guardrail|before|Comprehend'},
+{id:'docs-change',a:'knowledge base|documents|policies|catalog',b:'added|revised|deleted|changes?|updated|throughout the day|daily',p:'sync|ingestion|metadata|data source|incremental|StartIngestionJob'},
+{id:'stream-guard',a:'stream',b:'guardrail|safety|block|filter',p:'synchronous|ConverseStream|stream|guardrail'},
+{id:'human-lowcode',a:'pause until|wait (for|until)|must be reviewed by|approval before|reviewer (must|approves)|manager approves',b:'least|minimal|idle|without building|no custom',p:'waitForTaskToken|Standard|callback|return control|task token'},
+{id:'tenant-rag',a:'tenant|customer|each team|department',b:'retriev|knowledge base|documents|search',p:'metadata|filter|attribute'},
+{id:'thr-steady',a:'throttl|capacity|quota',b:'steady|baseline|predictable|committed|guaranteed',p:'provisioned|PT ARN'},
+{id:'thr-burst',a:'throttl|capacity|quota',b:'spike|burst|unpredictable|peak|must not buy',p:'cross-Region|inference profile|retry|backoff|queue|SQS|limiter|Global'},
+{id:'region-capacity',a:'Region',b:'throttl|capacity|availability|quota|spike',p:'inference profile|cross-Region|geographic|Global'},
+{id:'eval-rag',a:'evaluat|measure|compare',b:'retriev|knowledge base|RAG|chunks|passages',p:'retriev|RetrieveAndGenerate|Retrieve|context relevance|RAG|knowledge base'},
+{id:'eval-subjective',a:'evaluat|measure|compare|score',b:'helpful|tone|coherence|correctness|faithful|subjective|quality',p:'judge|LLM-as-a-judge|human|Correctness|evaluator|custom metric'},
+{id:'json-lowcode',a:'JSON|schema',b:'least|minimal|without (building|custom)|avoid',p:'schema|outputConfig|textFormat|toolConfig|tool'},
+{id:'offline-cost',a:'nightly|overnight|offline|replay|backlog|not (urgent|interactive)',b:'\\bcosts?\\b|cheap|budget|premium|reduce',p:'batch|flex|ModelInvocationJob'},
+{id:'agent-lowcode',a:'agent|tool',b:'least|minimal|without (building|custom)|avoid custom',p:'action group|AgentCore|Gateway|MCP|managed|return control'},
+];
